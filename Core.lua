@@ -993,6 +993,8 @@ SlashCmdList.WBAHSNIPE = function(input)
     elseif val == "off" then wb_AHSnipeLog.off = true msg("Logging off.")
     elseif val == "on" then wb_AHSnipeLog.off = nil msg("Logging on.")
     else msg("Log has " .. #wb_AHSnipeLog.rows .. " entries" .. (wb_AHSnipeLog.off and " (logging is off)" or "") .. ". /reload to save it to disk. /snipe log clear | on | off") end
+  elseif cmd == "model" then
+    wb_AHSnipe_ModelReport()
   elseif cmd == "tune" then
     wb_AHSnipe_TuneWindow()
   elseif cmd == "explore" then
@@ -1028,7 +1030,7 @@ SlashCmdList.WBAHSNIPE = function(input)
     msg("AH ready: " .. tostring(C_AuctionHouse.IsThrottledMessageSystemReady()) .. ", waiting on reply: " .. tostring(pending))
   else
     msg("/snipe max <gold>  (max for the open item, or the default if none is open)")
-    msg("/snipe default <gold> | clear | stay | explore | tune | stats | profit | market")
+    msg("/snipe default <gold> | clear | stay | explore | tune | stats | profit | model | market")
     msg("/snipe log [clear|on|off] | tab | mono | version | status")
     msg("Default max: " .. (DB.default and money(DB.default) or "none"))
   end
@@ -1469,6 +1471,7 @@ function wb_AHSnipe_ItemDetails(id)
   out[#out + 1] = "|cffaaaaaaSold/day:|r " .. (sold and ((min > 0 and sold < min and "|cffff5555" or "|cffffffff") .. math.floor(sold + 0.5) .. "|r"
     .. (min > 0 and (" |cff888888(min " .. min .. ")|r") or "")) or "|cff888888no TSM data|r")
   out[#out + 1] = wb_AHSnipe_ProfitLine(id)
+  if wb_AHSnipe_ModelLine then out[#out + 1] = wb_AHSnipe_ModelLine(id) end
   return out
 end
 
@@ -2282,14 +2285,51 @@ local function TSMRows(suffix)
   return out
 end
 
+-- The ledger follows each lot from buy to sale:
+--   buys     every snipe you win (src "snipe")
+--   posts    every auction Snipe posts, with its deposit
+--   sales    every "Auction successful" mail (after the cut; deposit refunded)
+--   expired  every "Auction expired" mail: its post's deposit is lost
+-- plus where your AH time goes: DB.ahDays[date] seconds with the AH open,
+-- DB.itemSecs[id] seconds with that item's page open.
 local function Ledger()
   DB.ledger = DB.ledger or { start = time(), buys = {}, sales = {}, seen = {} }
-  return DB.ledger
+  local led = DB.ledger
+  led.posts, led.expired = led.posts or {}, led.expired or {}
+  return led
 end
 
-function wb_AHSnipe_LedgerBuy(id, qty, total)
-  tinsert(Ledger().buys, { id = id, qty = qty, unit = total / qty, ts = time() })
+function wb_AHSnipe_LedgerBuy(id, qty, total, src)
+  -- mmax: the price model's max at the time, to judge later whether buys
+  -- above it did worse than buys under it.
+  local m = wb_AHSnipe_Model and wb_AHSnipe_Model(id)
+  tinsert(Ledger().buys, { id = id, qty = qty, unit = total / qty, ts = time(), src = src or "snipe", mmax = m and m.max })
   profitCache = nil
+end
+
+function wb_AHSnipe_LedgerPost(id, qty, price, deposit)
+  tinsert(Ledger().posts, { id = id, qty = qty, price = price, dep = deposit or 0, ts = time() })
+  profitCache = nil
+end
+
+-- AH time, per day and per open item. Counted in whole seconds on a 1s tick.
+do
+  local tick, acc = CreateFrame("Frame"), 0
+  tick:SetScript("OnUpdate", function(_, dt)
+    acc = acc + dt
+    if acc < 1 then return end
+    local secs = math.floor(acc)
+    acc = acc - secs
+    if not (DB and AH()) then return end
+    local d = date("%Y-%m-%d")
+    DB.ahDays = DB.ahDays or {}
+    DB.ahDays[d] = (DB.ahDays[d] or 0) + secs
+    local id = OpenItemID()
+    if id then
+      DB.itemSecs = DB.itemSecs or {}
+      DB.itemSecs[id] = (DB.itemSecs[id] or 0) + secs
+    end
+  end)
 end
 
 -- Item ID from a name (mail only gives the name).
@@ -2302,6 +2342,18 @@ local function IdFromName(name)
   end
 end
 
+-- "Auction expired: %s" in this client's language, as a pattern for the name.
+local ExpiredName
+if type(AUCTION_EXPIRED_MAIL_SUBJECT) == "string" and AUCTION_EXPIRED_MAIL_SUBJECT:find("%s", 1, true) then
+  local at = AUCTION_EXPIRED_MAIL_SUBJECT:find("%s", 1, true)
+  local pre, post = AUCTION_EXPIRED_MAIL_SUBJECT:sub(1, at - 1), AUCTION_EXPIRED_MAIL_SUBJECT:sub(at + 2)
+  ExpiredName = function(subject)
+    if #subject > #pre + #post and subject:sub(1, #pre) == pre and (post == "" or subject:sub(-#post) == post) then
+      return subject:sub(#pre + 1, #subject - #post)
+    end
+  end
+end
+
 -- Read every sale mail in the inbox. AH mail is kept 30 days, so the time it
 -- was sent is now minus (30 - days left). Each sale is counted once.
 local function ScanMail()
@@ -2310,7 +2362,7 @@ local function ScanMail()
   for i = 1, GetInboxNumItems() do
     local info = { pcall(GetInboxInvoiceInfo, i) }
     if info[1] and info[2] == "seller" then
-      local name, bid, consignment = info[3], info[5] or 0, info[8] or 0
+      local name, bid, deposit, consignment = info[3], info[5] or 0, info[7] or 0, info[8] or 0
       local qty = tonumber(info[12]) or 1
       local daysLeft = select(7, GetInboxHeaderInfo(i))
       if name and bid > 0 and daysLeft then
@@ -2320,7 +2372,24 @@ local function ScanMail()
           led.seen[key] = sent
           -- Sales sent before the ledger started are TSM's to report.
           if sent >= led.start then
-            tinsert(led.sales, { name = name, id = IdFromName(name), qty = qty, net = bid - consignment, gross = bid, ts = sent })
+            tinsert(led.sales, { name = name, id = IdFromName(name), qty = qty, net = bid - consignment, gross = bid,
+              dep = deposit, ts = sent })
+            added = added + 1
+          end
+        end
+      end
+    elseif info[1] and not info[2] and ExpiredName then
+      -- "Auction expired: <item>": the item comes back, the deposit doesn't.
+      local _, _, _, subject, _, _, daysLeft = GetInboxHeaderInfo(i)
+      local name = subject and ExpiredName(subject)
+      if name and daysLeft then
+        local _, itemID, _, count = GetInboxItem(i, 1)
+        local sent = math.floor(time() - (30 - daysLeft) * 86400)
+        local key = "x|" .. name .. "|" .. (count or 0) .. "|" .. math.floor(sent / 600)
+        if not led.seen[key] then
+          led.seen[key] = sent
+          if sent >= led.start then
+            tinsert(led.expired, { name = name, id = itemID or IdFromName(name), qty = count or 0, ts = sent })
             added = added + 1
           end
         end
@@ -2408,14 +2477,182 @@ local function BuildProfit()
       end
     end
   end
-  for id, ls in pairs(lots) do
-    local it = items[id] or { sold = 0, matched = 0, cost = 0, profit = 0, held = 0 }
-    items[id] = it
-    local left = 0
-    for _, lot in ipairs(ls) do left = left + lot.left end
-    it.onHand = left
+  local function Item(id)
+    items[id] = items[id] or { sold = 0, matched = 0, cost = 0, profit = 0, held = 0 }
+    return items[id]
   end
-  profitCache = { items = items, days = days, total = total }
+  for id, ls in pairs(lots) do
+    local it = Item(id)
+    local left, held, first = 0, 0, nil
+    for _, lot in ipairs(ls) do
+      left = left + lot.left
+      if lot.left > 0 then held = held + lot.left * lot.unit end
+      first = math.min(first or lot.ts, lot.ts)
+    end
+    it.onHand, it.onHandCost, it.firstBuy = left, held, first
+  end
+  -- Expired auctions: each one's deposit is lost. Matched to the oldest
+  -- unmatched post of that item; auctions posted by hand have no deposit on record.
+  local lost = 0
+  local open = {}
+  for _, pst in ipairs(led.posts) do
+    open[pst.id] = open[pst.id] or {}
+    tinsert(open[pst.id], pst)
+  end
+  for _, x in ipairs(led.expired) do
+    x.id = x.id or IdFromName(x.name)
+    if x.id then
+      local it = Item(x.id)
+      it.expired = (it.expired or 0) + (x.qty or 0)
+      for k, pst in ipairs(open[x.id] or {}) do
+        if pst.ts <= x.ts then
+          it.depLost = (it.depLost or 0) + pst.dep
+          it.profit = it.profit - pst.dep
+          lost = lost + pst.dep
+          local d = date("%Y-%m-%d", x.ts)
+          days[d] = (days[d] or 0) - pst.dep
+          table.remove(open[x.id], k)
+          break
+        end
+      end
+    end
+  end
+  total = total - lost
+  -- Time: realized gold per hour of AH time, overall and per item.
+  local ahSecs, ahWeek, weekProfit = 0, 0, 0
+  for d, secs in pairs(DB.ahDays or {}) do
+    ahSecs = ahSecs + secs
+    if d >= date("%Y-%m-%d", time() - 6 * 86400) then ahWeek = ahWeek + secs end
+  end
+  for k = 0, 6 do weekProfit = weekProfit + (days[date("%Y-%m-%d", time() - k * 86400)] or 0) end
+  for id, it in pairs(items) do
+    it.secs = (DB.itemSecs or {})[id] or 0
+    -- Flags: losing money after a week of trading it, or holding more than
+    -- 3 days of what you sell.
+    if it.firstBuy and time() - it.firstBuy > 7 * 86400 and it.matched >= 5 and it.profit < 0 then it.flag = "losing" end
+    local perDay = it.matched > 0 and it.firstBuy and it.matched / math.max(1, (time() - it.firstBuy) / 86400)
+    if (it.onHand or 0) > 0 and perDay and it.onHand > 3 * perDay then it.flag = it.flag or "overstocked" end
+  end
+  profitCache = { items = items, days = days, total = total, depLost = lost,
+    ahSecs = ahSecs, ahWeek = ahWeek, weekProfit = weekProfit }
+end
+wb_AHSnipe_BuildProfit = function() BuildProfit() return profitCache end
+
+-- Price model (preview) -----------------------------------------------------
+-- What each item really sells for. Three kinds of evidence, each weighted:
+--   your sales     each unit counts 1, halving every MODEL_HALF days
+--   live market    each sample Snipe saw (one per 10 minutes) counts
+--                  MODEL_MKT_W units, halving the same way
+--   TSM's average  a steady MODEL_K units: the anchor when you have little
+--                  recent data, outweighed once you trade the item a lot
+-- Trend guard: if the last MODEL_RECENT hours (with enough evidence) are
+-- under MODEL_DROP of the blend, the recent price wins outright, so a crash
+-- lowers the max at once. A rise only comes through the blend, slowly, so
+-- a spike can't pull the max up.
+-- Its max is the price that still leaves MODEL_MARGIN profit after the AH
+-- cut. For now it's only shown (item tooltip, /snipe model) and saved on
+-- each buy; buying still uses your own max.
+local MODEL_K, MODEL_HALF, MODEL_DAYS, MODEL_MARGIN = 30, 3, 30, 0.20
+local MODEL_MKT_W, MODEL_RECENT, MODEL_DROP, MODEL_RECENT_MIN = 10, 48, 0.90, 20
+local modelCache, modelAt = {}, 0
+
+function wb_AHSnipe_Model(id)
+  if not (id and DB) then return end
+  if GetTime() - modelAt > 60 then modelCache, modelAt = {}, GetTime() end
+  if modelCache[id] ~= nil then return modelCache[id] or nil end
+  local now = time()
+  local since, recentSince = now - MODEL_DAYS * 86400, now - MODEL_RECENT * 3600
+  local W, S = 0, 0     -- weighted evidence, all of it
+  local rW, rS = 0, 0   -- the same, last MODEL_RECENT hours only
+  local n, gross, mk = 0, 0, 0
+  local function Add(units, price, ts)
+    local w = units * 0.5 ^ ((now - ts) / (MODEL_HALF * 86400))
+    W, S = W + w, S + w * price
+    if ts >= recentSince then rW, rS = rW + w, rS + w * price end
+  end
+  local led = Ledger()
+  for _, x in ipairs(led.sales) do
+    x.id = x.id or IdFromName(x.name)
+    if x.id == id and x.ts >= since and x.qty > 0 then
+      local each = (x.gross or x.net / (1 - AH_CUT_PCT / 100)) / x.qty
+      Add(x.qty, each, x.ts)
+      n, gross = n + x.qty, gross + each * x.qty
+    end
+  end
+  if not tsmCache then
+    tsmCache = { buys = TSMRows("@internalData@csvBuys"), sales = TSMRows("@internalData@csvSales") }
+  end
+  for _, x in ipairs(tsmCache.sales) do -- TSM covers the days before the ledger started
+    if x.id == id and x.source == "Auction" and x.ts >= since and x.ts < led.start and x.qty > 0 then
+      local each = x.price / (1 - AH_CUT_PCT / 100)
+      Add(x.qty, each, x.ts)
+      n, gross = n + x.qty, gross + each * x.qty
+    end
+  end
+  local mkt = DB.mkt and DB.mkt[id]
+  for _, smp in ipairs(mkt and mkt.recent or {}) do
+    if smp.ts >= since then Add(MODEL_MKT_W, smp.p, smp.ts); mk = mk + 1 end
+  end
+  local tsm = SoldValue(id)
+  local blend
+  if tsm then blend = (tsm * MODEL_K + S) / (MODEL_K + W)
+  elseif W > 0 then blend = S / W end
+  if not blend then modelCache[id] = false return end
+  local fair, why = blend, nil
+  local recent = rW >= MODEL_RECENT_MIN and rS / rW or nil
+  if recent and recent < blend * MODEL_DROP then fair, why = recent, "falling" end
+  local m = {
+    fair = fair, blend = blend, recent = recent, why = why, tsm = tsm,
+    own = n > 0 and gross / n or nil, n = n, samples = mk,
+    max = math.floor(fair * (1 - AH_CUT_PCT / 100) / (1 + MODEL_MARGIN)),
+  }
+  modelCache[id] = m
+  return m
+end
+
+-- Lines for the item tooltip: "Model max 120 (fair 152)" and what went in.
+function wb_AHSnipe_ModelLine(id)
+  local m = wb_AHSnipe_Model(id)
+  if not m then return "|cffaaaaaaModel:|r |cff888888no TSM price, sales or market seen yet|r" end
+  local parts = {}
+  if m.tsm then parts[#parts + 1] = "TSM " .. Coins(m.tsm) end
+  if m.own then parts[#parts + 1] = "your " .. m.n .. " sold at " .. Coins(m.own) end
+  if m.samples > 0 then parts[#parts + 1] = m.samples .. " market looks" end
+  local t = "|cffaaaaaaModel max:|r " .. Coins(m.max) .. " |cff888888(fair " .. Coins(m.fair)
+  if m.why == "falling" then t = t .. ", |r|cffff5555falling|r|cff888888: last 2 days " .. Coins(m.recent) end
+  return t .. ")|r\n|cff888888  from " .. table.concat(parts, ", ") .. "|r"
+end
+
+-- /snipe model: every item with a max, your max next to the model's.
+function wb_AHSnipe_ModelReport()
+  local list = {}
+  for id in pairs(DB.caps or {}) do
+    local m = wb_AHSnipe_Model(id)
+    local mine = wb_AHSnipe_CapOf and wb_AHSnipe_CapOf(id)
+    if m and mine and mine > 0 then list[#list + 1] = { id = id, m = m, mine = mine, d = (m.max - mine) / mine } end
+  end
+  table.sort(list, function(a, b) return a.d < b.d end)
+  msg("|cffffd100Price model (preview)|r |cffaaaaaa: buying still uses your max. Model max = fair price after the cut, less "
+    .. math.floor(MODEL_MARGIN * 100) .. "% profit. Fair = your sales and the market you've seen, newest counting most (half weight every "
+    .. MODEL_HALF .. " days), anchored by TSM. A recent drop wins at once; a rise comes in slowly.|r")
+  Row({ "|cffaaaaaamodel|r", "|cffaaaaaasold|r", "|cffaaaaaaitem|r", "|cffaaaaaayours|r", "|cffaaaaaamodel|r", "|cffaaaaaafair|r" })
+  for _, r in ipairs(list) do
+    local pct = math.floor(r.d * 100 + 0.5)
+    local tag = (pct < -10 and "|cffff5555" or pct > 10 and "|cff55ff55" or "|cffaaaaaa") .. (pct > 0 and "+" or "") .. pct .. "%|r"
+    Row({ tag, r.m.n > 0 and r.m.n or "", ItemText(r.id), Coins(r.mine), Coins(r.m.max),
+      (r.m.why == "falling" and "|cffff5555v|r" or "") .. Coins(r.m.fair) })
+  end
+  msg("|cff888888Red: the model would pay less than you do (your max may be too high). Green: it would pay more (you may be missing deals). A red v before fair: the price fell in the last 2 days.|r")
+  if wb_AHSnipe_Missed then
+    local _, sum = wb_AHSnipe_Missed(7)
+    if sum.inU + sum.outU > 0 then
+      msg("|cffaaaaaaLast 7 days, new listings seen:|r " .. sum.inU .. " |cffaaaaaaunits under your max (worth|r +" .. Coins(sum.inP)
+        .. "|cffaaaaaa),|r " .. sum.outU .. " |cffaaaaaamore between your max and the model's (worth|r +" .. Coins(sum.outP)
+        .. "|cffaaaaaa). That second number is what switching could add, before losing some races.|r")
+    else
+      msg("|cff888888The missed-deals tally fills in as you search items; check back after a session.|r")
+    end
+  end
 end
 
 function wb_AHSnipe_Profit(id)
@@ -2440,25 +2677,56 @@ function wb_AHSnipe_ProfitLine(id)
     .. ("%.1f"):format(it.held / it.matched) .. "d to sell|r"
 end
 
--- /snipe profit: total, the last 7 days, and the top items.
+local function PerHour(c, secs)
+  if not secs or secs < 300 then return "" end
+  return Signed(c / (secs / 3600)) .. "|cffaaaaaa/h|r"
+end
+
+-- /snipe profit: real gold per hour, the last 7 days, and every item that
+-- made or lost money, with what you still hold. Flags: "lose" (negative after
+-- a week of trading it) and "stock" (holding over 3 days of your sales).
 function wb_AHSnipe_ProfitReport()
   BuildProfit()
   local c = profitCache
-  msg("|cffffd100Realized profit|r |cffaaaaaa(after the AH cut; live since " .. date("%b %d", Ledger().start) .. ", TSM before that):|r " .. Signed(c.total))
+  msg("|cffffd100Real profit|r |cffaaaaaa(after the AH cut and lost deposits; live since "
+    .. date("%b %d", Ledger().start) .. ", TSM before that):|r " .. Signed(c.total))
+  if c.ahSecs >= 300 then
+    msg("|cffaaaaaaLast 7 days:|r " .. Signed(c.weekProfit) .. " |cffaaaaaain|r " .. ("%.1f"):format(c.ahWeek / 3600)
+      .. "|cffaaaaaah at the AH|r  " .. PerHour(c.weekProfit, c.ahWeek)
+      .. "   |cffaaaaaaAll time:|r " .. PerHour(c.total, c.ahSecs) .. " |cff888888(since AH time was first recorded)|r")
+  else
+    msg("|cffaaaaaaLast 7 days:|r " .. Signed(c.weekProfit) .. "  |cff888888Per hour shows once 5+ minutes of AH time are recorded.|r")
+  end
   local line = {}
   for k = 6, 0, -1 do
     local d = date("%Y-%m-%d", time() - k * 86400)
     line[#line + 1] = date("%a", time() - k * 86400) .. " " .. (c.days[d] and Signed(c.days[d]) or "|cff8888880|r")
   end
-  msg("|cffaaaaaaLast 7 days:|r " .. table.concat(line, "  "))
-  local list = {}
-  for id, it in pairs(c.items) do if it.matched > 0 then list[#list + 1] = { id = id, it = it } end end
-  table.sort(list, function(a, b) return a.it.profit > b.it.profit end)
-  for k = 1, math.min(10, #list) do
-    local r = list[k]
-    msg(TruncateChars(ItemText(r.id), 20) .. "  " .. wb_AHSnipe_ProfitLine(r.id):gsub("^|cffaaaaaaProfit:|r ", ""))
+  msg("|cffaaaaaaBy day:|r " .. table.concat(line, "  "))
+  local held, units, expired = 0, 0, 0
+  for _, it in pairs(c.items) do
+    held, units, expired = held + (it.onHandCost or 0), units + (it.onHand or 0), expired + (it.expired or 0)
   end
-  if #list > 10 then msg("|cff888888...and " .. (#list - 10) .. " more items. Full list: profit_items.csv from the export.|r") end
+  msg("|cffaaaaaaHolding|r " .. units .. " |cffaaaaaaunits bought for|r " .. Coins(held)
+    .. (c.depLost > 0 and ("   |cffaaaaaaDeposits lost on expired auctions:|r |cffff5555-|r" .. Coins(c.depLost)) or ""))
+  local list = {}
+  for id, it in pairs(c.items) do
+    if it.matched > 0 or it.flag then list[#list + 1] = { id = id, it = it } end
+  end
+  table.sort(list, function(a, b) return a.it.profit > b.it.profit end)
+  Row({ "", "|cffaaaaaasold|r", "|cffaaaaaaitem|r", "|cffaaaaaaprofit|r", "|cffaaaaaaper AH h|r", "|cffaaaaaaon hand|r" })
+  local shown = 0
+  for _, r in ipairs(list) do
+    local it = r.it
+    if shown < 12 or it.flag then
+      shown = shown + 1
+      local tag = it.flag == "losing" and "|cffff5555lose|r" or it.flag == "overstocked" and "|cffffd100stock|r" or ""
+      Row({ tag, it.matched, ItemText(r.id), Signed(it.profit), PerHour(it.profit, it.secs),
+        (it.onHand or 0) > 0 and ("|cffaaaaaa" .. it.onHand .. "|r") or "" })
+    end
+  end
+  if #list > shown then msg("|cff888888...and " .. (#list - shown) .. " more items. Full list: profit_items.csv from the export.|r") end
+  msg("|cff888888Per AH hour counts time with that item's page open; browsing favorites isn't split between items.|r")
 end
 
 -- Market price by hour -------------------------------------------------------
@@ -2481,6 +2749,10 @@ local function RecordMarket(id, market, cheapest, listed)
   local b = m.h[h] or { n = 0, sum = 0 }
   m.h[h] = b
   b.n, b.sum = b.n + 1, b.sum + market
+  -- Timestamped samples for the price model, which weights by age.
+  m.recent = m.recent or {}
+  table.insert(m.recent, { ts = ts, p = market })
+  while #m.recent > 60 do table.remove(m.recent, 1) end
   L("market", { item = id, market = market, cheapest = cheapest, listed = listed, hour = h })
 end
 
@@ -3451,6 +3723,7 @@ wb_AHSnipe_UpdateSell = UpdateSellPanel
       if ok then
         p.posted = (p.posted or 0) + qty
         posting = { id = id, at = GetTime() }
+        if wb_AHSnipe_LedgerPost then wb_AHSnipe_LedgerPost(id, qty, p.price, Deposit(id, qty)) end
       else
         msg("|cffff5555Couldn't post " .. ItemText(id) .. ":|r " .. tostring(err))
         if p.posted then Finish(id, p) else sell.plans[id] = nil end
@@ -3559,4 +3832,63 @@ end)()
   end
   -- A record must never get in the way of buying or selling.
   dfr:SetScript("OnEvent", function(_, _, id) pcall(Record, id) end)
+end)()
+
+-- Missed-deals tally (for the price model's go-live check) --------------------
+-- Every commodity search counts other sellers' units that newly appeared
+-- (a) at or under your max and (b) between your max and the model's max,
+-- with the profit each would make at the model's fair price after the cut.
+-- Only units new since the item's last search count, so spamming refresh
+-- doesn't inflate it. Kept per item per day in DB.missed; /snipe model
+-- shows the totals. Nothing buys from it.
+;(function()
+  local last = {} -- [itemID] = { [price] = qty } from its previous search
+
+  local function Count(id)
+    if not (DB and id and wb_AHSnipe_Model) then return end
+    local m, cap = wb_AHSnipe_Model(id), wb_AHSnipe_CapOf and wb_AHSnipe_CapOf(id)
+    if not (m and cap) then return end
+    local prev, cur = last[id] or {}, {}
+    local inU, inP, outU, outP = 0, 0, 0, 0
+    local each = m.fair * 0.95
+    for i = 1, math.min(C_AuctionHouse.GetNumCommoditySearchResults(id) or 0, 20) do
+      local r = C_AuctionHouse.GetCommoditySearchResultInfo(id, i)
+      if r then
+        local q = r.quantity - (r.numOwnerItems or 0)
+        if q > 0 then
+          local p = r.unitPrice
+          cur[p] = (cur[p] or 0) + q
+          local new = math.max(0, cur[p] - (prev[p] or 0))
+          if new > 0 and p <= cap then inU, inP = inU + new, inP + new * math.max(0, each - p)
+          elseif new > 0 and p <= m.max then outU, outP = outU + new, outP + new * math.max(0, each - p) end
+          if p > math.max(cap, m.max) then break end
+        end
+      end
+    end
+    last[id] = cur
+    if inU + outU == 0 then return end
+    DB.missed = DB.missed or {}
+    local d = date("%Y-%m-%d")
+    DB.missed[d] = DB.missed[d] or {}
+    local t = DB.missed[d][id] or { inU = 0, inP = 0, outU = 0, outP = 0 }
+    DB.missed[d][id] = t
+    t.inU, t.inP, t.outU, t.outP = t.inU + inU, t.inP + math.floor(inP), t.outU + outU, t.outP + math.floor(outP)
+  end
+
+  local f2 = CreateFrame("Frame")
+  f2:RegisterEvent("COMMODITY_SEARCH_RESULTS_UPDATED")
+  f2:SetScript("OnEvent", function(_, _, id) pcall(Count, id) end)
+
+  -- Totals over the last `days` days: { [id] = { inU, inP, outU, outP } } and the sums.
+  function wb_AHSnipe_Missed(days)
+    local out, sum = {}, { inU = 0, inP = 0, outU = 0, outP = 0 }
+    for k = 0, (days or 7) - 1 do
+      for id, t in pairs((DB.missed or {})[date("%Y-%m-%d", time() - k * 86400)] or {}) do
+        local o = out[id] or { inU = 0, inP = 0, outU = 0, outP = 0 }
+        out[id] = o
+        for key in pairs(sum) do o[key] = o[key] + t[key]; sum[key] = sum[key] + t[key] end
+      end
+    end
+    return out, sum
+  end
 end)()

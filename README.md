@@ -17,7 +17,7 @@ A World of Warcraft: Forever addon for fast auction house sniping with the stock
 - **Favorites mode.** On your favorites list, Snipe opens the best deal (furthest under its max). After 10 presses with nothing under max, it goes back to favorites, or after 3 if the cheap units were already gone when it landed (no deal and no bait). Check **Stay** on the item card (or use the keybind) to camp one item.
 - **Check prices.** One click checks every favorite automatically and suggests a max at your **Check %** of market (default 70%). If it's been an hour since your last check, opening the AH asks you to check first, and Snipe won't buy until you answer.
 - **Explore Buy %.** Tries each Buy % (35 to 85%) 4 times per item, then sticks to the best and tests another only 1 try in 5. With Explore off, each item uses its best automatically (your general Buy % until it has one). The **Buy %** tab shows win rate and tries for each.
-- **Realized profit.** Records your snipes and every sale mail live when you open the mailbox, and uses TSM's records for history and buys you made by hand. Each sale is matched to what you paid (oldest units first, after the AH cut). Hover an item's name on the Snipe tab (or see the Sell tab) for its profit, margin and days to sell; `/snipe profit` shows your total, the last 7 days and your best items. The CSV export writes `profit.csv`, `profit_items.csv` and `profit_daily.csv`.
+- **Real profit and gold per hour.** Follows every snipe until it sells: sale mails (after the AH cut), expired auctions (their deposits count as lost), what you still hold, and how long the AH was open. TSM's records cover history and buys you made by hand. `/snipe profit` shows your real profit, the last 7 days and gold per AH hour, what you're holding, and each item, flagging ones losing money after a week (`lose`) or piling up past 3 days of sales (`stock`). Hover an item's name for its line. `python tools/profit_report.py` shows the same for both machines together, from the data they upload.
 - **TSM buy ceiling.** Never pays more than **Max % TSM** (default 90%) of what buyers actually paid across the region (TSM's sale average). Items without their own max use it as their max, so new favorites work right away.
 - **Resale gap.** Only buys units at least **Resale gap %** (default 20%) under the next price tier above your max, about where you'd relist them.
 - **Works without TSM (Steam Deck).** Each update carries a snapshot of TSM's sale averages and sold per day, plus your PC's max prices, so the buy ceiling and Sold/day work on a machine without TSM. Your PC's maxes are copied in once per new snapshot.
@@ -90,7 +90,8 @@ Macros, if you prefer:
 | `/snipe default <gold>` | Default max for items without their own |
 | `/snipe clear` | Remove the open item's max |
 | `/snipe stay` | Stay on the open item (or stop staying) |
-| `/snipe profit` | Realized profit: total, last 7 days, best items |
+| `/snipe profit` | Real profit: total, last 7 days, gold per AH hour, what you're holding, and each item's profit with flags for losers and overstock |
+| `/snipe model` | Preview of the price model: your max next to the max it would set, from TSM and your own sales |
 | `/snipe market` | Each item's market now vs usual, and its cheapest and priciest hours |
 | `/snipe tune` | Open the Buy % tab |
 | `/snipe explore` | Turn Explore Buy % on or off |

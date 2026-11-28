@@ -10,6 +10,9 @@ Each test loads Core.lua against a stubbed WoW API (test_ui.py):
   test_sell_stacks.py  posting every stack (bags and reagent bag), Posted row with a late bag update
   test_dips.py         the thin-dip record keeps real dips and skips the rest
   test_explore.py      Explore settles on the best Buy %, Explore off uses it
+  test_profit.py       real profit: oldest-first matching, lost deposits, AH time, flags
+  test_model.py        price model: recency, market samples, crash wins fast, spikes come in slowly
+  test_missed.py       missed-deals tally counts new units once, under your max and up to the model's
   test_chat.py         chat table: money columns line up, session total = sum of the rows
 """
 import os, re, subprocess, sys
@@ -24,6 +27,9 @@ CHECKS = {
     "test_sell_stacks.py": [r"'q': 7.*'q': 20.*'q': 20.*'q': 11", r"Posted.*58"],
     "test_dips.py": [r"^1 dips"],
     "test_explore.py": [r"Explore off picks: 66"],
+    "test_profit.py": [r"item1 profit\s+2880", r"item2 profit\s+-1000.*losing", r"item3 flag\s+overstocked", r"total\s+1970", r"\+5760/h"],
+    "test_model.py": [r"item1 fair 13\d", r"item2 fair 60 .*falling", r"item3 fair 1[0-4]\d .*nil", r"item4 fair 10\d", r"item5 fair 80"],
+    "test_missed.py": [r"^in\s+10\s+\d+\s+out\s+25\s"],
     "test_chat.py": [r"^aligned$", r"^totals add up$", r"Failed\s+\[Item 4304\]\s+beaten to it$"],
 }
 
