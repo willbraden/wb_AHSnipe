@@ -88,6 +88,9 @@ sel = calls(L, "SelectBrowseResult")
 # 301: max 150, cheapest 120 (20% under); 302: max 400, cheapest 450 (over); 303 is off.
 check(len(sel) == 1 and sel[0].args[1] == 301, f"press 2 jumps to 301: {[c.args[1] for c in sel]}")
 check(S.st.view == "commodity" and S.st.item == 301 and S.st.listings[301], "landed on 301 with listings")
+win = G.wb_TraderWindow
+check(win.state._text == "Buy" and "30 under max" in win.detail._text, f"band says Buy: {win.state._text} / {win.detail._text}")
+check(win.item._text == "Thick Leather" and win.max._text, f"item and max shown: {win.item._text} {win.max._text}")
 G.PRESS("main"); G.PUMP(1)
 q = calls(L, "StartCommoditiesPurchase")
 check(len(q) == 1 and q[0].args[2] == 19, f"quote 66% of 30 cheap units = 19: {q and q[0].args[2]}")
@@ -99,6 +102,8 @@ check("attempt" in kinds and "bought" in kinds and "seen" in kinds and "favorite
 check(any("Bought" in str(m) and "Thick Leather" in str(m) for m in G.CHAT.values()), "Bought line in chat")
 check(S.st.bags[301].count == 19, f"bags rescanned after the buy: {S.st.bags[301] and S.st.bags[301].count}")
 check(G.wb_TraderNames[301] == "Thick Leather", "names saved")
+plain = re.sub(r"\|c[0-9a-f]{8}|\|r", "", G.wb_TraderWindow.session._text)
+check(plain.startswith("Session") and "won 1 of 1, 19 units" in plain, f"session line: {plain}")
 
 # ---------------------------------------------------------------- 2. confirm checked at the edge
 L, ns = new_game(2)
@@ -151,13 +156,13 @@ posts = []
 for _ in range(6):
     G.PRESS("main"); G.PUMP(1)
 posts = calls(L, "PostCommodity")
-check(len(posts) == 2, f"one post per stack (200 + 50): {len(posts)}")
+check(len(posts) == 1 and posts[0].args[2] == 250, f"one post of all 250 (two stacks): {[p.args[2] for p in posts]}")
 check(all(p.args[3] == 189 for p in posts),
       f"1c under the tier with under 3h of sales ahead: {[p.args[3] for p in posts]}")
 check(sum(p.args[2] for p in posts) == 250 and all(p.args[6] == 1 for p in posts), "every unit, 12h")
 check(all(p.pressing for p in posts), "posts only on a press")
 pf = [f for f in facts(L) if f.kind == "posted"]
-check(len(pf) == 2 and pf[0].deposit == 600, f"posted facts with deposit: {[(f.qty, f.deposit) for f in pf]}")
+check(len(pf) == 1 and pf[0].deposit == 750, f"posted fact with deposit: {[(f.qty, f.deposit) for f in pf]}")
 check(any("Posted" in str(m) for m in G.CHAT.values()), "Posted line in chat")
 
 # ---------------------------------------------------------------- 5. floor holds
@@ -200,8 +205,6 @@ G.wb_Trader_SetMax(301, 999)
 emax = ns.Core.EffectiveMax(S.st, 301, None)
 emax = emax[0] if isinstance(emax, tuple) else emax
 check(emax == 160, f"hand max capped by the ceiling: {emax}")
-check(G.wb_Trader_ParseCoins("1g 50s") == 15000 and G.wb_Trader_ParseCoins("75s") == 7500
-      and G.wb_Trader_ParseCoins("1.2.3") == 10203 and G.wb_Trader_ParseCoins("abc") is None, "money box parsing")
 saved_rows = facts(L)
 counter = S.st.counter
 
@@ -219,6 +222,52 @@ S2 = L2.globals().wb_Trader_State
 emax = ns2.Core.EffectiveMax(S2.st, 302, None)
 emax = emax[0] if isinstance(emax, tuple) else emax
 check(emax == 470 and S2.st.counter == counter, f"after a reload: hand max {emax}, counter {S2.st.counter}")
+
+# ---------------------------------------------------------------- 7b. busy right after a buy: no stall
+# Right after a purchase the AH is briefly busy. A press then must not leave the core
+# waiting for a refresh the edge check held back: the next refresh goes out once it's free.
+L, ns = new_game(9)
+G = L.globals()
+S = G.wb_Trader_State
+G.SIM.busy_after_buy = 0.5
+G.SIM.no_tick = True  # no ticks: the press itself must see that the AH is busy
+G.OPEN_AH()
+results, gaps = 0, []
+for _ in range(120):
+    n_before = len([f for f in facts(L) if f.kind in ("bought", "lost")])
+    G.PRESS("main"); G.PUMP(0.15)
+    if len([f for f in facts(L) if f.kind in ("bought", "lost")]) > n_before:
+        t0 = G.NOW
+        for _ in range(40):
+            G.PRESS("main"); G.PUMP(0.15)
+            later = [c for c in calls(L) if c.name in ("Refresh", "SendSearchQuery") and c.at > t0]
+            if later:
+                gaps.append(later[0].at - t0)
+                break
+        else:
+            gaps.append(99)
+        results += 1
+        if results >= 3:
+            break
+check(results >= 2, f"buy results to judge: {results}")
+check(gaps and max(gaps) < 1.5, f"refresh soon after each buy result, not after a 5 s stall: {gaps}")
+
+# ---------------------------------------------------------------- 7c. refresh button off after a lost buy
+# The game keeps its refresh button off for a moment after a failed buy. The AH itself is
+# ready, so the next press searches directly instead of waiting for the button.
+L, ns = new_game(11)
+G = L.globals()
+S = G.wb_Trader_State
+G.SIM.fail_confirm = True
+G.SIM.button_off_after_fail = 0.4
+G.OPEN_AH()
+for _ in range(60):
+    G.PRESS("main"); G.PUMP(0.15)
+wall = L.eval("WALL")
+losses = [f.t - wall for f in facts(L) if f.kind == "lost" and f.reason == "beaten"]
+searches = [c.at for c in calls(L) if c.name in ("Refresh", "SendSearchQuery")]
+gaps = [round(min([t for t in searches if t >= lt - 1e-6] or [99]) - lt, 2) for lt in losses]
+check(len(gaps) >= 3 and max(gaps) < 0.35, f"after a lost buy the next press refreshes at once: {gaps}")
 
 # ---------------------------------------------------------------- 8. random play
 totals = dict(press_only=0, busy_sends=0, over_max=0, errors=0, buys=0, posts=0)
@@ -258,7 +307,7 @@ for seed in range(8):
             limit = {301: 160, 302: 400}.get(item, 0)
             if total is None or total > qty * limit:
                 totals["over_max"] += 1
-    totals["errors"] += S.errors
+    totals["errors"] += S.errors + sum(1 for m in G.CHAT.values() if "Window error" in str(m))
     totals["buys"] += len([f for f in facts(L) if f.kind == "bought"])
     totals["posts"] += len(calls(L, "PostCommodity"))
 print("shell random play, 8 x 1500 presses:", totals)

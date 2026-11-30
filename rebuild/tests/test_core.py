@@ -309,15 +309,27 @@ Core.step(st, tbl({"kind": "queue", "state": "queued", "t": 2}))
 a, d, _ = press(st, 2.1)
 check(a["kind"] == "none" and d["tone"] == "wait", f"queued: {a} {d}")
 
-# 6. Empty presses go back to favorites (3 if nothing was ever under max), unless Stay.
+# 6. Empty presses go back to favorites: after 2 if nothing was ever under max here,
+#    after 3 once something was (bait included), unless Stay.
 st = fresh()
 Core.step(st, tbl({"kind": "screen", "view": "commodity", "item": 101, "t": 2}))
+kinds = []
+for i in range(2):
+    Core.step(st, tbl({"kind": "listings", "item": 101, "t": 3 + i, "tiers": [{"price": 500, "qty": 9, "mine": 0}]}))
+    a, _, _ = press(st, 3.1 + i)
+    kinds.append(a["kind"])
+check(kinds == ["search", "back_to_favorites"], f"empty back after 2: {kinds}")
+st = fresh()
+Core.step(st, tbl({"kind": "screen", "view": "commodity", "item": 101, "t": 2}))
+BAIT_THEN_WALL = [{"price": 100, "qty": 1, "mine": 0}, {"price": 500, "qty": 9, "mine": 0}]
+Core.step(st, tbl({"kind": "listings", "item": 101, "t": 2.5, "tiers": BAIT_THEN_WALL}))
+press(st, 2.6)  # bait: stays
 kinds = []
 for i in range(3):
     Core.step(st, tbl({"kind": "listings", "item": 101, "t": 3 + i, "tiers": [{"price": 500, "qty": 9, "mine": 0}]}))
     a, _, _ = press(st, 3.1 + i)
     kinds.append(a["kind"])
-check(kinds == ["search", "search", "back_to_favorites"], f"empty back: {kinds}")
+check(kinds == ["search", "search", "back_to_favorites"], f"after bait, back after 3: {kinds}")
 st = fresh()
 Core.step(st, tbl({"kind": "screen", "view": "commodity", "item": 101, "t": 2}))
 Core.step(st, tbl({"kind": "press", "key": "stay", "t": 2}))
@@ -401,7 +413,22 @@ for i in range(6):
     pd = py(pd)
     if pd.get("chat"):
         last_chat = pd["chat"]
-check(posted == [(1, 7, 229), (2, 20, 229), (3, 20, 229), (4, 11, 229)], f"every stack at 229: {posted}")
+check(posted == [(1, 58, 229)], f"all 58 in one post at 229: {posted}")
+
+# If the AH takes only part (say just the slot's stack), the next press posts the rest.
+st2 = sell_state()
+press(st2, 2)
+Core.step(st2, tbl({"kind": "listings", "item": 101, "t": 2.5, "tiers": SELL_TIERS}))
+parts = []
+for i in range(6):
+    a2, _, _ = press(st2, 3 + i)
+    if a2["kind"] != "post":
+        break
+    took = min(a2["qty"], 20)
+    parts.append(took)
+    Core.step(st2, tbl({"kind": "post_result", "item": 101, "slot": a2["slot"], "qty": took, "price": a2["price"],
+                        "deposit": 2 * took, "ok": True, "t": 3.5 + i}))
+check(sum(parts) == 58 and len(parts) >= 3, f"partial posts still sell everything: {parts}")
 check(last_chat["kind"] == "posted" and last_chat["qty"] == 58, f"one posted row with the total: {last_chat}")
 check(a["kind"] == "none", f"nothing left to sell: {a}")
 
@@ -488,6 +515,13 @@ for ok in (True, False):
                        "reason": None if ok else "beaten", "t": 2.6}))
     a, _, _ = press(st, 2.7)
     check(a["kind"] == "search", f"after a {'win' if ok else 'loss'}, refresh first: {a}")
+
+# 21. A qualifying list a few seconds old is quoted at once, not refreshed again (as wb_AHSnipe did).
+st = fresh()
+Core.step(st, tbl({"kind": "screen", "view": "commodity", "item": 101, "t": 2}))
+Core.step(st, tbl({"kind": "listings", "item": 101, "t": 2, "tiers": [{"price": 100, "qty": 30, "mine": 0}]}))
+a, _, _ = press(st, 5)
+check(a["kind"] == "quote", f"3-second-old list still quoted: {a}")
 
 # 19. Back from an item: no jumping straight back in on the old favorites list.
 st = fresh()

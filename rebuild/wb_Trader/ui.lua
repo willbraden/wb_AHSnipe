@@ -1,5 +1,5 @@
 -- wb_Trader window, chat lines and slash command. Reads the shell's state; never
--- trades. Kept small on purpose: what the next press does, the open item, the plan.
+-- trades. Kept small on purpose: whether what's on screen qualifies, the open item, this visit.
 
 local _, ns = ...
 local Core = ns.Core
@@ -31,26 +31,35 @@ function wb_Trader_Chat(c)
   f:AddMessage(line)
 end
 
--- Money box: "1g 50s", "75s", "120c", "1.50.0" (g.s.c) or plain copper. Empty clears.
-local function ParseCoins(text)
-  text = (text or ""):lower():gsub("%s+", "")
-  if text == "" then return nil, true end
-  local g, s, c = text:match("^(%d+)%.(%d+)%.(%d+)$")
-  if g then return tonumber(g) * 10000 + tonumber(s) * 100 + tonumber(c) end
-  if text:match("^%d+$") then return tonumber(text) end
-  local total, rest = 0, text
-  for n, unit in text:gmatch("(%d+)([gsc])") do
-    total = total + tonumber(n) * (unit == "g" and 10000 or unit == "s" and 100 or 1)
-  end
-  rest = rest:gsub("%d+[gsc]", "")
-  if rest ~= "" or total == 0 then return nil end
-  return total
-end
-wb_Trader_ParseCoins = ParseCoins
-
 -- Window ---------------------------------------------------------------------------
+-- Three parts: a status band that says whether what's on screen qualifies (not what the
+-- next press does: with steady pressing that's nearly always "waiting"), the open item
+-- with its max in coins, and this visit's results.
+
+local GREEN, YELLOW, GRAY, RED = { 0.25, 0.85, 0.35 }, { 1, 0.82, 0 }, { 0.45, 0.45, 0.45 }, { 1, 0.35, 0.35 }
+
+-- Coins with the game's own gold, silver and copper icons.
+local function Coins(c)
+  if not c then return "-" end
+  c = math.floor(math.abs(c) + 0.5)
+  if GetCoinTextureString then
+    local ok, text = pcall(GetCoinTextureString, c)
+    if ok and text then return text end
+  end
+  return Core.Coins(c)
+end
+local function SignedCoins(c)
+  if not c or c == 0 then return "|cffaaaaaa0|r" end
+  return (c < 0 and "|cffff5555-" or "|cff55ff55+") .. Coins(c) .. "|r"
+end
 
 local W
+local function Text(parent, font, justify)
+  local f = parent:CreateFontString(nil, "OVERLAY", font)
+  f:SetJustifyH(justify or "LEFT")
+  return f
+end
+
 local function Build()
   if W then return W end
   W = CreateFrame("Frame", "wb_TraderWindow", UIParent, "BackdropTemplate")
@@ -67,68 +76,46 @@ local function Build()
   W:SetScript("OnDragStart", W.StartMoving)
   W:SetScript("OnDragStop", W.StopMovingOrSizing)
 
-  W.title = W:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+  W.title = Text(W, "GameFontNormal")
   W.title:SetPoint("TOPLEFT", 10, -8)
-  W.plan = W:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+  W.plan = Text(W, "GameFontDisableSmall", "RIGHT")
   W.plan:SetPoint("TOPRIGHT", -10, -10)
 
-  W.next = CreateFrame("Frame", nil, W, "BackdropTemplate")
-  W.next:SetPoint("TOPLEFT", 8, -26)
-  W.next:SetPoint("TOPRIGHT", -8, -26)
-  W.next:SetHeight(42)
-  if W.next.SetBackdrop then
-    W.next:SetBackdrop({ edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 2 })
+  -- Status band
+  W.band = CreateFrame("Frame", nil, W, "BackdropTemplate")
+  W.band:SetPoint("TOPLEFT", 8, -26)
+  W.band:SetPoint("TOPRIGHT", -8, -26)
+  W.band:SetHeight(46)
+  if W.band.SetBackdrop then
+    W.band:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 2 })
   end
-  W.nextText = W.next:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-  W.nextText:SetPoint("TOPLEFT", 8, -7)
-  W.nextText:SetPoint("RIGHT", -8, 0)
-  W.nextText:SetJustifyH("LEFT")
-  W.why = W.next:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-  W.why:SetPoint("TOPLEFT", W.nextText, "BOTTOMLEFT", 0, -3)
-  W.why:SetPoint("RIGHT", -8, 0)
-  W.why:SetJustifyH("LEFT")
+  W.state = Text(W.band, "GameFontNormalLarge")
+  W.state:SetPoint("TOPLEFT", 10, -7)
+  W.state:SetPoint("RIGHT", -10, 0)
+  W.detail = Text(W.band, "GameFontHighlightSmall")
+  W.detail:SetPoint("TOPLEFT", W.state, "BOTTOMLEFT", 0, -4)
+  W.detail:SetPoint("RIGHT", -10, 0)
 
-  W.item = W:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-  W.item:SetPoint("TOPLEFT", W.next, "BOTTOMLEFT", 2, -10)
-  W.item:SetPoint("RIGHT", -80, 0)
-  W.item:SetJustifyH("LEFT")
+  -- The open item
+  W.item = Text(W, "GameFontNormalLarge")
+  W.item:SetPoint("TOPLEFT", W.band, "BOTTOMLEFT", 2, -12)
+  W.item:SetPoint("RIGHT", -10, 0)
+  W.maxLabel = Text(W, "GameFontDisableSmall")
+  W.maxLabel:SetPoint("TOPLEFT", W.item, "BOTTOMLEFT", 0, -8)
+  W.maxLabel:SetText("MAX")
+  W.max = Text(W, "GameFontHighlightLarge")
+  W.max:SetPoint("LEFT", W.maxLabel, "RIGHT", 8, 0)
+  W.cheapLabel = Text(W, "GameFontDisableSmall")
+  W.cheapLabel:SetPoint("TOPLEFT", W.maxLabel, "BOTTOMLEFT", 0, -10)
+  W.cheapLabel:SetText("LOW")
+  W.cheap = Text(W, "GameFontHighlight")
+  W.cheap:SetPoint("LEFT", W.cheapLabel, "RIGHT", 8, 0)
 
-  W.stay = CreateFrame("CheckButton", nil, W, "UICheckButtonTemplate")
-  W.stay:SetSize(22, 22)
-  W.stay:SetPoint("TOPRIGHT", W.next, "BOTTOMRIGHT", -36, -6)
-  W.stayText = W:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-  W.stayText:SetPoint("LEFT", W.stay, "RIGHT", 0, 0)
-  W.stayText:SetText("Stay")
-  W.stay:SetScript("OnClick", function() wb_Trader_Press("stay") end)
-
-  W.max = W:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-  W.max:SetPoint("TOPLEFT", W.item, "BOTTOMLEFT", 0, -6)
-  W.max:SetJustifyH("LEFT")
-
-  W.box = CreateFrame("EditBox", "wb_TraderMaxBox", W, "InputBoxTemplate")
-  W.box:SetSize(80, 18)
-  W.box:SetAutoFocus(false)
-  W.box:SetPoint("TOPRIGHT", W.next, "BOTTOMRIGHT", -2, -30)
-  W.boxLabel = W:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-  W.boxLabel:SetPoint("RIGHT", W.box, "LEFT", -6, 0)
-  W.boxLabel:SetText("your max")
-  W.box:SetScript("OnEnterPressed", function(self)
-    local st = S.st
-    local v, clear = ParseCoins(self:GetText())
-    if st and st.item and (v or clear) then wb_Trader_SetMax(st.item, v) end
-    self:ClearFocus()
-  end)
-  W.box:SetScript("OnEscapePressed", function(self) self:ClearFocus() wb_Trader_Render() end)
-
-  W.session = W:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-  W.session:SetPoint("TOPLEFT", W.max, "BOTTOMLEFT", 0, -6)
-  W.session:SetPoint("RIGHT", -10, 0)
-  W.session:SetJustifyH("LEFT")
-
-  W.foot = W:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-  W.foot:SetPoint("BOTTOMLEFT", 10, 8)
-  W.foot:SetPoint("RIGHT", -10, 0)
-  W.foot:SetJustifyH("LEFT")
+  -- This visit
+  W.rule = W:CreateTexture(nil, "ARTWORK")
+  W.rule:SetHeight(1)
+  W.rule:SetColorTexture(1, 1, 1, 0.12)
+  W.session = Text(W, "GameFontHighlight")
 
   W:Hide()
   return W
@@ -142,22 +129,17 @@ local function PlanAge(st)
   return Core.PlanStale(st) and ("|cffff5555" .. text .. "|r") or text
 end
 
-local function Suggestions(st)
-  local s = st.plan.suggest
-  if type(s) ~= "table" then return "" end
-  local parts = {}
-  local function names(list)
-    local out = {}
-    for i, x in ipairs(list or {}) do
-      if i > 3 then out[#out + 1] = "..." break end
-      out[#out + 1] = Name(x.item)
-    end
-    return table.concat(out, ", ")
+local function Band(w, color, state, detail)
+  w.state:SetText(state or "")
+  w.state:SetTextColor(color[1], color[2], color[3])
+  w.detail:SetText(detail or "")
+  if w.band.SetBackdropBorderColor then
+    w.band:SetBackdropBorderColor(color[1], color[2], color[3], 0.9)
+    w.band:SetBackdropColor(color[1], color[2], color[3], 0.10)
   end
-  if s.star and #s.star > 0 then parts[#parts + 1] = "Star: " .. names(s.star) end
-  if s.unstar and #s.unstar > 0 then parts[#parts + 1] = "Unstar: " .. names(s.unstar) end
-  return table.concat(parts, "\n")
 end
+
+local lastSell -- the last selling line that wasn't just "waiting"
 
 function wb_Trader_Render()
   local w = W
@@ -166,34 +148,55 @@ function wb_Trader_Render()
   local d = S.disp or {}
   w.title:SetText("wb_Trader")
   w.plan:SetText(PlanAge(st))
-  w.nextText:SetText(d.next or "")
-  w.why:SetText(d.why or "")
-  local col = ({ go = { 0.2, 0.9, 0.3 }, wait = { 1, 0.82, 0 }, idle = { 0.5, 0.5, 0.5 }, stop = { 1, 0.3, 0.3 } })[d.tone or "idle"]
-  if w.next.SetBackdropBorderColor and col then w.next:SetBackdropBorderColor(col[1], col[2], col[3], 1) end
 
-  local item = st.item
-  local showItem = item and st.view == "commodity"
-  for _, f in ipairs({ w.item, w.max, w.stay, w.stayText, w.box, w.boxLabel }) do f:SetShown(showItem and true or false) end
-  if showItem then
-    local pi = Core.PlanItem(st, item)
-    w.item:SetText(Name(item))
-    local m = Core.EffectiveMax(st, item, st.listings[item] and st.listings[item].tiers)
-    local planMax = st.plan.items[item] and st.plan.items[item].max
-    local line = "max " .. C(m)
-    if st.overrides[item] then line = line .. "  |cffaaaaaa(yours; plan " .. C(planMax) .. ")|r"
-    elseif not pi then line = "|cffff7777not in the plan|r"
-    elseif pi.enabled == false then line = "|cffff7777off in the plan|r" end
-    w.max:SetText(line)
-    w.stay:SetChecked(st.stay == item)
-    if not w.box:HasFocus() then w.box:SetText(st.overrides[item] and C(st.overrides[item]) or "") end
-    local s = st.session[item]
-    w.session:SetText(s and s.tries > 0 and (s.wins .. " of " .. s.tries .. " won, " .. s.units .. " units  " .. Signed(s.profit)) or "")
+  local deal = Core.Deal(st)
+  if st.view == "sell" or not deal then
+    if d.tone ~= "wait" then lastSell = d end
+    local ld = lastSell or d
+    local color = ({ go = GREEN, idle = GRAY, stop = RED })[ld.tone or "idle"] or GRAY
+    Band(w, color, ld.next or "", ld.why or "")
+  elseif deal.view == "favorites" then
+    if deal.state == "deal" then
+      Band(w, GREEN, "Deal: " .. Name(deal.item), deal.under .. "% under max at " .. Coins(deal.price))
+    else
+      Band(w, GRAY, "No deals in favorites", "Refreshing")
+    end
+  elseif deal.state == "deal" then
+    Band(w, GREEN, "Buy", deal.units .. " under max")
+  elseif deal.state == "bait" then
+    Band(w, YELLOW, "Bait", deal.units .. " under max, need " .. deal.min_qty)
+  elseif deal.state == "none" then
+    Band(w, GRAY, "Nothing under max", "Watching for new listings")
+  elseif deal.state == "off" then
+    Band(w, RED, "Not in the plan", "Going back to favorites")
   else
-    w.session:SetText(st.session_profit ~= 0 and ("This visit " .. Signed(st.session_profit)) or "")
+    Band(w, GRAY, "Loading", "")
   end
-  w.foot:SetText(Suggestions(st))
-  local h = 90 + (showItem and 70 or 20) + (w.foot:GetText() ~= "" and 30 or 0)
-  w:SetHeight(h)
+  -- A real block (can't afford, holding enough, price moved) shows under the band.
+  if d.tone == "stop" and d.why and d.why ~= "" and st.view ~= "sell" then w.detail:SetText("|cffff7777" .. d.why .. "|r") end
+
+  local showItem = deal and deal.view == "commodity"
+  for _, f in ipairs({ w.item, w.maxLabel, w.max, w.cheapLabel, w.cheap }) do f:SetShown(showItem and true or false) end
+  local bottom = w.band
+  if showItem then
+    w.item:SetText(Name(deal.item))
+    w.max:SetText(deal.max and Coins(deal.max) or "|cffff7777none|r")
+    w.cheap:SetText(deal.cheapest and Coins(deal.cheapest) or "-")
+    bottom = w.cheapLabel
+  end
+
+  w.rule:ClearAllPoints()
+  w.rule:SetPoint("TOPLEFT", bottom, "BOTTOMLEFT", showItem and 0 or 2, -10)
+  w.rule:SetPoint("RIGHT", w, "RIGHT", -10, 0)
+  w.session:ClearAllPoints()
+  w.session:SetPoint("TOPLEFT", w.rule, "BOTTOMLEFT", 0, -8)
+  -- The whole session, every item: profit first, then wins and units. Per-buy profit is in chat.
+  local wins, tries, units = 0, 0, 0
+  for _, x in pairs(st.session) do wins, tries, units = wins + x.wins, tries + x.tries, units + x.units end
+  local text = "Session   " .. SignedCoins(st.session_profit)
+  if tries > 0 then text = text .. ("   |cffaaaaaawon|r |cffffd100%d|r|cffaaaaaa of %d, %d units|r"):format(wins, tries, units) end
+  w.session:SetText(text)
+  w:SetHeight(showItem and 186 or 112)
 end
 
 -- With wb_AHSnipe also loaded, its window sits in the same spot: wb_Trader's

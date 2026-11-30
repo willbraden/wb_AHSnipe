@@ -32,7 +32,7 @@ The tools use only Python's standard library, so nothing needs installing on the
 ## In game
 
 - **Keys** (Key Bindings > AddOns > wb_Trader): **Trade** (the one button: refresh favorites, jump to a deal, quote, buy; sells when the AH's Sell tab is open), **Sell next stack** (from any AH tab), **Stay on the open item**.
-- **Window** next to the AH: what the next press does (green buy or jump, yellow waiting, gray refresh, red blocked), the open item's max and this visit's wins, a box to type your own max (`1g 50s`, `75s`, `120c`; empty clears it), and the plan's star suggestions. With wb_AHSnipe also on, the window waits for your first wb_Trader key press so the two don't overlap.
+- **Window** next to the AH: what the next press does (green buy or jump, yellow waiting, gray refresh, red blocked), and the open item's max and this visit's wins. Maxes come from the plan only. The plan's star suggestions are in `sync/plans/report.txt`, not the window. With wb_AHSnipe also on, the window waits for your first wb_Trader key press so the two don't overlap.
 - **Your favorites** decide what gets checked; **the plan** decides what to pay. An item is bought only if it's starred and the plan has a max for it (or you typed one).
 - `/trader` shows the machine, the plan's age, items on and facts waiting to sync. `/trader window` and `/trader ping` turn the window and the jump sound on or off.
 - **Old plan:** after 48 hours without a sync, maxes are cut 10% and the window says so.
@@ -43,7 +43,7 @@ The tools use only Python's standard library, so nothing needs installing on the
 2. **PC:** copy `rebuild/tools/*.py` to `%APPDATA%\wb_AHSnipe\trader\tools\` and run
    `py "%APPDATA%\wb_AHSnipe\trader\tools\sync.py" --machine pc --wow "C:\Program Files (x86)\World of Warcraft\_forever_" --install-schedule`.
    It installs the addon, imports your history, builds the first plan and sets up the 15-minute schedule. The Upload icon runs it too.
-3. **Deck:** run the updater once. It does the same (and sets up a timer).
+3. **Deck:** run the updater (the Steam button). It installs wb_Trader beside wb_AHSnipe, imports the Deck's history, builds a plan and sets up the 15-minute timer. Until the PC syncs its TSM prices to GitHub, the Deck's plan takes TSM numbers from wb_AHSnipe's `Snapshot.lua`.
 4. In game: AddOns menu, turn **wb_AHSnipe off** and **wb_Trader on**, fully restart, bind the Trade key. To go back, flip them.
 
 ## Tests

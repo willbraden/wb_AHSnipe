@@ -44,6 +44,7 @@ Every observation has `kind` and `t` (time). The core never reads the game itsel
 | `mail` | `rows: [{mail_id, type (sold, expired), item, qty, gross?, cut?, deposit?, sent}]` | the mailbox was read. The shell makes `mail_id` from sender, subject, item, qty and sent time, so the same mail always gets the same id on any machine |
 | `tick` | (none) | about 4 times a second while the AH is open, so time-based rules can act |
 | `setting` | `name` (`max`), `item`, `value?` | the player typed their own max in the window (no value clears it) |
+| `held_back` | `action`, `item?` | the shell's edge check held an action back (nothing was sent), so the core stops waiting for its answer |
 
 A quote the server can't give (sold out) arrives as `buy_result` with `ok = false`, `reason = "sold_out"`; it ends the quote wait. `queue.state` is `busy` when the AH's throttle says it isn't ready, even with nothing queued.
 
@@ -140,7 +141,7 @@ One file, loaded at login. The same file on every machine.
 | `floor_margin` | least profit to accept when selling |
 | `enabled` | false = never buy (losing items, slow sellers, no price). A max typed in game turns it back on |
 
-**Suggestions:** `suggest.star` (items you made money on in the last 30 days but don't have starred) and `suggest.unstar` (starred items the plan turned off, with why). The window shows them; nothing stars or unstars on its own.
+**Suggestions:** `suggest.star` (items you made money on in the last 30 days but don't have starred) and `suggest.unstar` (starred items the plan turned off, with why). They're listed in the plan's report; nothing stars or unstars on its own.
 
 ## 6. Rules the core enforces live (not in the plan)
 

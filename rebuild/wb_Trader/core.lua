@@ -20,12 +20,13 @@ local K = {
   WALL_UNITS = 20,         -- a tier this big is a real wall
   LIVE_CAP = 0.80,         -- never pay more than this share of the wall above the cheap units
   LEAVE = 1,               -- cheap units always left behind (bait)
-  EMPTY_BACK = 10,         -- refreshes with nothing under max before going back to favorites
-  EMPTY_BACK_FAST = 3,     -- ... when nothing was under max since landing
+  EMPTY_BACK = 3,          -- refreshes with nothing under max before going back to favorites
+  EMPTY_BACK_FAST = 2,     -- ... when nothing was under max since landing
   BAIT_GIVEUP = 400,       -- presses parked on bait before buying it anyway
-  STALE_LIST = 1.5,        -- seconds a listing is fresh enough to quote from
+  STALE_LIST = 10,         -- seconds a list may be quoted from (the quote is the real price check; a buy
+                           -- result or a rejected quote marks the list out of date at once, as wb_AHSnipe did)
   QUOTE_TTL = 10,          -- seconds a quote may be confirmed
-  WAIT = 5,                -- seconds before a search or quote in flight is given up
+  WAIT = 2.5,              -- seconds before a search or quote in flight is given up (answers take ~0.7 s)
   CONFIRM_WAIT = 10,       -- seconds before a confirm in flight counts as no answer
   STALE_SHRINK = 0.90,     -- an old plan's maxes are cut to this share
   BACKOFF_TRIES = 8,       -- session attempts before the win-rate back-off can apply
@@ -177,7 +178,8 @@ local function Name(st, item) return (st.names and st.names[item]) or ("item " .
 
 local function D(next, tone, why) return { next = next, tone = tone, why = why } end
 
-local function DecideFavorites(st)
+-- The favorite furthest under its max that's worth jumping to, and how far under.
+local function BestFavorite(st)
   local best, bestUnder
   for _, r in ipairs(st.favorites or {}) do
     local pi = PlanItem(st, r.item)
@@ -194,6 +196,11 @@ local function DecideFavorites(st)
       end
     end
   end
+  return best, bestUnder
+end
+
+local function DecideFavorites(st)
+  local best = BestFavorite(st)
   if best then
     return { kind = "open_item", item = best.item },
       D("Jump to " .. Name(st, best.item) .. " at " .. C(best.min_price), "go")
@@ -359,8 +366,39 @@ local function DecideSell(st)
   end
   local sk = NextStack(st, item)
   if not sk then return { kind = "hold", item = item }, D("Skip " .. Name(st, item), "stop", "No stack to post") end
-  return { kind = "post", item = item, slot = sk.slot, qty = sk.count, price = price, hours = K.AUCTION_HOURS },
-    D("Post " .. sk.count .. " " .. Name(st, item) .. " at " .. C(price), "go", why)
+  -- Everything you hold goes up in one auction from the first stack's slot: in this client
+  -- the AH counts the item across all your bags. If it ever takes less, the next press posts the rest.
+  local qty = st.bags[item].count
+  return { kind = "post", item = item, slot = sk.slot, qty = qty, price = price, hours = K.AUCTION_HOURS },
+    D("Post " .. qty .. " " .. Name(st, item) .. " at " .. C(price), "go", why)
+end
+
+-- For the window: does what's on screen qualify? Read-only, from the same rules as the
+-- decisions above. Commodity page: state "deal" (enough under max to buy), "bait" (some
+-- under max, fewer than min qty), "none", "off" (not in the plan) or "unknown" (no list
+-- yet), with max, cheapest, units under max and min qty. Favorites: the best deal, if any.
+function Core.Deal(st)
+  if st.view == "favorites" then
+    local best, under = BestFavorite(st)
+    if not best then return { view = "favorites", state = "none" } end
+    return { view = "favorites", state = "deal", item = best.item, price = best.min_price,
+      under = math.floor(under * 100 + 0.5) }
+  end
+  if st.view ~= "commodity" or not st.item then return nil end
+  local item = st.item
+  local pi = PlanItem(st, item)
+  if not (pi and pi.enabled ~= false and pi.max) then return { view = "commodity", item = item, state = "off" } end
+  local L = st.listings[item]
+  local tiers = L and L.tiers
+  local m = Core.EffectiveMax(st, item, tiers)
+  local d = { view = "commodity", item = item, max = m, min_qty = pi.min_qty or 1, units = 0 }
+  if not tiers then d.state = "unknown" return d end
+  d.cheapest = tiers[1] and tiers[1].price
+  for _, tr in ipairs(tiers) do
+    if tr.price <= m then d.units = d.units + tr.qty else break end
+  end
+  d.state = d.units == 0 and "none" or (d.units < d.min_qty and "bait" or "deal")
+  return d
 end
 
 function Core.Decide(st, mode)
@@ -547,6 +585,12 @@ function Apply.mail(st, obs, out)
 end
 
 function Apply.gold(st, obs) st.gold = obs.copper end
+
+-- The shell held an action back at its own edge check (the AH turned busy before the
+-- core heard). Nothing was sent, so stop waiting for an answer to it.
+function Apply.held_back(st, obs)
+  ClearInflight(st, obs.action, obs.item)
+end
 
 function Apply.tick(st, out, disp)
   -- A confirm with no answer counts as lost; other waits simply expire.

@@ -156,5 +156,23 @@ try:
 finally:
     shutil.rmtree(tmp)
 
+# ---------------------------------------------------------------- TSM from the snapshot
+tmp = tempfile.mkdtemp()
+try:
+    snap = os.path.join(tmp, "Snapshot.lua")
+    with open(snap, "w") as fh:
+        fh.write('wb_AHSnipe_Snapshot = { at = 1, tsmAt = 1700000000, region = "X",\n'
+                 '  sale = {[7]=100,[8]=50}, sold = {[7]=1000.5,[8]=20} }\n')
+    t, at = planner.read_snapshot(snap)
+    check(t[7] == {"sale": 100, "sold": 1000.5} and at == 1700000000, f"snapshot read: {t} {at}")
+    sync_dir = os.path.join(tmp, "sync")
+    factlog.write_facts(base, sync_dir)
+    planner.main(["--sync", sync_dir, "--snapshot", snap, "--now", str(NOW)])
+    with open(os.path.join(sync_dir, "plans", "latest.json")) as fh:
+        back = planner.int_keys(json.load(fh))
+    check(back["items"][7]["max"] == 79 and back["tsm_as_of"] == 1700000000, f"plan from snapshot TSM: {back['items'][7]}")
+finally:
+    shutil.rmtree(tmp)
+
 print("all passed" if not failures else f"{len(failures)} failed")
 sys.exit(1 if failures else 0)

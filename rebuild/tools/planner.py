@@ -84,6 +84,19 @@ def read_tsm(path):
     return out, int(downloaded)
 
 
+def read_snapshot(path):
+    """The same numbers from wb_AHSnipe's Snapshot.lua (TSM's sale average and sold per day,
+    copied by the PC for machines without TSM). Used when there's no AppData.lua."""
+    if not path or not os.path.exists(path):
+        return {}, None
+    snap = luadata.load(path).get("wb_AHSnipe_Snapshot") or {}
+    sale, sold = snap.get("sale") or {}, snap.get("sold") or {}
+    out = {}
+    for item in set(sale) | set(sold):
+        out[int(item)] = {"sale": sale.get(item) or None, "sold": sold.get(item) or None}
+    return out, snap.get("tsmAt")
+
+
 # ---------------------------------------------------------------- evidence
 
 def market_from_tiers(tiers):
@@ -394,6 +407,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--sync", default=factlog.DEFAULT_SYNC)
     ap.add_argument("--tsm", help="TSM AppData.lua (default <sync>/tsm/AppData.lua)")
+    ap.add_argument("--snapshot", help="wb_AHSnipe's Snapshot.lua, used for TSM numbers when there's no AppData.lua")
     ap.add_argument("--out-lua", help="also write Plan.lua here (the addon folder)")
     ap.add_argument("--names", nargs="*", default=[],
                     help="wb_AHSnipe.lua / wb_Trader.lua files to read item names from")
@@ -401,6 +415,8 @@ def main(argv=None):
     a = ap.parse_args(argv)
     facts = factlog.load_facts(a.sync)
     tsm, tsm_as_of = read_tsm(a.tsm or os.path.join(a.sync, "tsm", "AppData.lua"))
+    if not tsm and a.snapshot:
+        tsm, tsm_as_of = read_snapshot(a.snapshot)
     plan, report = build_plan(facts, tsm, tsm_as_of, a.now)
     d = os.path.join(a.sync, "plans")
     os.makedirs(d, exist_ok=True)

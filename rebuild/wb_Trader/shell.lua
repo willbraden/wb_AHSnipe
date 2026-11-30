@@ -278,8 +278,14 @@ end
 Do = function(a, fromPress)
   local ah = AH()
   if not ah then return end
-  if Core.NEEDS_PRESS[a.kind] and not fromPress then return end
-  if SENDS[a.kind] and (S.queued or not Ready() or S.pendingConfirm or S.pendingPost) then return end
+  if (Core.NEEDS_PRESS[a.kind] and not fromPress)
+      or (SENDS[a.kind] and (S.queued or not Ready() or S.pendingConfirm or S.pendingPost)) then
+    -- Held back here: tell the core nothing went out, so it doesn't wait for an answer.
+    S.ready = Ready()
+    Step({ kind = "held_back", action = a.kind, item = a.item })
+    SendQueue()
+    return
+  end
 
   if a.kind == "refresh_favorites" then
     if not Shown(ah.BrowseResultsFrame) and ah.SetDisplayMode and AuctionHouseFrameDisplayMode then
@@ -302,7 +308,12 @@ Do = function(a, fromPress)
     end
   elseif a.kind == "search" then
     local cf = ah.CommoditiesBuyFrame
-    if Shown(cf) and OpenItemID() == a.item and Click(get(cf, "ItemList", "RefreshFrame", "RefreshButton")) then return end
+    if Shown(cf) and OpenItemID() == a.item then
+      local btn = get(cf, "ItemList", "RefreshFrame", "RefreshButton")
+      -- Right after a failed buy the game keeps its refresh button off for a moment (a click
+      -- then sends nothing), though the AH itself is ready: search directly instead, below.
+      if not (btn and btn.IsEnabled and not btn:IsEnabled()) and Click(btn) then return end
+    end
     pcall(C_AuctionHouse.SendSearchQuery, C_AuctionHouse.MakeItemKey(a.item), SORT, true)
   elseif a.kind == "quote" then
     S.pendingQuote, S.quoteTotal = { item = a.item, qty = a.qty }, nil
@@ -355,6 +366,10 @@ end
 function wb_Trader_Press(key)
   if not (S.st and S.st.ah_open) then return end
   if wb_Trader_Used then wb_Trader_Used() end
+  -- The AH's busy state as of right now, not the last tick, so the core doesn't pick a
+  -- send the edge check would hold back.
+  S.ready = Ready()
+  SendQueue()
   Step({ kind = "press", key = key or "main" })
 end
 

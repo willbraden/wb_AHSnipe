@@ -136,6 +136,21 @@ info "${bold}Fully restart WoW${rst} (not just /reload) so it picks up new files
 info "Your max prices and settings are kept."
 info "In game, the AH Snipe chat tab will say: Installed: $STAMP"
 
+# --- wb_Trader (the rebuild) ----------------------------------------------------
+# Installed beside wb_AHSnipe. Its Plan.lua and Machine.lua come from the sync below,
+# so existing ones are kept. Turn one addon on and the other off in the AddOns menu.
+if [[ -d "$src/rebuild/wb_Trader" ]]; then
+  tdest="$ADDONS/wb_Trader"
+  mkdir -p "$tdest"
+  for f in "$src"/rebuild/wb_Trader/*; do
+    base="$(basename "$f")"
+    if [[ ( "$base" == "Plan.lua" || "$base" == "Machine.lua" ) && -f "$tdest/$base" ]]; then continue; fi
+    cp "$f" "$tdest/"
+  done
+  printf -- '-- Which machine this is. Written by the installer.\nwb_Trader_Machine = "deck"\n' > "$tdest/Machine.lua"
+  ok "Installed wb_Trader to: $tdest"
+fi
+
 # --- Upload the Deck's data to GitHub ----------------------------------------
 # tools/upload-data.py (shared with the PC) uploads this Deck's saved data to
 # data/deck/ in the repo. The first run asks for a GitHub token (fine-grained,

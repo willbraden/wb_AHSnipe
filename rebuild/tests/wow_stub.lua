@@ -108,7 +108,7 @@ function PUMP(dt)
     nxt.fn()
   end
   NOW = target
-  UPDATE(dt)
+  if not SIM.no_tick then UPDATE(dt) end
 end
 
 local function Rand() return SIM.rng and SIM.rng() or 0.5 end
@@ -116,7 +116,7 @@ local function Rand() return SIM.rng and SIM.rng() or 0.5 end
 -- Every send goes through here: record it, maybe queue it, then answer.
 local function Send(name, args, answer)
   table.insert(SIM.calls, { name = name, args = args, pressing = SIM.pressing, queued = SIM.queued, ready = SIM.ready,
-    confirm_pending = SIM.confirming ~= nil, post_pending = SIM.posting ~= nil })
+    confirm_pending = SIM.confirming ~= nil, post_pending = SIM.posting ~= nil, at = NOW })
   local wait = SIM.delay
   if Rand() < SIM.queue_chance then
     SIM.queued = true
@@ -154,6 +154,23 @@ local function Take(item, qty)
   SIM.books[item] = keep
 end
 
+function COUNT(item)
+  local n = 0
+  for _, bag in pairs(SIM.bags) do for _, s in pairs(bag) do if s.itemID == item then n = n + s.stackCount end end end
+  return n
+end
+function TAKE(item, qty)
+  for b = 0, 5 do
+    for slot = 1, 16 do
+      local s = SIM.bags[b] and SIM.bags[b][slot]
+      if qty > 0 and s and s.itemID == item then
+        local q = math.min(qty, s.stackCount)
+        s.stackCount, qty = s.stackCount - q, qty - q
+        if s.stackCount <= 0 then SIM.bags[b][slot] = nil end
+      end
+    end
+  end
+end
 function GIVE(item, qty)
   for bag = 0, 4 do
     SIM.bags[bag] = SIM.bags[bag] or {}
@@ -192,8 +209,10 @@ ah.SearchBar.FavoritesSearchButton._onclick = function()
   Send("FavoritesSearch", {}, function() FIRE("AUCTION_HOUSE_BROWSE_RESULTS_UPDATED") end)
 end
 ah.CommoditiesBuyFrame.ItemList.RefreshFrame.RefreshButton._onclick = function()
+  if SIM.refresh_off then return end -- a disabled button: the click sends nothing
   Send("Refresh", { SIM.open }, SearchAnswer(SIM.open))
 end
+ah.CommoditiesBuyFrame.ItemList.RefreshFrame.RefreshButton.IsEnabled = function() return not SIM.refresh_off end
 function ah:SetDisplayMode()
   self.CommoditiesBuyFrame:Hide(); self.CommoditiesSellFrame:Hide()
   self.BrowseResultsFrame._shown = false
@@ -244,11 +263,17 @@ C_AuctionHouse = {
     Send("ConfirmCommoditiesPurchase", { item, qty, SIM.quote and SIM.quote.total }, function()
       SIM.confirming = nil
       if SIM.fail_confirm or Rand() > SIM.win_chance or not BookTotal(item, qty) then
+        if SIM.busy_after_buy then SIM.ready = false; After(SIM.busy_after_buy, function() SIM.ready = true end) end
+        if SIM.button_off_after_fail then
+          SIM.refresh_off = true
+          After(SIM.button_off_after_fail, function() SIM.refresh_off = false end)
+        end
         FIRE("COMMODITY_PURCHASE_FAILED")
       else
         Take(item, qty)
         MONEY = MONEY - (SIM.quote and SIM.quote.total or 0)
         GIVE(item, qty)
+        if SIM.busy_after_buy then SIM.ready = false; After(SIM.busy_after_buy, function() SIM.ready = true end) end
         FIRE("COMMODITY_PURCHASE_SUCCEEDED")
         FIRE("BAG_UPDATE_DELAYED")
       end
@@ -256,9 +281,10 @@ C_AuctionHouse = {
     SIM.confirming = { item = item, qty = qty } -- after Send, so the call itself isn't counted as waiting on itself
   end,
   CancelCommoditiesPurchase = function() Note("CancelCommoditiesPurchase", {}) SIM.quote = nil end,
+  -- Like the real client: counts the item across all bags, not just this slot.
   GetAvailablePostCount = function(loc)
     local s = SIM.bags[loc.bag] and SIM.bags[loc.bag][loc.slot]
-    return s and s.stackCount or 0
+    return s and COUNT(s.itemID) or 0
   end,
   CalculateCommodityDeposit = function(_, _, qty) return 3 * qty end,
   PostCommodity = function(loc, duration, qty, price)
@@ -268,8 +294,7 @@ C_AuctionHouse = {
       local p = posting
       SIM.posting = nil
       if s then
-        s.stackCount = s.stackCount - qty
-        if s.stackCount <= 0 then SIM.bags[loc.bag][loc.slot] = nil end
+        TAKE(p.item, qty)
         table.insert(SIM.books[p.item], 1, { price = p.price, qty = qty, mine = qty })
         table.sort(SIM.books[p.item], function(a, b) return a.price < b.price end)
       end
