@@ -327,14 +327,33 @@ def update_from_repo(remote, remote_files, prefix, dest, skip=(), only=None):
     return n
 
 
+
+def _keyboard():
+    """Where to read typing from: stdin if it's a terminal, else the terminal window
+    itself (the updater runs us with stdin cut off), else None (Game Mode)."""
+    if sys.stdin and sys.stdin.isatty():
+        return sys.stdin
+    if os.name != "nt":
+        try:
+            return open("/dev/tty")
+        except OSError:
+            pass
+    return None
+
+
 def ask_token(path):
     """Ask for the token, check its shape, save it (shown as you paste: Ctrl+V works on Windows)."""
     print("Paste your GitHub token (fine-grained, wb_AHSnipe only, Contents: Read and write), then Enter.")
-    if not sys.stdin or not sys.stdin.isatty():
+    kb = _keyboard()
+    if kb is None:
         return False
     for _ in range(3):
         try:
-            tok = input("Token: ").strip().strip('"')
+            print("Token: ", end="", flush=True)
+            line = kb.readline()
+            if not line:
+                raise EOFError
+            tok = line.strip().strip('"')
         except EOFError:
             return False
         if tok.startswith(("github_pat_", "ghp_")) and len(tok) > 30:
