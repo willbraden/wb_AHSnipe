@@ -140,6 +140,9 @@ Every time the AH opens, if `DB.lastCheckAt` is 1+ hour old (or missing), a popu
 ### Data upload (`tools/upload-data.py`)
 One script for both machines. It finds the newest `WTF/Account/*/SavedVariables/wb_AHSnipe.lua`, plus `TradeSkillMaster.lua`, `TradeSkillMaster_AppHelper.lua` next to it and `Interface/AddOns/TradeSkillMaster_AppHelper/AppData.lua` when they exist (PC only), and commits the changed ones to `data/<machine>/` in one commit through the GitHub Git Data API (blobs, tree, commit, ref; retried if the other machine pushed at the same moment). Unchanged files are skipped by comparing git blob hashes. Token: `~/.config/wb_AHSnipe/github-token` (Linux) or `%APPDATA%\wb_AHSnipe\github-token` (Windows), fine-grained, this repo, Contents read/write. The Deck updater calls it; the PC runs it from `tools/upload-ah-data.bat`. **The repo is public**, so these files are too. With `data/pc/` you can run `tools/snapshot.py data/pc/AppData.lua data/pc/wb_AHSnipe.lua Snapshot.lua` and `tools/export.py` without the PC. `git pull` before reading them: the machines commit to `main`.
 
+### wb_Trader rebuild and the automatic sync (`rebuild/`)
+A from-scratch rebuild (pure core, fact log, offline planner, game shell) lives in `rebuild/`; `rebuild/README.md` and `rebuild/CONTRACTS.md` describe it. wb_AHSnipe stays the addon used for earning until wb_Trader clearly beats it in back-to-back sessions. The part both use today is `rebuild/tools/sync.py`: every 15 minutes (Task Scheduler on the PC, a systemd user timer on the Deck) it uploads wb_AHSnipe's saved data, re-imports it as facts into `sync/` when it changed, rebuilds the plan and report, and updates wb_Trader only where it's installed. Standard library only. The Deck updater copies the tools to `~/.config/wb_AHSnipe/trader/tools` and sets up the timer on its first run. `rebuild/tools/dashboard_data.py` makes the dashboard's data files from `sync/`.
+
 ## How the pieces depend on each other
 
 ```

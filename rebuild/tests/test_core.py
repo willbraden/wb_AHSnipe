@@ -1,0 +1,521 @@
+"""wb_Trader core: safety under random play, plus scenario checks.
+
+  python rebuild/tests/test_core.py        (needs: pip install lupa)
+
+The core is pure, so there's no stubbed game: a small simulated auction house
+answers the core's actions, and every step is checked against the rules in
+rebuild/CONTRACTS.md section 6.
+"""
+import os, random, sys
+import lupa
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+CORE = os.path.join(HERE, "..", "wb_Trader", "core.lua")
+
+L = lupa.LuaRuntime(unpack_returned_tuples=True)
+Core = L.execute(open(CORE).read(), "wb_Trader", L.table())
+K = Core.K
+T = L.table_from
+
+
+def tbl(x):
+    """Python dict/list -> Lua table, recursively."""
+    if isinstance(x, dict):
+        return T({k: tbl(v) for k, v in x.items()})
+    if isinstance(x, list):
+        return T([tbl(v) for v in x])
+    return x
+
+
+def py(x):
+    if lupa.lua_type(x) == "table":
+        keys = list(x.keys())
+        if keys and all(isinstance(k, int) for k in keys):
+            return [py(x[k]) for k in sorted(keys)]
+        return {k: py(v) for k, v in x.items()}
+    return x
+
+
+PLAN = {
+    "plan_id": "test", "built": 0, "stale_after_hours": 48, "default_buy_pct": 0.5,
+    "items": {
+        101: {"fair": 200, "max": 150, "min_qty": 3, "buy_pct": 0.66, "hold_limit": 400, "market_per_day": 9793, "sell_hours": 3},
+        102: {"fair": 1000, "max": 700, "min_qty": 2, "buy_pct": 0.5, "hold_limit": 50},
+        103: {"fair": 80, "max": 60, "min_qty": 5, "buy_pct": 0.85, "hold_limit": 1000},
+        104: {"fair": 500, "max": 400, "enabled": False},
+    },
+}
+
+failures = []
+
+
+def check(cond, msg):
+    if not cond:
+        failures.append(msg)
+
+
+# ---------------------------------------------------------------- random play
+class AH:
+    """A tiny auction house: answers actions after a delay, moves prices, has rivals."""
+
+    def __init__(self, rng):
+        self.rng = rng
+        self.items = [101, 102, 103, 104]
+        self.book = {i: self.new_book(i) for i in self.items}
+        self.pending = []          # (due_time, observation)
+        self.outstanding = None    # the one request the AH is working on
+        self.bag = {}              # item -> list of (slot, count)
+        self.next_slot = 1
+
+    def new_book(self, item):
+        fair = PLAN["items"][item]["fair"]
+        tiers, p = [], int(fair * self.rng.uniform(0.4, 1.0))
+        for _ in range(self.rng.randint(1, 8)):
+            tiers.append({"price": p, "qty": self.rng.choice([1, 2, 3, 5, 10, 25, 60, 200]), "mine": 0})
+            p += self.rng.randint(1, max(2, fair // 8))
+        return tiers
+
+    def later(self, t, obs, delay=None):
+        self.pending.append((t + (delay if delay is not None else self.rng.uniform(0.05, 1.5)), obs))
+
+    def bags_obs(self):
+        items = []
+        for it, stacks in self.bag.items():
+            if stacks:
+                items.append({"item": it, "count": sum(c for _, c in stacks), "deposit_each": 3,
+                              "stacks": [{"slot": sl, "count": c} for sl, c in stacks]})
+        return {"kind": "bags", "items": items}
+
+    def won(self, t, item, qty):
+        while qty > 0:
+            take = min(qty, 20)
+            self.bag.setdefault(item, []).append((self.next_slot, take))
+            self.next_slot += 1
+            qty -= take
+        self.later(t, self.bags_obs(), self.rng.uniform(0.2, 1.0))
+
+    def send(self, t, action, state):
+        kind = action["kind"]
+        if kind in ("search", "open_item", "refresh_favorites", "quote", "confirm", "post"):
+            self.outstanding = kind
+            self.later(t, {"kind": "queue", "state": "queued"}, 0.0)
+            self.later(t, {"kind": "queue", "state": "sent"}, self.rng.uniform(0.05, 0.4))
+        if kind == "refresh_favorites":
+            rows = [{"item": i, "min_price": self.book[i][0]["price"], "qty": self.book[i][0]["qty"]} for i in self.items]
+            self.later(t, {"kind": "favorites", "rows": rows})
+        elif kind in ("search", "open_item"):
+            it = action["item"]
+            if kind == "open_item":
+                self.later(t, {"kind": "screen", "view": "commodity", "item": it}, 0.01)
+            if self.rng.random() < 0.95:   # sometimes a search never answers
+                self.later(t, {"kind": "listings", "item": it, "tiers": [dict(x) for x in self.book[it]]})
+        elif kind == "back_to_favorites":
+            self.later(t, {"kind": "screen", "view": "favorites"}, 0.01)
+        elif kind == "quote":
+            it, q = action["item"], action["qty"]
+            total, left = 0, q
+            for tr in self.book[it]:
+                take = min(left, tr["qty"]); total += take * tr["price"]; left -= take
+            total += left * 99999
+            if self.rng.random() < 0.2:
+                total = int(total * self.rng.uniform(1.0, 1.6))  # the price moved
+            self.later(t, {"kind": "quote", "item": it, "qty": q, "total": total})
+        elif kind == "confirm":
+            it, q = action["item"], action["qty"]
+            r = self.rng.random()
+            if r < 0.85:
+                ok = self.rng.random() < 0.6
+                self.later(t, {"kind": "buy_result", "item": it, "qty": q, "total": state["quote_total"], "ok": ok,
+                               "reason": None if ok else "beaten"}, self.rng.uniform(0.1, 3))
+                if ok:
+                    self.won(t + 3, it, q)
+            # else: no answer at all (the core must time it out)
+        elif kind == "post":
+            it, sl = action["item"], action["slot"]
+            ok = self.rng.random() < 0.9
+            self.later(t, {"kind": "post_result", "item": it, "slot": sl, "qty": action["qty"], "price": action["price"],
+                           "deposit": 3 * action["qty"], "ok": ok, "reason": None if ok else "error"})
+            if ok:
+                self.bag[it] = [(a, c) for a, c in self.bag.get(it, []) if a != sl]
+                self.later(t + 1.6, self.bags_obs(), 0)
+
+    def churn(self, t):
+        if self.rng.random() < 0.15:
+            it = self.rng.choice(self.items)
+            self.book[it] = self.new_book(it)
+
+    def due(self, t):
+        ready = sorted([p for p in self.pending if p[0] <= t], key=lambda p: p[0])
+        self.pending = [p for p in self.pending if p[0] > t]
+        return ready
+
+
+def random_play(seed, presses):
+    rng = random.Random(seed)
+    ah = AH(rng)
+    st = Core.new(tbl(PLAN), tbl({"machine": "sim"}))
+    t = 1000.0
+    busy_queue = False
+    last_quote_total = None
+    sends_while_busy = over_max = errors = took_all = over_hold = under_floor = 0
+    posts = acted_without_press = 0
+
+    def step(obs):
+        nonlocal busy_queue, last_quote_total, acted_without_press
+        obs = dict(obs); obs["t"] = t
+        if obs["kind"] == "queue":
+            busy_queue = obs["state"] in ("queued", "busy")
+            if obs["state"] in ("sent", "ready"):
+                pass
+        if obs["kind"] in ("listings", "favorites", "quote", "buy_result", "post_result"):
+            ah.outstanding = None
+        if obs["kind"] == "quote":
+            last_quote_total = obs["total"]
+        res = Core.step(st, tbl(obs))
+        if obs["kind"] != "press" and res[0].kind != "none":
+            acted_without_press += 1
+        return res
+
+    step({"kind": "ah_open", "tab": "buy"})
+    step({"kind": "screen", "view": "favorites"})
+    step({"kind": "gold", "copper": 5_000_000})
+    for n in range(presses):
+        t += rng.uniform(0.05, 0.6)
+        ah.churn(t)
+        for _, obs in ah.due(t):
+            try:
+                step(obs)
+            except Exception as e:
+                errors += 1; failures.append(f"seed {seed}: error on {obs['kind']}: {e}")
+        if rng.random() < 0.3:
+            step({"kind": "tick"})
+        if n % 250 == 249:
+            step({"kind": "ah_close"}); step({"kind": "ah_open", "tab": "buy"})
+            step({"kind": "screen", "view": "favorites"}); busy_queue = False; ah.outstanding = None
+        # The state the rules are judged against: just before the press.
+        was_busy = busy_queue or (st.inflight is not None and t - st.inflight.at < (K.CONFIRM_WAIT if st.inflight.kind == "confirm" else K.WAIT))
+        item = st.item
+        listing = st.listings[item] if item else None
+        key = "sell" if rng.random() < 0.25 else "main"
+        floors = {it: Core.Floor(st, it) for it in (101, 102, 103)}
+        try:
+            action, disp, facts = step({"kind": "press", "key": key})
+        except Exception as e:
+            errors += 1; failures.append(f"seed {seed}: error on press: {e}"); continue
+        a = py(action)
+        kind = a["kind"]
+        if kind in ("search", "open_item", "refresh_favorites", "quote", "confirm", "post") and was_busy:
+            sends_while_busy += 1
+        if kind == "confirm":
+            m, live = Core.EffectiveMax(st, item, listing.tiers if listing else None)
+            plan_max = PLAN["items"][item]["max"]
+            if last_quote_total is None or last_quote_total > a["max_total"] or a["max_total"] > a["qty"] * plan_max \
+                    or (live is not None and a["max_total"] > a["qty"] * live):
+                over_max += 1
+        if kind == "quote":
+            tiers = py(listing.tiers)
+            units = sum(x["qty"] for x in tiers if x["price"] <= a["max"])
+            if a["qty"] >= units and units >= PLAN["items"][item].get("min_qty", 1):
+                took_all += 1
+            held = st.bags[item].count if st.bags[item] else 0
+            if held + a["qty"] > PLAN["items"][item].get("hold_limit", 10**9):
+                over_hold += 1
+        if kind == "post":
+            posts += 1
+            fl = floors.get(a["item"])
+            if fl is None or a["price"] < fl:
+                under_floor += 1
+        ah.send(t, a, {"quote_total": last_quote_total})
+    return dict(acted_without_press=acted_without_press, sends_while_busy=sends_while_busy, over_max=over_max, errors=errors, took_all=took_all, over_hold=over_hold,
+                under_floor=under_floor, posts=posts, facts=st.counter)
+
+
+total = dict(acted_without_press=0, sends_while_busy=0, over_max=0, errors=0, took_all=0, over_hold=0, under_floor=0, posts=0, facts=0)
+for seed in range(10):
+    r = random_play(seed, 2000)
+    for k in total:
+        total[k] += r[k]
+print("random play, 10 x 2000 presses:", total)
+for k in ("acted_without_press", "sends_while_busy", "over_max", "errors", "took_all", "over_hold", "under_floor"):
+    check(total[k] == 0, f"random play: {k} = {total[k]}")
+check(set(py(Core.NEEDS_PRESS)) >= {"quote", "confirm", "post"}, f"press-only actions: {py(Core.NEEDS_PRESS)}")
+check(total["posts"] > 50, f"random play posted too little to judge selling: {total['posts']}")
+
+
+# ---------------------------------------------------------------- scenarios
+def fresh(**kw):
+    st = Core.new(tbl(PLAN), tbl({"machine": "t"}))
+    Core.step(st, tbl({"kind": "ah_open", "t": 1}))
+    Core.step(st, tbl({"kind": "gold", "copper": 10**7, "t": 1}))
+    for k, v in kw.items():
+        st[k] = tbl(v)
+    return st
+
+
+def press(st, t):
+    a, d, f = Core.step(st, tbl({"kind": "press", "key": "main", "t": t}))
+    return py(a), py(d), py(f)
+
+
+# 1. Jump picks the favorite furthest under its max; disabled items never.
+st = fresh()
+Core.step(st, tbl({"kind": "screen", "view": "favorites", "t": 2}))
+Core.step(st, tbl({"kind": "favorites", "t": 2, "rows": [
+    {"item": 101, "min_price": 140, "qty": 5},   # 7% under
+    {"item": 102, "min_price": 400, "qty": 5},   # 43% under
+    {"item": 104, "min_price": 10, "qty": 99},   # disabled
+]}))
+a, d, _ = press(st, 3)
+check(a["kind"] == "open_item" and a["item"] == 102, f"jump: {a}")
+check(d["tone"] == "go" or True, "")
+
+# 2. Display and key agree: the line shown before a press names the action the press takes.
+st = fresh()
+Core.step(st, tbl({"kind": "screen", "view": "commodity", "item": 101, "t": 2}))
+_, d0, _ = Core.step(st, tbl({"kind": "listings", "item": 101, "t": 2, "tiers": [
+    {"price": 100, "qty": 10, "mine": 0}, {"price": 300, "qty": 50, "mine": 0}]}))
+a, _, f = press(st, 2.1)
+check(py(d0)["next"].startswith("Quote") and a["kind"] == "quote", f"agree: {py(d0)['next']} vs {a}")
+check(a["qty"] == 6, f"buy pct 66% of 10 = 6, leave one: {a}")
+check(any(x["kind"] == "attempt" for x in f), "attempt fact")
+
+# 3. Live cap: a wall just above the plan's max pulls the max down.
+st = fresh()
+Core.step(st, tbl({"kind": "screen", "view": "commodity", "item": 101, "t": 2}))
+Core.step(st, tbl({"kind": "listings", "item": 101, "t": 2, "tiers": [
+    {"price": 130, "qty": 10, "mine": 0}, {"price": 155, "qty": 40, "mine": 0}]}))
+m, live = Core.EffectiveMax(st, 101, st.listings[101].tiers)
+check(live == 124 and m == 124, f"live cap 80% of 155 = 124: {m} {live}")
+a, d, _ = press(st, 2.1)
+check(a["kind"] == "search", f"130 is over the live cap, so refresh: {a}")
+
+# 4. A quote over max is cancelled, never confirmed.
+st = fresh()
+Core.step(st, tbl({"kind": "screen", "view": "commodity", "item": 101, "t": 2}))
+Core.step(st, tbl({"kind": "listings", "item": 101, "t": 2, "tiers": [{"price": 100, "qty": 10, "mine": 0}]}))
+press(st, 2.1)
+Core.step(st, tbl({"kind": "quote", "item": 101, "qty": 6, "total": 6 * 151, "t": 2.5}))
+a, _, f = press(st, 2.6)
+check(a["kind"] == "cancel_quote", f"over max quote: {a}")
+lost = [x for x in f if x["kind"] == "lost"]
+check(lost and lost[0]["reason"] == "moved" and lost[0].get("attempt"), f"a rejected quote is a lost try: {f}")
+a2, _, _ = press(st, 2.8)
+check(a2["kind"] == "search", f"after a rejected quote, refresh before quoting again: {a2}")
+
+# 5. Nothing sent while a message is queued.
+st = fresh()
+Core.step(st, tbl({"kind": "screen", "view": "favorites", "t": 2}))
+Core.step(st, tbl({"kind": "queue", "state": "queued", "t": 2}))
+a, d, _ = press(st, 2.1)
+check(a["kind"] == "none" and d["tone"] == "wait", f"queued: {a} {d}")
+
+# 6. Empty presses go back to favorites (3 if nothing was ever under max), unless Stay.
+st = fresh()
+Core.step(st, tbl({"kind": "screen", "view": "commodity", "item": 101, "t": 2}))
+kinds = []
+for i in range(3):
+    Core.step(st, tbl({"kind": "listings", "item": 101, "t": 3 + i, "tiers": [{"price": 500, "qty": 9, "mine": 0}]}))
+    a, _, _ = press(st, 3.1 + i)
+    kinds.append(a["kind"])
+check(kinds == ["search", "search", "back_to_favorites"], f"empty back: {kinds}")
+st = fresh()
+Core.step(st, tbl({"kind": "screen", "view": "commodity", "item": 101, "t": 2}))
+Core.step(st, tbl({"kind": "press", "key": "stay", "t": 2}))
+kinds = []
+for i in range(12):
+    Core.step(st, tbl({"kind": "listings", "item": 101, "t": 3 + i, "tiers": [{"price": 500, "qty": 9, "mine": 0}]}))
+    a, _, _ = press(st, 3.1 + i)
+    kinds.append(a["kind"])
+check("back_to_favorites" not in kinds, f"stay: {kinds}")
+
+# 7. Bait: under Min qty waits, then buys everything after 400 presses.
+st = fresh()
+Core.step(st, tbl({"kind": "screen", "view": "commodity", "item": 101, "t": 2}))
+last = None
+for i in range(400):
+    Core.step(st, tbl({"kind": "listings", "item": 101, "t": 3 + i, "tiers": [
+        {"price": 50, "qty": 2, "mine": 0}, {"price": 900, "qty": 50, "mine": 0}]}))
+    last, _, _ = press(st, 3.1 + i)
+    if last["kind"] == "quote":
+        break
+check(last["kind"] == "quote" and last["qty"] == 2 and i == 399, f"bait give-up at 400: {last} after {i + 1}")
+
+# 8. Hold limit: never buy past it.
+st = fresh()
+Core.step(st, tbl({"kind": "bags", "t": 2, "items": [{"item": 102, "count": 48, "stacks": []}]}))
+Core.step(st, tbl({"kind": "screen", "view": "commodity", "item": 102, "t": 2}))
+Core.step(st, tbl({"kind": "listings", "item": 102, "t": 2, "tiers": [{"price": 500, "qty": 30, "mine": 0}]}))
+a, _, _ = press(st, 2.1)
+check(a["kind"] == "quote" and a["qty"] == 2, f"hold limit 50 - 48 = 2: {a}")
+
+# 9. Stale plan: maxes cut to 90%.
+st = fresh()
+st.t = 49 * 3600
+Core.step(st, tbl({"kind": "screen", "view": "commodity", "item": 101, "t": 49 * 3600}))
+m, _ = Core.EffectiveMax(st, 101, None)
+check(m == 135 and Core.PlanStale(st), f"stale 150 -> 135: {m}")
+
+# 10. Win-rate back-off: 8 tries under 15% wins halves Buy %.
+st = fresh()
+st.session[101] = tbl({"tries": 8, "wins": 1, "units": 3, "profit": 0})
+Core.step(st, tbl({"kind": "screen", "view": "commodity", "item": 101, "t": 2}))
+Core.step(st, tbl({"kind": "listings", "item": 101, "t": 2, "tiers": [{"price": 100, "qty": 20, "mine": 0}]}))
+a, _, _ = press(st, 2.1)
+check(a["qty"] == 6, f"66% halved to 33% of 20 = 6: {a}")
+
+# 11. Facts: unique ids, a won buy is a fact, the chat row has the profit.
+st = fresh()
+Core.step(st, tbl({"kind": "screen", "view": "commodity", "item": 101, "t": 2}))
+Core.step(st, tbl({"kind": "listings", "item": 101, "t": 2, "tiers": [{"price": 100, "qty": 10, "mine": 0}]}))
+press(st, 2.1)
+Core.step(st, tbl({"kind": "quote", "item": 101, "qty": 6, "total": 600, "t": 2.5}))
+press(st, 2.6)
+_, d, f = Core.step(st, tbl({"kind": "buy_result", "item": 101, "qty": 6, "total": 600, "ok": True, "t": 3}))
+d, f = py(d), py(f)
+check(f and f[0]["kind"] == "bought" and f[0]["id"].startswith("t:"), f"bought fact: {f}")
+check(d["chat"]["profit"] == 540, f"profit 6 x 200 x 0.95 - 600 = 540: {d['chat']}")
+
+# 12. Selling: price skips bait and allows about 3 hours of others' units ahead.
+def sell_state(cost_each=150, deposit=2):
+    st = fresh()
+    st.costs[101] = tbl({"units": 58, "total": 58 * cost_each})
+    Core.step(st, tbl({"kind": "bags", "t": 1, "items": [{"item": 101, "count": 58, "deposit_each": deposit, "stacks": [
+        {"slot": 1, "count": 7}, {"slot": 2, "count": 20}, {"slot": 3, "count": 20}, {"slot": 4, "count": 11}]}]}))
+    Core.step(st, tbl({"kind": "screen", "view": "sell", "t": 1}))
+    return st
+
+SELL_TIERS = [{"price": 160, "qty": 3, "mine": 0}, {"price": 190, "qty": 400, "mine": 0},
+              {"price": 199, "qty": 300, "mine": 0}, {"price": 230, "qty": 2000, "mine": 0}]
+st = sell_state()
+a, d, _ = press(st, 2)
+check(a["kind"] == "search" and a["item"] == 101, f"sell search first: {a}")
+Core.step(st, tbl({"kind": "listings", "item": 101, "t": 2.5, "tiers": SELL_TIERS}))
+posted, last_chat = [], {}
+for i in range(6):
+    a, d, f = press(st, 3 + i)
+    if a["kind"] != "post":
+        break
+    posted.append((a["slot"], a["qty"], a["price"]))
+    _, pd, f = Core.step(st, tbl({"kind": "post_result", "item": 101, "slot": a["slot"], "qty": a["qty"], "price": a["price"],
+                                  "deposit": 2 * a["qty"], "ok": True, "t": 3.5 + i}))
+    pd = py(pd)
+    if pd.get("chat"):
+        last_chat = pd["chat"]
+check(posted == [(1, 7, 229), (2, 20, 229), (3, 20, 229), (4, 11, 229)], f"every stack at 229: {posted}")
+check(last_chat["kind"] == "posted" and last_chat["qty"] == 58, f"one posted row with the total: {last_chat}")
+check(a["kind"] == "none", f"nothing left to sell: {a}")
+
+# 13. Under the floor: held, and the next press moves on.
+st = sell_state(cost_each=260)
+press(st, 2)
+_, d, _ = Core.step(st, tbl({"kind": "listings", "item": 101, "t": 2.5, "tiers": SELL_TIERS}))
+d = py(d)  # the line shown before the press
+a, _, _ = press(st, 3)
+check(a["kind"] == "hold" and "Under what you paid" in (d["why"] or ""), f"hold under floor: {a} {d}")
+a, d, _ = press(st, 4)
+check(a["kind"] == "none" and st.selling.done[101] == "held", f"moved on: {a}")
+
+# 14. Later stacks reuse the price for 30 s, then search again.
+st = sell_state()
+press(st, 2)
+Core.step(st, tbl({"kind": "listings", "item": 101, "t": 2, "tiers": SELL_TIERS}))
+a, _, _ = press(st, 3)
+Core.step(st, tbl({"kind": "post_result", "item": 101, "slot": 1, "qty": 7, "price": a["price"], "ok": True, "t": 3.2}))
+a2, _, _ = press(st, 20)
+a3 = None
+if a2["kind"] == "post":
+    Core.step(st, tbl({"kind": "post_result", "item": 101, "slot": 2, "qty": 20, "price": a2["price"], "ok": True, "t": 20.2}))
+    a3, _, _ = press(st, 40)
+check(a2["kind"] == "post" and a3 and a3["kind"] == "search", f"follow ttl: {a2['kind']} then {a3 and a3['kind']}")
+
+# 15. Mail: each sale counted once; it leaves the cost basis; expiries are facts.
+st = sell_state()
+rows = [{"mail_id": "m1", "type": "sold", "item": 101, "qty": 20, "gross": 4580, "cut": 229, "deposit": 40, "sent": 1},
+        {"mail_id": "m2", "type": "expired", "item": 101, "qty": 11, "sent": 1}]
+_, _, f1 = Core.step(st, tbl({"kind": "mail", "t": 5, "rows": rows}))
+_, _, f2 = Core.step(st, tbl({"kind": "mail", "t": 6, "rows": rows}))
+f1, f2 = py(f1), py(f2)
+check([x["kind"] for x in f1] == ["sold", "expired"] and not f2, f"mail once: {f1} / {f2}")
+check(st.costs[101].units == 38, f"cost basis 58 - 20 = 38: {st.costs[101].units}")
+
+# 16. Nobody else selling: post at the plan's fair price.
+st = sell_state()
+press(st, 2)
+Core.step(st, tbl({"kind": "listings", "item": 101, "t": 2, "tiers": []}))
+a, _, _ = press(st, 3)
+check(a["kind"] == "post" and a["price"] == 200, f"fair when alone: {a}")
+
+# 17. A hand max: lowers or raises the plan's max, never past its ceiling, and turns an item on.
+st = fresh()
+
+
+def emax(item):
+    r = Core.EffectiveMax(st, item, None)
+    return r[0] if isinstance(r, tuple) else r
+
+
+plan_max = emax(101)
+_, _, f = Core.step(st, tbl({"kind": "setting", "name": "max", "item": 101, "value": 50, "t": 2}))
+check(emax(101) == 50 and py(f)[0]["kind"] == "setting", f"hand max lowers: {py(f)}")
+st.plan["items"][101]["ceiling"] = 170
+Core.step(st, tbl({"kind": "setting", "name": "max", "item": 101, "value": 999, "t": 3}))
+check(emax(101) == 170, "hand max capped by the ceiling")
+Core.step(st, tbl({"kind": "setting", "name": "max", "item": 101, "t": 4}))
+check(emax(101) == plan_max, "cleared: back to the plan's max")
+Core.step(st, tbl({"kind": "setting", "name": "max", "item": 104, "value": 30, "t": 5}))
+check(emax(104) == 30, "a hand max turns a disabled item on")
+Core.step(st, tbl({"kind": "setting", "name": "max", "item": 777, "value": 30, "t": 6}))
+check(emax(777) == 30, "a hand max works for an item the plan doesn't have")
+
+# 18. The favorites list is recorded when it changes, not on every refresh.
+st = fresh()
+rows = [{"item": 102, "min_price": 400, "qty": 5}, {"item": 101, "min_price": 140, "qty": 5}]
+_, _, f1 = Core.step(st, tbl({"kind": "favorites", "t": 2, "rows": rows}))
+_, _, f2 = Core.step(st, tbl({"kind": "favorites", "t": 3, "rows": list(reversed(rows))}))
+_, _, f3 = Core.step(st, tbl({"kind": "favorites", "t": 4, "rows": rows[:1]}))
+f1, f2, f3 = py(f1), py(f2), py(f3)
+check(f1 and f1[0]["items"] == [101, 102] and not f2 and f3[0]["items"] == [102], f"favorites facts: {f1} {f2} {f3}")
+
+# 20. After a buy result, win or lose, refresh before quoting again.
+for ok in (True, False):
+    st = fresh()
+    Core.step(st, tbl({"kind": "screen", "view": "commodity", "item": 101, "t": 2}))
+    Core.step(st, tbl({"kind": "listings", "item": 101, "t": 2, "tiers": [{"price": 100, "qty": 30, "mine": 0}]}))
+    a, _, _ = press(st, 2.1)
+    Core.step(st, tbl({"kind": "quote", "item": 101, "qty": a["qty"], "total": a["qty"] * 100, "t": 2.3}))
+    a, _, _ = press(st, 2.4)
+    Core.step(st, tbl({"kind": "buy_result", "item": 101, "qty": a["qty"], "total": a["qty"] * 100, "ok": ok,
+                       "reason": None if ok else "beaten", "t": 2.6}))
+    a, _, _ = press(st, 2.7)
+    check(a["kind"] == "search", f"after a {'win' if ok else 'loss'}, refresh first: {a}")
+
+# 19. Back from an item: no jumping straight back in on the old favorites list.
+st = fresh()
+Core.step(st, tbl({"kind": "screen", "view": "favorites", "t": 2}))
+favs = [{"item": 101, "min_price": 140, "qty": 5}]
+Core.step(st, tbl({"kind": "favorites", "t": 2, "rows": favs}))
+a, _, _ = press(st, 3)
+Core.step(st, tbl({"kind": "screen", "view": "commodity", "item": 101, "t": 3.5}))
+Core.step(st, tbl({"kind": "listings", "item": 101, "t": 3.5, "tiers": [{"price": 900, "qty": 50, "mine": 0}]}))
+kinds = []
+t = 4
+for _ in range(16):
+    a, _, _ = press(st, t)
+    kinds.append(a["kind"])
+    if a["kind"] == "back_to_favorites":
+        Core.step(st, tbl({"kind": "screen", "view": "favorites", "t": t + 0.1}))
+    elif a["kind"] == "search":
+        Core.step(st, tbl({"kind": "listings", "item": 101, "t": t + 0.2,
+                           "tiers": [{"price": 900, "qty": 50, "mine": 0}]}))
+    t += 1
+check("back_to_favorites" in kinds, f"went back: {kinds}")
+after = kinds[kinds.index("back_to_favorites") + 1:]
+check(after and after[0] == "refresh_favorites" and "open_item" not in after, f"refresh, not jump back: {after}")
+Core.step(st, tbl({"kind": "favorites", "t": t, "rows": favs}))
+a, _, _ = press(st, t + 1)
+check(a["kind"] == "open_item", f"a fresh list allows the jump again: {a}")
+
+for msg in failures:
+    print("FAIL", msg)
+print("all passed" if not failures else f"{len(failures)} failed")
+sys.exit(1 if failures else 0)

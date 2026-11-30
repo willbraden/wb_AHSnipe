@@ -1,0 +1,160 @@
+"""Planner tests: fair price, maxes, Buy %, hold, enabled, suggestions, and that the
+game loads the Plan.lua it writes."""
+import json
+import os
+import shutil
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "tools"))
+import factlog  # noqa: E402
+import planner  # noqa: E402
+
+failures = []
+
+
+def check(cond, msg):
+    if not cond:
+        failures.append(msg)
+        print("FAIL", msg)
+
+
+NOW = 1_800_000_000
+H, D = 3600, 86400
+n = [0]
+
+
+def F(t, kind, **kw):
+    n[0] += 1
+    f = {"id": f"pc:{n[0]}", "t": t, "kind": kind}
+    f.update(kw)
+    return f
+
+
+def sales(item, price, days, per_day=3, qty=10, start=0):
+    out = []
+    for d in range(days):
+        for k in range(per_day):
+            t = NOW - start - d * D - k * 3 * H
+            out.append(F(t, "sold", item=item, qty=qty, gross=price * qty, cut=price * qty // 20,
+                         mail_id=f"m{item}-{d}-{k}-{start}"))
+    return out
+
+
+def plan_for(facts, tsm=None):
+    facts = sorted(facts, key=lambda f: f["t"])
+    return planner.build_plan(facts, tsm or {}, None, NOW)
+
+
+# ---------------------------------------------------------------- fair price
+
+steady = sales(1, 100, 10)
+p, r = plan_for(steady, {1: {"sale": 100, "sold": 1000}})
+check(abs(p["items"][1]["fair"] - 100) <= 1, f"steady fair 100: {p['items'][1]['fair']}")
+check(p["items"][1]["max"] == 79, f"max = 100 x 0.95 / 1.2 = 79: {p['items'][1]['max']}")
+
+crash = sales(2, 100, 10, start=3 * D) + sales(2, 70, 2)
+p, r = plan_for(crash, {2: {"sale": 100, "sold": 1000}})
+check(r[2]["why"] == "falling" and abs(p["items"][2]["fair"] - 70) <= 1,
+      f"crash: {p['items'][2]['fair']} {r[2]['why']}")
+
+spike = sales(3, 100, 10, start=3 * D) + sales(3, 150, 2)
+p, r = plan_for(spike, {3: {"sale": 100, "sold": 1000}})
+check(r[3]["why"] == "blend" and p["items"][3]["fair"] < 130, f"spike comes in slowly: {p['items'][3]['fair']}")
+
+old = sales(4, 500, 5, start=40 * D)
+p, r = plan_for(old, {4: {"sale": 100, "sold": 1000}})
+check(p["items"][4]["fair"] == 100, f"sales over 30 days old don't count: {p['items'][4]['fair']}")
+
+mkt = [F(NOW - k * 700, "seen", item=5, tiers=[{"price": 10, "qty": 3}, {"price": 200, "qty": 100}]) for k in range(10)]
+p, r = plan_for(mkt)
+check(p["items"][5]["fair"] == 200, f"market skips bait: {p['items'][5]['fair']}")
+dense = [F(NOW - k * 60, "seen", item=6, tiers=[{"price": 200, "qty": 100}]) for k in range(30)]
+p, r = plan_for(dense, {6: {"sale": 100}})
+check(r[6]["evidence"] < 30 + 10 * 5, f"one market sample per 10 minutes: {r[6]['evidence']}")
+
+# ---------------------------------------------------------------- maxes
+
+base = sales(7, 100, 10)
+p, r = plan_for(base + [F(NOW - D, "setting", name="max", item=7, value=60)], {7: {"sale": 100, "sold": 1000}})
+check(p["items"][7]["max"] == 60, f"your max under the ceiling stands: {p['items'][7]['max']}")
+p, r = plan_for(base + [F(NOW - D, "setting", name="max", item=7, value=500)], {7: {"sale": 100, "sold": 1000}})
+check(p["items"][7]["max"] == 79, f"your max is capped by the ceiling: {p['items'][7]['max']}")
+p, r = plan_for(base + [F(NOW - 2 * D, "setting", name="max", item=7, value=60),
+                        F(NOW - D, "setting", name="max", item=7, value=None)], {7: {"sale": 100, "sold": 1000}})
+check(p["items"][7]["max"] == 79, f"a cleared max falls back to the ceiling: {p['items'][7]['max']}")
+p, r = plan_for(sales(8, 200, 10), {8: {"sale": 50, "sold": 1000}})
+check(p["items"][8]["max"] == 45, f"TSM cap 90% of 50: {p['items'][8]['max']}")
+check(p["items"][8]["ceiling"] == 45, "ceiling carried for in-game maxes")
+
+# ---------------------------------------------------------------- Buy %
+
+tune = [F(NOW, "v1_tune", item=9, buy_pct=35, won=5, lost=5, units=30),
+        F(NOW, "v1_tune", item=9, buy_pct=66, won=4, lost=2, units=60),
+        F(NOW, "v1_tune", item=9, buy_pct=85, won=1, lost=1, units=100)]
+p, r = plan_for(tune)
+check(p["items"][9]["buy_pct"] == 0.66, f"most units per try with 4+ tries: {p['items'][9]['buy_pct']}")
+att = []
+for k in range(5):
+    a = F(NOW - k * 100, "attempt", item=10, qty_asked=10, buy_pct=0.85)
+    att += [a, F(a["t"] + 1, "bought", attempt=a["id"], item=10, qty=10, total=100)]
+p, r = plan_for(att + [F(NOW, "setting", name="buy_pct", item=10, value=35)])
+check(p["items"][10]["buy_pct"] == 0.85, f"new attempts count: {p['items'][10]['buy_pct']}")
+p, r = plan_for([F(NOW, "setting", name="buy_pct", item=11, value=35), F(NOW, "setting", name="buy_pct", value=40)]
+                + sales(11, 100, 1))
+check(p["items"][11]["buy_pct"] == 0.35 and p["default_buy_pct"] == 0.40, "your Buy % when untested")
+
+# ---------------------------------------------------------------- hold, enabled, suggestions
+
+p, r = plan_for(sales(12, 100, 14, per_day=2, qty=10), {12: {"sale": 100, "sold": 5000}})
+it = p["items"][12]
+check(19 <= it["sell_per_day"] <= 22 and it["hold_limit"] == -(-2 * it["sell_per_day"] // 1), f"hold 2 days: {it}")
+p, r = plan_for(sales(13, 100, 1, per_day=1, qty=1), {13: {"sale": 100, "sold": 3000}})
+check(p["items"][13]["hold_limit"] == 60, f"thin own data: 1% of market x 2 days: {p['items'][13]['hold_limit']}")
+
+lose = [F(NOW - 10 * D, "bought", item=14, qty=50, total=50 * 200)] + sales(14, 100, 3, per_day=1, qty=5)
+p, r = plan_for(lose, {14: {"sale": 100, "sold": 1000}})
+check(not p["items"][14]["enabled"] and r[14]["reasons"] == ["losing"], f"losing: {r[14]}")
+check(r[14]["profit14"] < 0, "loss measured at average cost")
+p, r = plan_for(sales(15, 100, 3), {15: {"sale": 100, "sold": 50}})
+check(not p["items"][15]["enabled"] and "slow" in r[15]["reasons"], f"slow: {r[15]}")
+
+win = [F(NOW - 5 * D, "bought", item=16, qty=30, total=30 * 50)] + sales(16, 100, 2, per_day=1, qty=5)
+favs = [F(NOW - 4 * D, "favorites", items=[1, 2]), F(NOW - D, "favorites", items=[14, 99])]
+p, r = plan_for(lose + win + favs, {14: {"sale": 100, "sold": 1000}, 16: {"sale": 100, "sold": 1000}})
+stars = [x["item"] for x in p["suggest"]["star"]]
+unstars = [x["item"] for x in p["suggest"]["unstar"]]
+check(stars == [16], f"star a profitable item you don't watch: {stars}")
+check(14 in unstars, f"unstar a losing starred item: {p['suggest']['unstar']}")
+check(99 in p["items"] and not p["items"][99]["enabled"], "a starred item with no data is planned, but off (no price)")
+check(p["basis"]["costs"][16]["units"] == 20, f"basis in the plan: {p['basis']['costs']}")
+
+# ---------------------------------------------------------------- the game loads it
+
+tmp = tempfile.mkdtemp()
+try:
+    sync = os.path.join(tmp, "sync")
+    factlog.write_facts(steady + base + tune + win + favs, sync)
+    lua_path = os.path.join(tmp, "Plan.lua")
+    check(planner.main(["--sync", sync, "--out-lua", lua_path, "--now", str(NOW)]) == 0, "planner runs")
+    with open(os.path.join(sync, "plans", "latest.json")) as fh:
+        back = planner.int_keys(json.load(fh))
+    check(7 in back["items"], "json round trip keeps item ids as numbers")
+    check(os.path.exists(os.path.join(sync, "plans", "report.txt")), "report written")
+    L, ns = factlog.lua_runtime()
+    with open(lua_path) as fh:
+        L.execute(fh.read())
+    plan = L.globals().wb_TraderPlan
+    check(plan["items"][7].max == 79 and plan["items"][16].enabled is True, "Plan.lua loads with numeric item keys")
+    log = ns.Facts.Open(L.table(), "pc")
+    st = ns.Core.new(plan, ns.Facts.Login(log, plan))
+    check(st.costs[16].units == 20, "the core starts from the plan's basis")
+    check(not ns.Core.PlanStale(st), "fresh plan")
+    st.t = NOW + 49 * H
+    check(ns.Core.PlanStale(st), "stale after 48 hours")
+finally:
+    shutil.rmtree(tmp)
+
+print("all passed" if not failures else f"{len(failures)} failed")
+sys.exit(1 if failures else 0)

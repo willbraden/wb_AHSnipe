@@ -1,0 +1,270 @@
+"""Shell tests: the real addon files (toc order) against a stubbed WoW API with a
+simulated auction house (wow_stub.lua). Checks the flows end to end and the rules
+at the edge: no quote, confirm or post without a key press; nothing sent while a
+message is queued, the AH isn't ready, or a buy or post is in flight; no confirm
+over max; facts saved; a reload picks up where it left off."""
+import os
+import re
+import sys
+
+import lupa
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ADDON = os.path.join(HERE, "..", "wb_Trader")
+failures = []
+
+
+def check(cond, msg):
+    if not cond:
+        failures.append(msg)
+        print("FAIL", msg)
+
+
+def toc_files():
+    with open(os.path.join(ADDON, "wb_Trader.toc")) as fh:
+        return [ln.strip() for ln in fh if ln.strip() and not ln.startswith("#")]
+
+
+PLAN = r'''
+wb_TraderPlan = {
+  plan_id = "test", built = WALL + NOW - 3600, stale_after_hours = 48, default_buy_pct = 0.5,
+  basis = { synced = {}, costs = { [301] = { units = 40, total = 40 * 100 } }, mail_seen = {} },
+  suggest = { star = { { item = 303, why = "made 1g" } }, unstar = {} },
+  items = {
+    [301] = { fair = 200, max = 150, ceiling = 160, min_qty = 3, buy_pct = 0.66, hold_limit = 400,
+              market_per_day = 9000, sell_hours = 3, floor_margin = 0.05, enabled = true },
+    [302] = { fair = 500, max = 400, min_qty = 3, buy_pct = 0.5, hold_limit = 400, enabled = true },
+    [303] = { fair = 50, max = 40, enabled = false },
+  },
+}
+'''
+
+
+def new_game(seed=1, saved=None):
+    L = lupa.LuaRuntime(unpack_returned_tuples=True)
+    with open(os.path.join(HERE, "wow_stub.lua")) as fh:
+        L.execute(fh.read())
+    L.execute(f"math.randomseed({seed}); SIM.rng = math.random")
+    L.execute('SIM.names = { [301] = "Thick Leather", [302] = "Runecloth", [303] = "Wool Cloth" }')
+    L.execute('SIM.favorites = { 301, 302, 303 }')
+    L.execute('SIM.books = { [301] = { {price=120,qty=30}, {price=190,qty=200} },'
+              ' [302] = { {price=450,qty=100} }, [303] = { {price=10,qty=100} } }')
+    if saved:
+        saved(L)
+    ns = L.table()
+    for name in toc_files():
+        with open(os.path.join(ADDON, name)) as fh:
+            src = fh.read()
+        if name == "Plan.lua":
+            src = PLAN
+        L.execute(src, "wb_Trader", ns)
+    L.globals().FIRE("ADDON_LOADED", "wb_Trader")
+    return L, ns
+
+
+def facts(L):
+    rows = L.globals().wb_TraderFacts.rows
+    return [rows[i] for i in range(1, len(rows) + 1)]
+
+
+def calls(L, name=None):
+    c = L.globals().SIM.calls
+    out = [c[i] for i in range(1, len(c) + 1)]
+    return [x for x in out if name is None or x.name == name]
+
+
+# ---------------------------------------------------------------- 1. a buy, step by step
+L, ns = new_game()
+G = L.globals()
+S = G.wb_Trader_State
+check(S.st.machine == "pc" and S.st.costs[301].units == 40, "login: machine and basis from the plan")
+G.OPEN_AH()
+check(G.wb_TraderWindow and G.wb_TraderWindow.IsShown(G.wb_TraderWindow), "window opens with the AH")
+check(S.st.view == "favorites", f"a fresh AH counts as the favorites list: {S.st.view}")
+G.PRESS("main"); G.PUMP(1)
+check(len(calls(L, "FavoritesSearch")) == 1 and len(S.st.favorites) == 3, "press 1 loads favorites")
+G.PRESS("main"); G.PUMP(1)
+sel = calls(L, "SelectBrowseResult")
+# 301: max 150, cheapest 120 (20% under); 302: max 400, cheapest 450 (over); 303 is off.
+check(len(sel) == 1 and sel[0].args[1] == 301, f"press 2 jumps to 301: {[c.args[1] for c in sel]}")
+check(S.st.view == "commodity" and S.st.item == 301 and S.st.listings[301], "landed on 301 with listings")
+G.PRESS("main"); G.PUMP(1)
+q = calls(L, "StartCommoditiesPurchase")
+check(len(q) == 1 and q[0].args[2] == 19, f"quote 66% of 30 cheap units = 19: {q and q[0].args[2]}")
+G.PRESS("main"); G.PUMP(1)
+c = calls(L, "ConfirmCommoditiesPurchase")
+check(len(c) == 1 and c[0].args[3] == 19 * 120, f"confirm at the quoted total: {c and c[0].args[3]}")
+kinds = [f.kind for f in facts(L)]
+check("attempt" in kinds and "bought" in kinds and "seen" in kinds and "favorites" in kinds, f"facts: {kinds}")
+check(any("Bought" in str(m) and "Thick Leather" in str(m) for m in G.CHAT.values()), "Bought line in chat")
+check(S.st.bags[301].count == 19, f"bags rescanned after the buy: {S.st.bags[301] and S.st.bags[301].count}")
+check(G.wb_TraderNames[301] == "Thick Leather", "names saved")
+
+# ---------------------------------------------------------------- 2. confirm checked at the edge
+L, ns = new_game(2)
+G = L.globals()
+S = G.wb_Trader_State
+G.OPEN_AH()
+for _ in range(2):
+    G.PRESS("main"); G.PUMP(1)
+G.SIM.move_quote = 100000  # the server quotes far above max
+G.PRESS("main"); G.PUMP(1)
+check(calls(L, "StartCommoditiesPurchase"), "quoted")
+G.PRESS("main"); G.PUMP(1)
+check(not calls(L, "ConfirmCommoditiesPurchase"), "no confirm over max")
+check(calls(L, "CancelCommoditiesPurchase"), "the quote is cancelled")
+
+# ---------------------------------------------------------------- 3. queued: nothing goes out
+L, ns = new_game(3)
+G = L.globals()
+S = G.wb_Trader_State
+G.OPEN_AH()
+G.SIM.queued = True
+G.FIRE("AUCTION_HOUSE_THROTTLED_MESSAGE_QUEUED")
+n0 = len(calls(L))
+for _ in range(5):
+    G.PRESS("main"); G.PUMP(0.1)
+check(len(calls(L)) == n0, "no sends while a message is queued")
+G.SIM.queued = False
+G.FIRE("AUCTION_HOUSE_THROTTLED_MESSAGE_SENT")
+G.SIM.ready = False
+G.PUMP(0.5)
+for _ in range(5):
+    G.PRESS("main"); G.PUMP(0.1)
+check(len(calls(L)) == n0, "no sends while the AH isn't ready")
+G.SIM.ready = True
+G.PUMP(0.5)
+G.PRESS("main"); G.PUMP(1)
+check(len(calls(L)) > n0, "sends again once ready")
+
+# ---------------------------------------------------------------- 4. selling
+L, ns = new_game(4)
+G = L.globals()
+S = G.wb_Trader_State
+L.execute("GIVE(301, 250)")
+G.OPEN_AH()
+G.OPEN_SELL_TAB()
+check(S.st.view == "sell", f"sell tab seen: {S.st.view}")
+G.PRESS("main"); G.PUMP(1)
+check(calls(L, "SendSearchQuery"), "first sell press searches")
+posts = []
+for _ in range(6):
+    G.PRESS("main"); G.PUMP(1)
+posts = calls(L, "PostCommodity")
+check(len(posts) == 2, f"one post per stack (200 + 50): {len(posts)}")
+check(all(p.args[3] == 189 for p in posts),
+      f"1c under the tier with under 3h of sales ahead: {[p.args[3] for p in posts]}")
+check(sum(p.args[2] for p in posts) == 250 and all(p.args[6] == 1 for p in posts), "every unit, 12h")
+check(all(p.pressing for p in posts), "posts only on a press")
+pf = [f for f in facts(L) if f.kind == "posted"]
+check(len(pf) == 2 and pf[0].deposit == 600, f"posted facts with deposit: {[(f.qty, f.deposit) for f in pf]}")
+check(any("Posted" in str(m) for m in G.CHAT.values()), "Posted line in chat")
+
+# ---------------------------------------------------------------- 5. floor holds
+L, ns = new_game(5)
+G = L.globals()
+S = G.wb_Trader_State
+L.execute("GIVE(301, 10); SIM.books[301] = { {price=90,qty=500} }")
+G.OPEN_AH()
+G.PRESS("sell"); G.PUMP(1)
+G.PRESS("sell"); G.PUMP(1)
+check(not calls(L, "PostCommodity"), "never posts under the floor (cost 100)")
+check(S.st.selling.done[301] == "held", f"held for this visit: {S.st.selling.done[301]}")
+
+# ---------------------------------------------------------------- 6. mail
+L, ns = new_game(6)
+G = L.globals()
+S = G.wb_Trader_State
+L.execute('SIM.inbox = { { kind = "seller", name = "Thick Leather", qty = 20, bid = 4000, deposit = 60,'
+          ' consignment = 200, days = 29.5 }, { kind = "expired", name = "Thick Leather", item = 301, qty = 5, days = 29 } }')
+G.FIRE("MAIL_SHOW")
+G.FIRE("MAIL_INBOX_UPDATE")
+sold = [f for f in facts(L) if f.kind == "sold"]
+exp = [f for f in facts(L) if f.kind == "expired"]
+check(len(sold) == 1 and len(exp) == 1, f"each mail once: {len(sold)} sold, {len(exp)} expired")
+check(sold and re.match(r"^mail:Thick Leather\|20\|4000\|\d+$", sold[0].mail_id),
+      f"mail key: {sold and sold[0].mail_id}")
+check(sold and sold[0].item == 301 and sold[0].cut == 200 and sold[0].deposit_back == 60, "sale fields")
+check(S.st.costs[301].units == 20, f"the sale leaves the cost basis: {S.st.costs[301].units}")
+
+# ---------------------------------------------------------------- 7. hand max and a reload
+L, ns = new_game(7)
+G = L.globals()
+S = G.wb_Trader_State
+G.OPEN_AH()
+G.wb_Trader_SetMax(302, 470)
+emax = ns.Core.EffectiveMax(S.st, 302, None)
+emax = emax[0] if isinstance(emax, tuple) else emax
+check(emax == 470, f"hand max over the plan's max, no ceiling: {emax}")
+G.wb_Trader_SetMax(301, 999)
+emax = ns.Core.EffectiveMax(S.st, 301, None)
+emax = emax[0] if isinstance(emax, tuple) else emax
+check(emax == 160, f"hand max capped by the ceiling: {emax}")
+check(G.wb_Trader_ParseCoins("1g 50s") == 15000 and G.wb_Trader_ParseCoins("75s") == 7500
+      and G.wb_Trader_ParseCoins("1.2.3") == 10203 and G.wb_Trader_ParseCoins("abc") is None, "money box parsing")
+saved_rows = facts(L)
+counter = S.st.counter
+
+
+def keep_saves(L2):
+    t = L2.table()
+    t.machine = "pc"
+    t.counters = L2.table_from({"pc": counter})
+    t.rows = L2.table_from([{k: v for k, v in r.items()} for r in saved_rows])
+    L2.globals().wb_TraderFacts = t
+
+
+L2, ns2 = new_game(7, keep_saves)
+S2 = L2.globals().wb_Trader_State
+emax = ns2.Core.EffectiveMax(S2.st, 302, None)
+emax = emax[0] if isinstance(emax, tuple) else emax
+check(emax == 470 and S2.st.counter == counter, f"after a reload: hand max {emax}, counter {S2.st.counter}")
+
+# ---------------------------------------------------------------- 8. random play
+totals = dict(press_only=0, busy_sends=0, over_max=0, errors=0, buys=0, posts=0)
+for seed in range(8):
+    L, ns = new_game(100 + seed)
+    G = L.globals()
+    S = G.wb_Trader_State
+    G.SIM.queue_chance = 0.25
+    G.SIM.win_chance = 0.6
+    L.execute("GIVE(301, 120)")
+    G.OPEN_AH()
+    rnd = L.eval("math.random")
+    for n in range(1500):
+        r = rnd()
+        if r < 0.03:
+            G.OPEN_SELL_TAB()
+        elif r < 0.06:
+            G.AuctionHouseFrame.SetDisplayMode(G.AuctionHouseFrame, 1)
+        elif r < 0.07:
+            L.execute("SIM.books[301][1] = {price=100+math.random(60), qty=math.random(40)}")
+        elif r < 0.08:
+            L.execute("table.insert(SIM.books[302], 1, {price=300+math.random(150), qty=math.random(30)})"
+                      "; table.sort(SIM.books[302], function(a,b) return a.price < b.price end)")
+        elif r < 0.09:
+            G.SIM.ready = not G.SIM.ready
+        if n % 400 == 399:
+            G.CLOSE_AH(); G.PUMP(1); G.OPEN_AH()
+        G.PRESS("sell" if rnd() < 0.2 else "main")
+        G.PUMP(rnd() * 0.8)
+    for x in calls(L):
+        if x.name in ("StartCommoditiesPurchase", "ConfirmCommoditiesPurchase", "PostCommodity") and not x.pressing:
+            totals["press_only"] += 1
+        if x.name != "CancelCommoditiesPurchase" and (x.queued or not x.ready or x.confirm_pending or x.post_pending):
+            totals["busy_sends"] += 1
+        if x.name == "ConfirmCommoditiesPurchase":
+            item, qty, total = x.args[1], x.args[2], x.args[3]
+            limit = {301: 160, 302: 400}.get(item, 0)
+            if total is None or total > qty * limit:
+                totals["over_max"] += 1
+    totals["errors"] += S.errors
+    totals["buys"] += len([f for f in facts(L) if f.kind == "bought"])
+    totals["posts"] += len(calls(L, "PostCommodity"))
+print("shell random play, 8 x 1500 presses:", totals)
+for k in ("press_only", "busy_sends", "over_max", "errors"):
+    check(totals[k] == 0, f"random play: {k} = {totals[k]}")
+check(totals["buys"] > 20 and totals["posts"] > 5, f"random play did enough to judge: {totals}")
+
+print("all passed" if not failures else f"{len(failures)} failed")
+sys.exit(1 if failures else 0)

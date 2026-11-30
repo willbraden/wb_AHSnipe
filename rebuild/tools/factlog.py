@@ -1,0 +1,214 @@
+"""wb_Trader fact log, sync side.
+
+  python factlog.py export <SavedVariables/wb_Trader.lua> [--sync DIR]
+      Copy new facts out of the game's saved data into sync/facts/<machine>/<date>.jsonl.
+      Safe to run any number of times: facts already there (by id) are skipped.
+
+  python factlog.py summary [--sync DIR]
+      Count facts per machine and kind, and show the basis the next plan would carry.
+
+The basis (cost basis, mail seen, last fact counted per machine) uses account(),
+a line-for-line copy of the core's Core.Account; tests check they agree on random
+facts. Standard library only (lupa is needed for the tests, not here).
+"""
+import argparse
+import datetime
+import json
+import os
+import sys
+
+import luadata
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ADDON = os.path.join(HERE, "..", "wb_Trader")
+DEFAULT_SYNC = os.path.join(HERE, "..", "..", "sync")
+MAIL_KEEP_DAYS = 31  # mail lives 30 days, so older mail ids can't come back
+
+
+def lua_runtime():
+    """A Lua state with the core and the fact log loaded, as the game loads them (tests only)."""
+    import lupa
+    L = lupa.LuaRuntime(unpack_returned_tuples=True)
+    ns = L.table()
+    for name in ("core.lua", "facts.lua"):
+        with open(os.path.join(ADDON, name), encoding="utf-8") as f:
+            L.execute(f.read(), "wb_Trader", ns)
+    return L, ns
+
+
+def py(x):
+    """Lua value to Python (tables with 1..n keys become lists). Tests only."""
+    import lupa
+    if lupa.lua_type(x) != "table":
+        return x
+    keys = list(x.keys())
+    if keys and all(isinstance(k, int) for k in keys) and sorted(keys) == list(range(1, len(keys) + 1)):
+        return [py(x[k]) for k in sorted(keys)]
+    return {k: py(v) for k, v in x.items()}
+
+
+def to_lua(L, x):
+    if isinstance(x, dict):
+        t = L.table()
+        for k, v in x.items():
+            t[k] = to_lua(L, v)
+        return t
+    if isinstance(x, (list, tuple)):
+        t = L.table()
+        for i, v in enumerate(x, 1):
+            t[i] = to_lua(L, v)
+        return t
+    return x
+
+
+def split_id(fid):
+    m, _, n = str(fid).rpartition(":")
+    return m, int(n) if n.isdigit() else None
+
+
+def day_of(t):
+    return datetime.datetime.fromtimestamp(t or 0, datetime.timezone.utc).strftime("%Y-%m-%d")
+
+
+# ---------------------------------------------------------------- reading and writing
+
+
+def read_saved(path):
+    """Facts from the game's saved data file (wb_TraderFacts)."""
+    saved = luadata.load(path).get("wb_TraderFacts")
+    if not isinstance(saved, dict):
+        return []
+    rows = saved.get("rows") or []
+    return rows if isinstance(rows, list) else list(rows.values())
+
+
+def load_facts(sync_dir):
+    """Every fact in sync/facts/, each id once, oldest first."""
+    seen, out = set(), []
+    root = os.path.join(sync_dir, "facts")
+    if not os.path.isdir(root):
+        return out
+    for machine in sorted(os.listdir(root)):
+        d = os.path.join(root, machine)
+        if not os.path.isdir(d):
+            continue
+        for name in sorted(os.listdir(d)):
+            if not name.endswith(".jsonl"):
+                continue
+            with open(os.path.join(d, name), encoding="utf-8") as f:
+                for line in f:
+                    line = line.strip()
+                    if not line:
+                        continue
+                    fact = json.loads(line)
+                    if fact["id"] not in seen:
+                        seen.add(fact["id"])
+                        out.append(fact)
+    out.sort(key=lambda f: (f.get("t") or 0, split_id(f["id"])[0], split_id(f["id"])[1] or 0))
+    return out
+
+
+def write_facts(facts, sync_dir, file_name=None):
+    """Append facts not already in sync/, one folder per machine, one file per UTC day
+    (or one named file, for imports). Returns how many were new."""
+    have = {f["id"] for f in load_facts(sync_dir)}
+    by_file = {}
+    for f in facts:
+        if f["id"] in have:
+            continue
+        have.add(f["id"])
+        machine = split_id(f["id"])[0]
+        name = file_name or (day_of(f.get("t")) + ".jsonl")
+        by_file.setdefault((machine, name), []).append(f)
+    for (machine, name), rows in sorted(by_file.items()):
+        d = os.path.join(sync_dir, "facts", machine)
+        os.makedirs(d, exist_ok=True)
+        rows.sort(key=lambda f: split_id(f["id"])[1] or 0)
+        with open(os.path.join(d, name), "a", encoding="utf-8", newline="\n") as out:
+            for f in rows:
+                out.write(json.dumps(f, separators=(",", ":"), sort_keys=True) + "\n")
+    return sum(len(r) for r in by_file.values())
+
+
+# ---------------------------------------------------------------- the basis
+
+
+def account(costs, mail_seen, f):
+    """Core.Account in Python: a buy adds units at what was paid; a sale takes units
+    out at the average cost, once per mail_id. Returns True if anything changed."""
+    k = f.get("kind")
+    if k == "bought":
+        c = costs.setdefault(f["item"], {"units": 0, "total": 0})
+        c["units"] += f.get("qty") or 0
+        c["total"] += f.get("total") or 0
+        return True
+    if k in ("sold", "expired"):
+        mid = f.get("mail_id")
+        if not mid or mid in mail_seen:
+            return False
+        mail_seen[mid] = f.get("t") or True
+        if k == "sold":
+            c = costs.get(f.get("item"))
+            if c and c["units"] > 0:
+                each = c["total"] / c["units"]
+                q = min(f.get("qty") or 0, c["units"])
+                c["units"], c["total"] = c["units"] - q, c["total"] - q * each
+        return True
+    return False
+
+
+def basis(facts, now=None):
+    """What the next plan carries so every machine starts from the same books:
+    the last fact counted per machine, the cost basis of what's held, recent mail ids."""
+    now = now if now is not None else datetime.datetime.now(datetime.timezone.utc).timestamp()
+    costs, mail_seen = {}, {}
+    synced = {}
+    for f in facts:
+        m, n = split_id(f["id"])
+        if n is not None and n > synced.get(m, 0):
+            synced[m] = n
+        if f.get("kind") in ("bought", "sold", "expired") and (f.get("item") or f.get("kind") != "bought"):
+            account(costs, mail_seen, f)
+    cutoff = now - MAIL_KEEP_DAYS * 86400
+    held = {}
+    for item, c in costs.items():
+        if item is not None and c["units"] > 0:
+            held[item] = {"units": c["units"], "total": round(c["total"], 2)}
+    mail = {}
+    for mid, t in mail_seen.items():
+        if not isinstance(t, (int, float)) or t >= cutoff:
+            mail[mid] = t
+    return {"synced": synced, "costs": held, "mail_seen": mail}
+
+
+# ---------------------------------------------------------------- command line
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    e = sub.add_parser("export")
+    e.add_argument("saved")
+    e.add_argument("--sync", default=DEFAULT_SYNC)
+    s = sub.add_parser("summary")
+    s.add_argument("--sync", default=DEFAULT_SYNC)
+    a = ap.parse_args(argv)
+    if a.cmd == "export":
+        n = write_facts(read_saved(a.saved), a.sync)
+        print(f"{n} new facts written to {os.path.join(a.sync, 'facts')}")
+    else:
+        facts = load_facts(a.sync)
+        counts = {}
+        for f in facts:
+            key = (split_id(f["id"])[0], f["kind"])
+            counts[key] = counts.get(key, 0) + 1
+        for (m, k), n in sorted(counts.items()):
+            print(f"{m:10} {k:14} {n}")
+        b = basis(facts)
+        print("synced:", b["synced"])
+        print("held items:", len(b["costs"]), " mail ids kept:", len(b["mail_seen"]))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

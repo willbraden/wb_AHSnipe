@@ -14,4 +14,13 @@ where python >nul 2>nul && (python "%SCRIPT%" --machine pc --wow "%WOW%" --ask &
 echo Python isn't installed. Get "Python 3" from the Microsoft Store, then run this again.
 :done
 echo.
+rem wb_Trader (the rebuild): one sync now, if it's installed. It also runs on its own every 15 minutes.
+set "TRADER=%APPDATA%\wb_AHSnipe\trader\tools\sync.py"
+if exist "%TRADER%" (
+  echo Syncing wb_Trader...
+  where py >nul 2>nul && (py "%TRADER%" --machine pc --wow "%WOW%" & goto synced)
+  where python >nul 2>nul && python "%TRADER%" --machine pc --wow "%WOW%"
+)
+:synced
+echo.
 pause

@@ -1,0 +1,666 @@
+-- wb_Trader core: one pure step function.
+--
+--   Core.new(plan, opts)                    -> state
+--   Core.step(state, observation)           -> action, display, facts
+--
+-- No game calls. The game shell turns events into observations, carries out
+-- the action, and draws the display. Tests and replays call step() directly.
+-- See rebuild/CONTRACTS.md for every observation, action and fact.
+--
+-- The display is computed by the same decide() that picks the action, so the
+-- status line and the key can never disagree.
+
+local _, ns = ...
+ns = type(ns) == "table" and ns or {}
+
+local Core = {}
+
+-- Tunables that are rules, not plan values (CONTRACTS.md section 6).
+local K = {
+  WALL_UNITS = 20,         -- a tier this big is a real wall
+  LIVE_CAP = 0.80,         -- never pay more than this share of the wall above the cheap units
+  LEAVE = 1,               -- cheap units always left behind (bait)
+  EMPTY_BACK = 10,         -- refreshes with nothing under max before going back to favorites
+  EMPTY_BACK_FAST = 3,     -- ... when nothing was under max since landing
+  BAIT_GIVEUP = 400,       -- presses parked on bait before buying it anyway
+  STALE_LIST = 1.5,        -- seconds a listing is fresh enough to quote from
+  QUOTE_TTL = 10,          -- seconds a quote may be confirmed
+  WAIT = 5,                -- seconds before a search or quote in flight is given up
+  CONFIRM_WAIT = 10,       -- seconds before a confirm in flight counts as no answer
+  STALE_SHRINK = 0.90,     -- an old plan's maxes are cut to this share
+  BACKOFF_TRIES = 8,       -- session attempts before the win-rate back-off can apply
+  BACKOFF_WIN = 0.15,      -- below this win rate, halve the Buy %
+  SEEN_EVERY = 60,         -- seconds between "seen" facts for an item
+  PRESS_FOLD = 10,         -- repeats of the same press outcome within this many seconds fold into one fact
+  AH_CUT = 0.05,
+  BAIT_UNITS = 20,         -- selling: the cheapest units of others that don't set the price
+  SELL_TTL = 10,           -- selling: seconds a searched list is trusted for the first post
+  FOLLOW_TTL = 30,         -- selling: seconds later stacks of the same item reuse that price
+  SELL_HOURS = 3,          -- selling: default hours of others' units allowed ahead of you
+  FLOOR_MARGIN = 0.05,     -- selling: default least profit, if the plan gives none
+  AUCTION_HOURS = 12,
+}
+Core.K = K
+
+local function now(st, obs) return obs.t or st.t or 0 end
+
+-- Facts ------------------------------------------------------------------------
+
+local function Fact(st, out, kind, fields)
+  st.counter = st.counter + 1
+  local f = { id = st.machine .. ":" .. st.counter, t = st.t, kind = kind }
+  for k, v in pairs(fields or {}) do f[k] = v end
+  out[#out + 1] = f
+  return f
+end
+
+-- Cost basis -------------------------------------------------------------------
+-- One rule for what's held and what it cost, used live, at login (replaying the
+-- fact log) and by the planner (over every machine's facts), so all three agree.
+-- A buy adds units at what was paid; a sale takes units out at the average cost.
+-- A sale is counted once per mail_id, even if two machines saw the same mail.
+-- Returns true if the fact changed anything.
+function Core.Account(costs, mail_seen, f)
+  if f.kind == "bought" then
+    local c = costs[f.item] or { units = 0, total = 0 }
+    c.units, c.total = c.units + (f.qty or 0), c.total + (f.total or 0)
+    costs[f.item] = c
+    return true
+  elseif f.kind == "sold" or f.kind == "expired" then
+    if not f.mail_id or mail_seen[f.mail_id] then return false end
+    mail_seen[f.mail_id] = f.t or true
+    if f.kind == "sold" then
+      local c = costs[f.item]
+      if c and c.units > 0 then
+        local each = c.total / c.units
+        local q = math.min(f.qty or 0, c.units)
+        c.units, c.total = c.units - q, c.total - q * each
+      end
+    end
+    return true
+  end
+  return false
+end
+
+-- Reading listings -------------------------------------------------------------
+
+-- Other sellers' tiers only, cheapest first.
+local function Others(tiers)
+  local out = {}
+  for _, tr in ipairs(tiers or {}) do
+    local q = tr.qty - (tr.mine or 0)
+    if q > 0 then out[#out + 1] = { price = tr.price, qty = q } end
+  end
+  return out
+end
+
+-- Prices and limits ------------------------------------------------------------
+
+-- The plan's entry for an item, with the player's own max applied if they set one.
+-- A hand max can lower or raise the plan's max, but never above the plan's ceiling
+-- (the model's max and the TSM cap), and it turns a disabled item back on.
+local function PlanItem(st, item)
+  if not item then return nil end
+  local pi = st.plan.items[item]
+  local o = st.overrides and st.overrides[item]
+  if not o then return pi end
+  local copy = {}
+  for k, v in pairs(pi or {}) do copy[k] = v end
+  copy.max = (pi and pi.ceiling) and math.min(o, pi.ceiling) or o
+  copy.enabled = true
+  return copy
+end
+Core.PlanItem = PlanItem
+
+function Core.PlanStale(st)
+  local p = st.plan
+  return p.built and p.stale_after_hours and (st.t - p.built) > p.stale_after_hours * 3600 or false
+end
+
+-- The most to pay per unit for this item, from this list:
+-- the plan's max (cut when the plan is old), never above LIVE_CAP of the
+-- first real wall priced above the plan's max. Returns max, live cap.
+function Core.EffectiveMax(st, item, tiers)
+  local pi = PlanItem(st, item)
+  if not (pi and pi.enabled ~= false and pi.max) then return nil end
+  local m = pi.max
+  if Core.PlanStale(st) then m = math.floor(m * K.STALE_SHRINK) end
+  local live
+  for _, tr in ipairs(tiers or {}) do
+    if tr.price > pi.max and tr.qty >= K.WALL_UNITS then
+      live = math.floor(tr.price * K.LIVE_CAP)
+      break
+    end
+  end
+  if live and live < m then m = live end
+  return m, live
+end
+
+local function Holding(st, item) return (st.bags[item] and st.bags[item].count) or 0 end
+
+local function BuyPct(st, item)
+  local pi = PlanItem(st, item)
+  local pct = (pi and pi.buy_pct) or st.plan.default_buy_pct or 0.5
+  local s = st.session[item]
+  if s and s.tries >= K.BACKOFF_TRIES and s.wins / s.tries < K.BACKOFF_WIN then pct = pct / 2 end
+  return math.min(pct, 0.95)
+end
+
+local function Busy(st)
+  if st.queue_busy then return "the AH is busy" end
+  local f = st.inflight
+  if f then
+    local limit = f.kind == "confirm" and K.CONFIRM_WAIT or K.WAIT
+    if st.t - f.at < limit then return "waiting for the AH" end
+  end
+end
+
+-- Coins for display text: 41729 -> "4g 17s 29c" (zero parts left out).
+local function C(c)
+  c = math.floor((c or 0) + 0.5)
+  local neg = c < 0
+  if neg then c = -c end
+  local g, s, cp = math.floor(c / 10000), math.floor(c / 100) % 100, c % 100
+  local parts = {}
+  if g > 0 then parts[#parts + 1] = g .. "g" end
+  if s > 0 or (g > 0 and cp > 0) then parts[#parts + 1] = s .. "s" end
+  if cp > 0 or #parts == 0 then parts[#parts + 1] = cp .. "c" end
+  if g > 0 then parts[3] = nil end
+  return (neg and "-" or "") .. table.concat(parts, " ")
+end
+Core.Coins = C
+
+local function Name(st, item) return (st.names and st.names[item]) or ("item " .. tostring(item)) end
+
+-- Deciding ---------------------------------------------------------------------
+-- decide(st) -> action, display. Pure: reads state, changes nothing.
+
+local function D(next, tone, why) return { next = next, tone = tone, why = why } end
+
+local function DecideFavorites(st)
+  local best, bestUnder
+  for _, r in ipairs(st.favorites or {}) do
+    local pi = PlanItem(st, r.item)
+    -- An item just left isn't jumped back into until the favorites list is fresh:
+    -- the old list may still show its cheap units, already gone or only bait.
+    local left = st.left[r.item]
+    local skip = left and (st.favorites_t or 0) <= left
+    if pi and pi.enabled ~= false and pi.max and r.min_price and not skip then
+      local m = Core.EffectiveMax(st, r.item, nil)
+      local room = (pi.hold_limit or math.huge) - Holding(st, r.item)
+      if m and r.min_price <= m and room > 0 then
+        local under = (m - r.min_price) / m
+        if not best or under > bestUnder then best, bestUnder = r, under end
+      end
+    end
+  end
+  if best then
+    return { kind = "open_item", item = best.item },
+      D("Jump to " .. Name(st, best.item) .. " at " .. C(best.min_price), "go")
+  end
+  return { kind = "refresh_favorites" }, D("Refresh favorites", "idle", "Nothing under max")
+end
+
+local function DecideCommodity(st)
+  local item = st.item
+  local pi = PlanItem(st, item)
+  if not (pi and pi.enabled ~= false) then
+    if st.stay == item then return { kind = "none" }, D("Staying on " .. Name(st, item), "stop", "Not in the plan") end
+    return { kind = "back_to_favorites" }, D("Back to favorites", "idle", "Not in the plan")
+  end
+
+  -- A quote is back: confirm only at or under max, else cancel.
+  local q = st.quote
+  if q and q.item == item and st.t - q.t < K.QUOTE_TTL then
+    local L = st.listings[item]
+    local m = Core.EffectiveMax(st, item, L and L.tiers)
+    if m and q.total <= q.qty * m then
+      return { kind = "confirm", item = item, qty = q.qty, max_total = q.qty * m },
+        D("Buy " .. q.qty .. " " .. Name(st, item) .. " for " .. C(q.total), "go")
+    end
+    return { kind = "cancel_quote", item = item }, D("Cancel: the price moved", "stop", "Quote " .. C(q.total) .. " is over max")
+  end
+
+  local L = st.listings[item]
+  if not L or st.t - L.t > K.STALE_LIST then
+    return { kind = "search", item = item }, D("Refresh " .. Name(st, item), "idle", "Listing is old")
+  end
+
+  local m = Core.EffectiveMax(st, item, L.tiers)
+  local units, cost = 0, 0
+  for _, tr in ipairs(L.tiers) do
+    if tr.price <= m then units, cost = units + tr.qty, cost + tr.qty * tr.price else break end
+  end
+
+  -- Nothing under max: keep refreshing this item a while, since most wins are new cheap
+  -- listings caught on a page you're already watching. Back to favorites after
+  -- EMPTY_BACK refreshes (EMPTY_BACK_FAST if nothing was ever under max here), unless Stay.
+  if units == 0 then
+    local limit = st.saw_under and K.EMPTY_BACK or K.EMPTY_BACK_FAST
+    if st.stay ~= item and st.empty_presses + 1 >= limit then
+      return { kind = "back_to_favorites" }, D("Back to favorites", "idle", "Nothing under " .. C(m))
+    end
+    return { kind = "search", item = item }, D("Refresh " .. Name(st, item), "idle", "Nothing under " .. C(m))
+  end
+
+  local minQty = pi.min_qty or 1
+  local giveUp = st.bait_presses + 1 >= K.BAIT_GIVEUP
+  if units < minQty and not giveUp then
+    return { kind = "search", item = item },
+      D("Refresh " .. Name(st, item), "idle", "Only " .. units .. " cheap (bait); buying it in " .. (K.BAIT_GIVEUP - st.bait_presses - 1))
+  end
+
+  local room = (pi.hold_limit or math.huge) - Holding(st, item)
+  if room <= 0 then
+    return { kind = "back_to_favorites" }, D("Back to favorites", "stop", "Holding enough " .. Name(st, item))
+  end
+  local avgPrice = cost / units
+  local afford = st.gold and math.floor(st.gold / avgPrice) or math.huge
+  local want
+  if units < minQty then
+    want = units -- the bait give-up: the one time every cheap unit is bought
+  else
+    want = math.max(1, math.floor(units * BuyPct(st, item)))
+    want = math.min(want, units - K.LEAVE)
+  end
+  want = math.min(want, room, afford)
+  if want < 1 then
+    return { kind = "search", item = item }, D("Refresh " .. Name(st, item), "stop", afford < 1 and "Can't afford it" or "Too few to buy")
+  end
+  return { kind = "quote", item = item, qty = want, max = m },
+    D("Quote " .. want .. " " .. Name(st, item) .. " at up to " .. C(m), "go")
+end
+
+-- Selling ----------------------------------------------------------------------
+
+-- What a unit cost, on average, from what's still held.
+local function CostEach(st, item)
+  local c = st.costs[item]
+  if c and c.units > 0 then return c.total / c.units end
+end
+Core.CostEach = CostEach
+
+-- The floor: never sell under cost plus the plan's margin, plus the deposit, after the cut.
+function Core.Floor(st, item)
+  local cost = CostEach(st, item)
+  if not cost then return end
+  local pi = PlanItem(st, item) or {}
+  local b = st.bags[item]
+  local dep = (b and b.deposit_each) or 0
+  return math.ceil((cost * (1 + (pi.floor_margin or K.FLOOR_MARGIN)) + dep) / (1 - K.AH_CUT))
+end
+
+-- The price to post at, from a fresh list of other sellers' tiers:
+-- skip the first BAIT_UNITS units, then go 1c under the highest tier that
+-- still has at most sell_hours of others' units ahead of it.
+function Core.SellPrice(st, item, tiers)
+  local pi = PlanItem(st, item) or {}
+  if #tiers == 0 then return pi.fair and math.floor(pi.fair), "no one else is selling" end
+  local rate = pi.market_per_day
+  local room = rate and rate * (pi.sell_hours or K.SELL_HOURS) / 24 or 0
+  local ahead, pick = 0, nil
+  for k, tr in ipairs(tiers) do
+    if ahead + tr.qty >= K.BAIT_UNITS or k == #tiers then
+      if not pick then pick = k
+      elseif rate and ahead <= room then pick = k
+      else break end
+    end
+    ahead = ahead + tr.qty
+  end
+  return tiers[pick].price - 1
+end
+
+-- Sniped items in the bags (ones with a cost), in the order the player sees them.
+local function SellList(st)
+  local out = {}
+  for item, b in pairs(st.bags) do
+    if b.count > 0 and CostEach(st, item) then out[#out + 1] = item end
+  end
+  -- Most valuable stack first; item id breaks ties so the order is stable.
+  local function value(item) return st.bags[item].count * CostEach(st, item) end
+  table.sort(out, function(a, b)
+    local va, vb = value(a), value(b)
+    if va ~= vb then return va > vb end
+    return a < b
+  end)
+  return out
+end
+Core.SellList = SellList
+
+local function NextToSell(st)
+  local s = st.selling
+  if s.item and st.bags[s.item] and st.bags[s.item].count > 0 and not s.done[s.item] then return s.item end
+  for _, item in ipairs(SellList(st)) do
+    if not s.done[item] then return item end
+  end
+end
+
+local function NextStack(st, item)
+  local b = st.bags[item]
+  for _, sk in ipairs((b and b.stacks) or {}) do
+    if sk.count > 0 and not st.selling.posted_slots[sk.slot] then return sk end
+  end
+end
+
+local function DecideSell(st)
+  local item = NextToSell(st)
+  if not item then return { kind = "none" }, D("Nothing to sell", "idle", "Only sniped items are offered") end
+  local s = st.selling
+  local L = st.listings[item]
+  local ttl = (s.item == item and s.posted > 0) and K.FOLLOW_TTL or K.SELL_TTL
+  if not L or st.t - L.t > ttl then
+    return { kind = "search", item = item }, D("Search " .. Name(st, item), "idle", st.bags[item].count .. " in your bags")
+  end
+  local price, why = Core.SellPrice(st, item, L.tiers)
+  local floor = Core.Floor(st, item)
+  if not price or (floor and price < floor) then
+    return { kind = "hold", item = item }, D("Skip " .. Name(st, item), "stop",
+      price and ("Under what you paid: " .. C(price) .. " < " .. C(floor)) or "No price to go by")
+  end
+  local sk = NextStack(st, item)
+  if not sk then return { kind = "hold", item = item }, D("Skip " .. Name(st, item), "stop", "No stack to post") end
+  return { kind = "post", item = item, slot = sk.slot, qty = sk.count, price = price, hours = K.AUCTION_HOURS },
+    D("Post " .. sk.count .. " " .. Name(st, item) .. " at " .. C(price), "go", why)
+end
+
+function Core.Decide(st, mode)
+  if not st.ah_open then return { kind = "none" }, D("Auction house closed", "stop") end
+  local busy = Busy(st)
+  if busy then return { kind = "none" }, D("Waiting", "wait", busy) end
+  if mode == "sell" or st.view == "sell" then return DecideSell(st) end
+  if st.view == "favorites" then return DecideFavorites(st) end
+  if st.view == "commodity" and st.item then return DecideCommodity(st) end
+  return { kind = "none" }, D("Nothing to do here", "idle", "Open favorites or an item")
+end
+
+-- Actions that send a request to the AH (and so wait for an answer).
+local SENDS = { refresh_favorites = true, search = true, open_item = true, quote = true, confirm = true, post = true }
+-- Actions the game only allows on a real key press.
+local NEEDS_PRESS = { quote = true, confirm = true, post = true }
+Core.NEEDS_PRESS = NEEDS_PRESS
+
+-- Applying observations ----------------------------------------------------------
+
+local function ClearInflight(st, kind, item)
+  local f = st.inflight
+  if f and f.kind == kind and (item == nil or f.item == item) then st.inflight = nil end
+end
+
+local function Session(st, item)
+  st.session[item] = st.session[item] or { tries = 0, wins = 0, units = 0, profit = 0 }
+  return st.session[item]
+end
+
+local Apply = {}
+
+function Apply.queue(st, obs)
+  st.queue_busy = (obs.state == "queued" or obs.state == "busy")
+end
+
+function Apply.ah_open(st, obs, out)
+  st.ah_open, st.tab = true, obs.tab or "buy"
+  st.selling = { done = {}, posted_slots = {}, item = nil, posted = 0 }
+  Fact(st, out, "session", { event = "start", machine = st.machine, plan_id = st.plan.plan_id })
+end
+
+function Apply.ah_close(st, _, out)
+  st.ah_open, st.inflight, st.quote, st.queue_busy = false, nil, nil, false
+  Fact(st, out, "session", { event = "end", machine = st.machine })
+end
+
+function Apply.screen(st, obs)
+  local landed = obs.view == "commodity" and obs.item ~= st.item
+  st.view, st.item = obs.view, obs.item
+  if obs.view == "favorites" then ClearInflight(st, "open_item") end
+  if landed then
+    st.empty_presses, st.bait_presses, st.saw_under = 0, 0, false
+    ClearInflight(st, "open_item")
+  end
+end
+
+function Apply.favorites(st, obs, out)
+  st.favorites, st.favorites_t = obs.rows or {}, st.t
+  ClearInflight(st, "refresh_favorites")
+  -- Record which items are starred when the set changes, so the planner can suggest stars.
+  local ids = {}
+  for _, r in ipairs(st.favorites) do ids[#ids + 1] = r.item end
+  table.sort(ids)
+  local key = table.concat(ids, ",")
+  if key ~= st.fav_key then
+    st.fav_key = key
+    Fact(st, out, "favorites", { items = ids })
+  end
+end
+
+-- The player set (or cleared, value = nil) their own max for an item.
+function Apply.setting(st, obs, out)
+  if obs.name == "max" and obs.item then
+    st.overrides[obs.item] = obs.value
+    Fact(st, out, "setting", { name = "max", item = obs.item, value = obs.value })
+  end
+end
+
+function Apply.listings(st, obs, out)
+  local tiers = Others(obs.tiers)
+  st.listings[obs.item] = { tiers = tiers, t = st.t }
+  ClearInflight(st, "search", obs.item)
+  ClearInflight(st, "open_item", obs.item)
+  local last = st.seen_at[obs.item]
+  -- At most one "seen" per item per SEEN_EVERY: the planner samples the market every
+  -- 10 minutes, and a fact on every refresh would bloat the saved data.
+  if not (last and st.t - last < K.SEEN_EVERY) then
+    st.seen_at[obs.item] = st.t
+    local keep = {}
+    for i = 1, math.min(#tiers, 20) do keep[i] = { price = tiers[i].price, qty = tiers[i].qty } end
+    Fact(st, out, "seen", { item = obs.item, tiers = keep })
+  end
+end
+
+function Apply.quote(st, obs)
+  st.quote = { item = obs.item, qty = obs.qty, total = obs.total, t = st.t }
+  ClearInflight(st, "quote", obs.item)
+end
+
+function Apply.buy_result(st, obs, out, disp)
+  ClearInflight(st, "confirm", obs.item)
+  ClearInflight(st, "quote", obs.item) -- a quote the server couldn't give (sold out) ends here too
+  -- Whatever the result, the list the buy came from is out of date: refresh before quoting again.
+  if obs.item and st.listings[obs.item] then st.listings[obs.item].t = -1e9 end
+  st.quote = nil
+  local s = Session(st, obs.item)
+  s.tries = s.tries + 1
+  local a = st.attempt
+  local ref = a and a.id
+  st.attempt = nil
+  if obs.ok then
+    s.wins, s.units = s.wins + 1, s.units + obs.qty
+    local pi = PlanItem(st, obs.item)
+    local profit = pi and pi.fair and math.floor(obs.qty * pi.fair * (1 - K.AH_CUT) - obs.total + 0.5) or nil
+    if profit then s.profit = s.profit + profit; st.session_profit = st.session_profit + profit end
+    local b = st.bags[obs.item] or { count = 0, stacks = {} }
+    b.count = b.count + obs.qty
+    st.bags[obs.item] = b
+    Core.Account(st.costs, st.mail_seen,
+      Fact(st, out, "bought", { attempt = ref, item = obs.item, qty = obs.qty, total = obs.total }))
+    disp.chat = { kind = "bought", item = obs.item, qty = obs.qty, profit = profit, session_total = st.session_profit }
+  else
+    Fact(st, out, "lost", { attempt = ref, item = obs.item, qty = obs.qty, reason = obs.reason })
+    disp.chat = { kind = "failed", item = obs.item, reason = obs.reason }
+  end
+end
+
+function Apply.bags(st, obs)
+  st.bags = {}
+  for _, b in ipairs(obs.items or {}) do
+    st.bags[b.item] = { count = b.count, stacks = b.stacks or {}, deposit_each = b.deposit_each }
+  end
+  st.selling.posted_slots = {} -- the bags were re-read: slots now hold what's really there
+end
+
+-- A post finished. On success the stack leaves the bags; when the item's
+-- last stack is up, one chat row gives the total.
+function Apply.post_result(st, obs, out, disp)
+  ClearInflight(st, "post", obs.item)
+  local s = st.selling
+  if not obs.ok then
+    s.done[obs.item] = "held"
+    disp.chat = { kind = "failed", item = obs.item, reason = obs.reason or "post_failed" }
+    return
+  end
+  Fact(st, out, "posted", { item = obs.item, qty = obs.qty, price = obs.price, deposit = obs.deposit or 0 })
+  local b = st.bags[obs.item]
+  if b then
+    b.count = math.max(0, b.count - obs.qty)
+    if obs.slot then s.posted_slots[obs.slot] = true end
+  end
+  if s.item ~= obs.item then s.item, s.posted, s.price = obs.item, 0, obs.price end
+  s.posted = s.posted + obs.qty
+  if not b or b.count == 0 or not NextStack(st, obs.item) then
+    s.done[obs.item] = "posted"
+    local cost = CostEach(st, obs.item) or 0
+    disp.chat = { kind = "posted", item = obs.item, qty = s.posted, price = obs.price,
+      profit = math.floor(s.posted * (obs.price * (1 - K.AH_CUT) - cost) + 0.5) }
+    s.item, s.posted = nil, 0
+  end
+end
+
+-- Mail: sales and expired auctions, each counted once by its mail_id.
+-- A sale takes its units out of the cost basis at the average cost.
+function Apply.mail(st, obs, out)
+  for _, r in ipairs(obs.rows or {}) do
+    if r.mail_id and not st.mail_seen[r.mail_id] then
+      local f
+      if r.type == "sold" then
+        f = { kind = "sold", mail_id = r.mail_id, item = r.item, qty = r.qty, gross = r.gross, cut = r.cut,
+          deposit_back = r.deposit }
+      elseif r.type == "expired" then
+        f = { kind = "expired", mail_id = r.mail_id, item = r.item, qty = r.qty }
+      end
+      if f then
+        f.t = st.t
+        Core.Account(st.costs, st.mail_seen, f)
+        local kind = f.kind; f.kind = nil; f.t = nil
+        Fact(st, out, kind, f)
+      end
+    end
+  end
+end
+
+function Apply.gold(st, obs) st.gold = obs.copper end
+
+function Apply.tick(st, out, disp)
+  -- A confirm with no answer counts as lost; other waits simply expire.
+  local f = st.inflight
+  if f and f.kind == "confirm" and st.t - f.at >= K.CONFIRM_WAIT then
+    Apply.buy_result(st, { item = f.item, qty = f.qty, ok = false, reason = "no_answer" }, out, disp)
+  elseif f and f.kind ~= "confirm" and st.t - f.at >= K.WAIT then
+    st.inflight = nil
+  end
+end
+
+-- What the key does --------------------------------------------------------------
+
+local function Press(st, obs, out)
+  if obs.key == "stay" then
+    st.stay = (st.stay == st.item) and nil or st.item
+    Fact(st, out, "setting", { name = "stay", value = st.stay })
+    return { kind = "none" }
+  end
+  if obs.key ~= "main" and obs.key ~= "sell" then return { kind = "none" } end
+  local action, d = Core.Decide(st, obs.key == "sell" and "sell" or nil)
+
+  -- Counters that the decision depends on move only when the key is pressed.
+  if action.kind == "search" and st.view == "commodity" then
+    local L = st.listings[st.item]
+    local m = L and Core.EffectiveMax(st, st.item, L.tiers)
+    local units = 0
+    for _, tr in ipairs((L and L.tiers) or {}) do if m and tr.price <= m then units = units + tr.qty end end
+    if L and units == 0 then st.empty_presses = st.empty_presses + 1
+    elseif L and units > 0 then
+      st.saw_under, st.empty_presses = true, 0
+      st.bait_presses = st.bait_presses + 1
+    end
+  elseif action.kind == "quote" then
+    st.saw_under, st.empty_presses, st.bait_presses = true, 0, 0
+    local pi = PlanItem(st, action.item)
+    local _, live = Core.EffectiveMax(st, action.item, st.listings[action.item].tiers)
+    st.attempt = Fact(st, out, "attempt", { item = action.item, qty_asked = action.qty, buy_pct = BuyPct(st, action.item),
+      max = action.max, plan_max = pi and pi.max, live_cap = live })
+  elseif action.kind == "back_to_favorites" then
+    if st.item then st.left[st.item] = st.t end
+    st.empty_presses, st.bait_presses = 0, 0
+  elseif action.kind == "cancel_quote" then
+    -- The quote came back over max: someone took the cheap units first. It counts as a
+    -- lost try, and the list it was built from is out of date, so the next press refreshes.
+    local q = st.quote
+    st.quote = nil
+    local s = Session(st, action.item)
+    s.tries = s.tries + 1
+    Fact(st, out, "lost", { attempt = st.attempt and st.attempt.id, item = action.item, qty = q and q.qty,
+      total = q and q.total, reason = "moved" })
+    st.attempt = nil
+    if st.listings[action.item] then st.listings[action.item].t = -1e9 end
+  elseif action.kind == "hold" then
+    st.selling.done[action.item] = "held"
+  elseif action.kind == "post" and st.selling.item ~= action.item then
+    st.selling.item, st.selling.posted = action.item, 0
+  end
+
+  if SENDS[action.kind] then
+    st.inflight = { kind = action.kind, item = action.item, qty = action.qty, at = st.t }
+  end
+
+  -- Fold repeats of the same outcome into one press fact.
+  local pf = st.press_fact
+  if pf and pf.action_kind == action.kind and st.t - pf.t < K.PRESS_FOLD then
+    pf.rep = (pf.rep or 1) + 1
+  else
+    st.press_fact = Fact(st, out, "press", { key = obs.key, action_kind = action.kind, tone = d.tone })
+  end
+  return action
+end
+
+-- The step -------------------------------------------------------------------------
+
+function Core.new(plan, opts)
+  opts = opts or {}
+  return {
+    plan = plan or { items = {} }, machine = opts.machine or "dev", counter = opts.counter or 0,
+    names = opts.names, t = opts.t or 0,
+    ah_open = false, view = "none", item = nil, tab = "buy",
+    queue_busy = false, inflight = nil, quote = nil, attempt = nil,
+    favorites = {}, listings = {}, seen_at = {}, bags = {}, gold = nil,
+    session = {}, session_profit = 0,
+    costs = opts.costs or {},           -- [item] = { units, total }: cost basis of what's held (from the fact log at login)
+    mail_seen = opts.mail_seen or {},   -- mail_ids already counted
+    overrides = opts.overrides or {},   -- [item] = the player's own max (from setting facts)
+    selling = { done = {}, posted_slots = {}, item = nil, posted = 0 },
+    empty_presses = 0, bait_presses = 0, saw_under = false, stay = nil,
+    left = {},                          -- [item] = when we went back from it (no jump back until favorites refresh)
+  }
+end
+
+function Core.step(st, obs)
+  st.t = math.max(st.t, now(st, obs))
+  local out, disp = {}, {}
+  local action = { kind = "none" }
+  if obs.kind == "press" then
+    action = Press(st, obs, out)
+  elseif obs.kind == "tick" then
+    Apply.tick(st, out, disp)
+  elseif Apply[obs.kind] then
+    Apply[obs.kind](st, obs, out, disp)
+  end
+  -- The display always shows what the NEXT press will do.
+  local _, d = Core.Decide(st)
+  d.chat = disp.chat
+  d.item = st.item and {
+    item = st.item, max = (Core.EffectiveMax(st, st.item, st.listings[st.item] and st.listings[st.item].tiers)),
+    session = st.session[st.item],
+  } or nil
+  d.stale_plan = Core.PlanStale(st)
+  return action, d, out
+end
+
+ns.Core = Core
+return Core

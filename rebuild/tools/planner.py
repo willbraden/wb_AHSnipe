@@ -1,0 +1,436 @@
+"""wb_Trader planner: every machine's facts plus TSM in, one plan out.
+
+  python planner.py [--sync DIR] [--tsm AppData.lua] [--out-lua Plan.lua]
+
+Reads sync/facts/ and TSM's AppData.lua (default sync/tsm/AppData.lua), writes
+sync/plans/plan-<id>.json, sync/plans/latest.json, sync/plans/report.txt and,
+with --out-lua, the Plan.lua the game loads at login.
+
+Per item it works out (see CONTRACTS.md, section 5):
+  fair         what it really sells for: your sales and the market you saw, newer counts
+               more (half weight every 3 days, nothing older than 30), with TSM's region
+               sale average as a steady anchor. If the last 48 hours are 10%+ under that,
+               the recent price wins outright (a crash lowers the max at once; a rise
+               only comes in slowly, so a spike can't pull the max up).
+  ceiling      the most any max may be: fair after the 5% cut, less the 20% margin, and
+               never over 90% of TSM's sale average.
+  max          your own max if you set one, capped by the ceiling; else the ceiling.
+  buy_pct      the Buy % that won the most units per try (4+ tries), else yours.
+  hold_limit   about 2 days of your own sales (else 1% of the market's), at least 2 x min qty.
+  enabled      false when losing money over the last 14 days, a slow seller, or no price.
+Plus the basis (what's held and its cost, across machines) and star suggestions.
+"""
+import argparse
+import datetime
+import json
+import math
+import os
+import re
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import factlog  # noqa: E402
+import luadata  # noqa: E402
+
+VERSION = 1
+AH_CUT = 0.05
+HALF_LIFE = 3 * 86400
+MAX_AGE = 30 * 86400
+MARKET_W = 10          # one market sample counts as this many sold units
+MARKET_EVERY = 600     # at most one market sample per item per 10 minutes
+TSM_K = 30             # TSM's average counts as this many units
+CRASH_WINDOW = 48 * 3600
+CRASH_MIN_UNITS = 20
+CRASH_RATIO = 0.90
+MARGIN = 0.20
+MIN_TRIES = 4
+WINDOW = 14 * 86400    # for sell rate, losing check
+HOLD_DAYS = 2
+MARKET_SHARE = 0.01
+LOSING_MIN_SOLD = 5
+DEFAULTS = {"min_qty": 10, "buy_pct": 50, "tsm_pct": 90, "min_sold": 200}
+SELL_HOURS = 3
+FLOOR_MARGIN = 0.05
+STALE_AFTER_HOURS = 48
+
+
+# ---------------------------------------------------------------- TSM
+
+def read_tsm(path):
+    """item -> {sale, sold} from TSM's AppData.lua (region sale average and sold per day)."""
+    out, as_of = {}, None
+    if not path or not os.path.exists(path):
+        return out, as_of
+    app = open(path, encoding="utf-8", errors="replace").read()
+    m = re.search(r'LoadData\("AUCTIONDB_REGION_SALE","([^"]+)",\[\[return \{downloadTime=(\d+),'
+                  r'fields=\{([^}]*)\},data=\{(.*?)\}\}\]\]', app, re.S)
+    if not m:
+        return out, as_of
+    _, downloaded, fields, data = m.groups()
+    fields = [f.strip('"') for f in fields.split(",")]
+    i_sale, i_sold = fields.index("regionSale"), fields.index("regionSoldPerDay")
+    for row in re.findall(r"\{([^{}]*)\}", data):
+        p = row.split(",")
+        if not p[0].isdigit() or len(p) < len(fields):
+            continue
+        try:
+            sale = int(p[i_sale], 32) if p[i_sale] else 0
+            sold = int(p[i_sold], 32) / 1000 if p[i_sold] else 0
+        except ValueError:
+            continue
+        if sale > 0 or sold > 0:
+            out[int(p[0])] = {"sale": sale or None, "sold": round(sold, 1) if sold else None}
+    return out, int(downloaded)
+
+
+# ---------------------------------------------------------------- evidence
+
+def market_from_tiers(tiers):
+    """Price reached after the cheapest 10% of units (at least 5), so bait can't drag it down."""
+    total = sum(t["qty"] for t in tiers)
+    if total <= 0:
+        return None
+    skip = max(5, total * 0.10)
+    n = 0
+    for t in tiers:
+        n += t["qty"]
+        if n > skip:
+            return t["price"]
+    return tiers[-1]["price"]
+
+
+def collect(facts):
+    """Group the facts the planner reads, per item."""
+    items = {}
+
+    def it(i):
+        return items.setdefault(i, {"sales": [], "market": [], "tries": {}, "hand_max": None, "hand_t": -1,
+                                    "hand_pct": None, "hand_pct_t": -1, "hours": {}})
+    settings, favorites, last_fav_t = {}, None, -1
+    attempts = {}
+    for f in facts:
+        k, t = f["kind"], f.get("t") or 0
+        if k == "sold" and f.get("item") and f.get("qty"):
+            it(f["item"])["sales"].append((t, f["gross"] / f["qty"], f["qty"]))
+        elif k == "v1_market":
+            it(f["item"])["market"].append((t, f["price"]))
+        elif k == "seen" and f.get("tiers"):
+            p = market_from_tiers(f["tiers"])
+            if p:
+                it(f["item"])["market"].append((t, p))
+        elif k == "v1_tune":
+            tries = f["won"] + f["lost"]
+            if tries:
+                d = it(f["item"])["tries"].setdefault(f["buy_pct"] / 100, [0, 0])
+                d[0] += tries
+                d[1] += f["units"]
+        elif k == "attempt":
+            attempts[f["id"]] = f
+        elif k in ("bought", "lost") and f.get("attempt") in attempts:
+            a = attempts.pop(f["attempt"])
+            pct = round(a.get("buy_pct") or 0, 2)
+            d = it(a["item"])["tries"].setdefault(pct, [0, 0])
+            d[0] += 1
+            d[1] += f.get("qty", 0) if k == "bought" else 0
+        elif k == "setting":
+            if f.get("item") is not None and f["name"] == "max" and t >= it(f["item"])["hand_t"]:
+                it(f["item"])["hand_max"], it(f["item"])["hand_t"] = f.get("value"), t
+            elif f.get("item") is not None and f["name"] == "buy_pct" and t >= it(f["item"])["hand_pct_t"]:
+                it(f["item"])["hand_pct"], it(f["item"])["hand_pct_t"] = f.get("value"), t
+            elif f.get("item") is None:
+                settings[f["name"]] = f.get("value")
+        elif k == "favorites" and t >= last_fav_t:
+            favorites, last_fav_t = f["items"], t
+        elif k == "bought" and f.get("item"):
+            it(f["item"])
+    # One market sample per item per 10 minutes, so a long session doesn't outweigh the rest.
+    for d in items.values():
+        d["market"].sort()
+        thin, last = [], None
+        for t, p in d["market"]:
+            if last is None or t - last >= MARKET_EVERY:
+                thin.append((t, p))
+                last = t
+        d["market"] = thin
+    return items, settings, favorites
+
+
+def fair_price(d, tsm_sale, now):
+    """(fair, why, evidence units)."""
+    num = den = 0.0
+    rnum = rden = 0.0
+    ev = [(t, p, q) for t, p, q in d["sales"]] + [(t, p, MARKET_W) for t, p in d["market"]]
+    for t, p, w in ev:
+        age = now - t
+        if age > MAX_AGE or age < -3600:
+            continue
+        wt = w * 0.5 ** (max(age, 0) / HALF_LIFE)
+        num += wt * p
+        den += wt
+        if age <= CRASH_WINDOW:
+            rnum += w * p
+            rden += w
+    if tsm_sale:
+        num += TSM_K * tsm_sale
+        den += TSM_K
+    if den == 0:
+        return None, "no data", 0
+    blend = num / den
+    if rden >= CRASH_MIN_UNITS and rnum / rden < CRASH_RATIO * blend:
+        return rnum / rden, "falling", den
+    return blend, ("blend" if den > TSM_K or not tsm_sale else "tsm only"), den
+
+
+def best_pct(tries):
+    best, best_rate = None, -1
+    for pct, (n, units) in tries.items():
+        if n >= MIN_TRIES and units / n > best_rate:
+            best, best_rate = pct, units / n
+    return best
+
+
+def books(facts):
+    """Replay the books (factlog.account, the core's own rule), tracking realized profit per sale."""
+    costs, seen = {}, {}
+    out = {}
+    for f in facts:
+        k = f.get("kind")
+        if k not in ("bought", "sold", "expired") or not f.get("item"):
+            continue
+        item = f["item"]
+        r = out.setdefault(item, {"first_buy": None, "sales": []})
+        if k == "bought" and r["first_buy"] is None:
+            r["first_buy"] = f.get("t")
+        each = held = None
+        c = costs.get(item)
+        if k == "sold" and c and c["units"] > 0:
+            each, held = c["total"] / c["units"], c["units"]
+        changed = factlog.account(costs, seen, f)
+        if k == "sold" and changed and each is not None:
+            q = min(f["qty"], held)
+            net = (f.get("gross") or 0) - (f.get("cut") or 0)
+            r["sales"].append((f["t"], q, net * q / f["qty"] - each * q))
+    return out
+
+
+# ---------------------------------------------------------------- the plan
+
+def build_plan(facts, tsm, tsm_as_of=None, now=None):
+    now = now or time.time()
+    items, settings, favorites = collect(facts)
+    for k, v in DEFAULTS.items():
+        settings.setdefault(k, v)
+    ledger = books(facts)
+    first_t = min((f.get("t") or now) for f in facts) if facts else now
+    span_days = max(1.0, min(WINDOW, now - first_t) / 86400)
+    starred = set(favorites or [])
+    for i in starred:
+        items.setdefault(i, {"sales": [], "market": [], "tries": {}, "hand_max": None, "hand_t": -1,
+                             "hand_pct": None, "hand_pct_t": -1, "hours": {}})
+
+    plan_items, report = {}, {}
+    for item, d in items.items():
+        ts = tsm.get(item, {})
+        fair, why, evidence = fair_price(d, ts.get("sale"), now)
+        model_max = math.floor(fair * (1 - AH_CUT) / (1 + MARGIN)) if fair else None
+        tsm_cap = math.floor(ts["sale"] * settings["tsm_pct"] / 100) if ts.get("sale") and settings["tsm_pct"] else None
+        caps = [c for c in (model_max, tsm_cap) if c]
+        ceiling = min(caps) if caps else None
+        hand = d["hand_max"]
+        mx = (min(hand, ceiling) if ceiling else hand) if hand else ceiling
+
+        recent = [s for s in d["sales"] if now - s[0] <= WINDOW]
+        own_units = sum(q for _, _, q in recent)
+        sell_per_day = own_units / span_days
+        rate = sell_per_day if own_units >= 10 else (ts.get("sold") or 0) * MARKET_SHARE
+        hold_limit = max(2 * settings["min_qty"], math.ceil(rate * HOLD_DAYS))
+
+        pct = best_pct(d["tries"])
+        pct_why = "best"
+        if pct is None:
+            pct = (d["hand_pct"] or settings["buy_pct"]) / 100
+            pct_why = "yours" if d["hand_pct"] else "default"
+
+        led = ledger.get(item, {"first_buy": None, "sales": []})
+        win = [s for s in led["sales"] if now - s[0] <= WINDOW]
+        profit14 = sum(p for _, _, p in win)
+        sold14 = sum(q for _, q, _ in win)
+        profit30 = sum(p for t, _, p in led["sales"] if now - t <= MAX_AGE)
+        reasons = []
+        if sold14 >= LOSING_MIN_SOLD and profit14 < 0 and led["first_buy"] and now - led["first_buy"] >= 7 * 86400:
+            reasons.append("losing")
+        if ts.get("sold") is not None and settings["min_sold"] and ts["sold"] < settings["min_sold"]:
+            reasons.append("slow")
+        if not mx:
+            reasons.append("no price")
+
+        # When to refresh: hours where the market sat under its usual level score higher.
+        by_hour = {}
+        for t, p in d["market"]:
+            h = datetime.datetime.fromtimestamp(t).hour
+            by_hour.setdefault(h, []).append(p)
+        priority = [1.0] * 24
+        if len(by_hour) >= 4:
+            avg = {h: sum(v) / len(v) for h, v in by_hour.items()}
+            usual = sum(avg.values()) / len(avg)
+            for h, a in avg.items():
+                priority[h] = round(max(0.5, min(2.0, usual / a)), 2)
+
+        plan_items[item] = {
+            "fair": round(fair) if fair else None, "max": mx, "ceiling": ceiling,
+            "min_qty": settings["min_qty"], "buy_pct": round(min(pct, 0.95), 2),
+            "sell_per_day": round(sell_per_day, 1), "market_per_day": ts.get("sold"),
+            "hold_limit": hold_limit, "priority": priority, "sell_hours": SELL_HOURS,
+            "floor_margin": FLOOR_MARGIN, "enabled": not reasons,
+        }
+        report[item] = {"why": why, "evidence": round(evidence), "hand_max": hand, "model_max": model_max,
+                        "tsm_cap": tsm_cap, "pct_why": pct_why, "profit14": round(profit14), "sold14": sold14,
+                        "profit30": round(profit30), "reasons": reasons, "starred": item in starred}
+
+    add = sorted((i for i, r in report.items()
+                  if not r["starred"] and plan_items[i]["enabled"] and r["profit30"] > 0),
+                 key=lambda i: -report[i]["profit30"])
+    drop = sorted(i for i, r in report.items() if r["starred"] and r["reasons"])
+    built = int(now)
+    plan = {
+        "version": VERSION, "plan_id": time.strftime("%Y%m%d-%H%M%S", time.gmtime(built)), "built": built,
+        "from_facts_until": max((f.get("t") or 0) for f in facts) if facts else None,
+        "tsm_as_of": tsm_as_of, "stale_after_hours": STALE_AFTER_HOURS, "margin": MARGIN,
+        "default_buy_pct": settings["buy_pct"] / 100,
+        "basis": factlog.basis(facts, now),
+        "suggest": {"star": [{"item": i, "why": f"made {coins(report[i]['profit30'])} in 30 days"} for i in add[:10]],
+                    "unstar": [{"item": i, "why": ", ".join(report[i]["reasons"])} for i in drop]},
+        "items": plan_items,
+    }
+    return plan, report
+
+
+# ---------------------------------------------------------------- output
+
+def lua_value(v, ind=""):
+    if v is None:
+        return "nil"
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    if isinstance(v, (int, float)):
+        return repr(v) if isinstance(v, int) or v != int(v) else str(int(v))
+    if isinstance(v, str):
+        return json.dumps(v)
+    if isinstance(v, list):
+        return "{" + ",".join(lua_value(x, ind) for x in v) + "}"
+    if isinstance(v, dict):
+        inner = ind + " "
+        parts = []
+        for k in sorted(v, key=str):
+            key = f"[{k}]" if isinstance(k, int) else (k if re.match(r"^[A-Za-z_]\w*$", k) else f"[{json.dumps(k)}]")
+            parts.append(f"{inner}{key} = {lua_value(v[k], inner)}")
+        return "{\n" + ",\n".join(parts) + "\n" + ind + "}"
+    raise TypeError(type(v))
+
+
+def int_keys(x):
+    """JSON turns item ids into strings; turn them back."""
+    if isinstance(x, dict):
+        return {(int(k) if isinstance(k, str) and k.isdigit() else k): int_keys(v) for k, v in x.items()}
+    if isinstance(x, list):
+        return [int_keys(v) for v in x]
+    return x
+
+
+def write_lua(plan, path):
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(f"-- Written by tools/planner.py. Plan {plan['plan_id']}. Don't edit: the next plan replaces it.\n")
+        fh.write("wb_TraderPlan = " + lua_value(plan) + "\n")
+
+
+def coins(c):
+    """41729 -> 4g 17s 29c (zero parts left out, sign kept)."""
+    c = int(round(c))
+    sign, c = ("-" if c < 0 else ""), abs(c)
+    g, s, cp = c // 10000, c // 100 % 100, c % 100
+    parts = [f"{g}g"] if g else []
+    if s or (g and cp):
+        parts.append(f"{s}s")
+    if cp or not parts:
+        parts.append(f"{cp}c")
+    return sign + " ".join(parts[:2] if g else parts)
+
+
+def report_text(plan, report, names=None):
+    names = names or {}
+
+    def nm(i):
+        return names.get(i) or f"item {i}"
+
+    def g(c):
+        return "-" if c is None else coins(c)
+    lines = [f"Plan {plan['plan_id']}  ({len(plan['items'])} items, TSM from "
+             f"{time.strftime('%Y-%m-%d', time.localtime(plan['tsm_as_of'])) if plan['tsm_as_of'] else 'none'})", ""]
+    held = plan["basis"]["costs"]
+    lines.append(f"Holding {sum(c['units'] for c in held.values())} units that cost "
+                 f"{g(sum(c['total'] for c in held.values()))}")
+    lines.append("")
+    lines.append(f"{'item':28} {'star':4} {'max':>8} {'yours':>8} {'model':>8} {'tsm cap':>8} {'fair':>8} "
+                 f"{'pct':>4} {'hold':>5} {'14d profit':>11}  notes")
+    order = sorted(plan["items"], key=lambda i: (not report[i]["starred"], -report[i]["profit30"]))
+    for i in order:
+        p, r = plan["items"][i], report[i]
+        if not r["starred"] and not r["profit30"]:
+            continue
+        notes = ", ".join(r["reasons"] + ([r["why"]] if r["why"] in ("falling", "tsm only") else []))
+        lines.append(f"{nm(i)[:28]:28} {'*' if r['starred'] else '':4} {g(p['max']):>8} {g(r['hand_max']):>8} "
+                     f"{g(r['model_max']):>8} {g(r['tsm_cap']):>8} {g(p['fair']):>8} {int(p['buy_pct'] * 100):>3}% "
+                     f"{p['hold_limit']:>5} {g(r['profit14']):>11}  {notes}")
+    s = plan["suggest"]
+    if s["star"]:
+        lines += ["", "Worth starring: " + ", ".join(f"{nm(x['item'])} ({x['why']})" for x in s["star"])]
+    if s["unstar"]:
+        lines += ["", "Worth unstarring: " + ", ".join(f"{nm(x['item'])} ({x['why']})" for x in s["unstar"])]
+    return "\n".join(lines) + "\n"
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--sync", default=factlog.DEFAULT_SYNC)
+    ap.add_argument("--tsm", help="TSM AppData.lua (default <sync>/tsm/AppData.lua)")
+    ap.add_argument("--out-lua", help="also write Plan.lua here (the addon folder)")
+    ap.add_argument("--names", nargs="*", default=[],
+                    help="wb_AHSnipe.lua / wb_Trader.lua files to read item names from")
+    ap.add_argument("--now", type=int)
+    a = ap.parse_args(argv)
+    facts = factlog.load_facts(a.sync)
+    tsm, tsm_as_of = read_tsm(a.tsm or os.path.join(a.sync, "tsm", "AppData.lua"))
+    plan, report = build_plan(facts, tsm, tsm_as_of, a.now)
+    d = os.path.join(a.sync, "plans")
+    os.makedirs(d, exist_ok=True)
+    for name in (f"plan-{plan['plan_id']}.json", "latest.json"):
+        with open(os.path.join(d, name), "w", encoding="utf-8", newline="\n") as fh:
+            json.dump(plan, fh, indent=1, sort_keys=True)
+    names = read_names(*a.names)
+    with open(os.path.join(d, "report.txt"), "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(report_text(plan, report, names))
+    if a.out_lua:
+        write_lua(plan, a.out_lua)
+    print(f"Plan {plan['plan_id']}: {len(plan['items'])} items, "
+          f"{sum(1 for p in plan['items'].values() if p['enabled'])} enabled. Report: {os.path.join(d, 'report.txt')}")
+    return 0
+
+
+def read_names(*paths):
+    """Item names from wb_AHSnipe's log and wb_Trader's saved names."""
+    out = {}
+    for path in paths:
+        if not path or not os.path.exists(path):
+            continue
+        g = luadata.load(path)
+        for t in ((g.get("wb_AHSnipeLog") or {}).get("names"), g.get("wb_TraderNames")):
+            if isinstance(t, dict):
+                out.update({int(k): v for k, v in t.items()})
+            elif isinstance(t, list):
+                out.update({i + 1: v for i, v in enumerate(t)})
+    return out
+
+
+if __name__ == "__main__":
+    sys.exit(main())

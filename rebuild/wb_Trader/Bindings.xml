@@ -1,0 +1,5 @@
+<Bindings>
+  <Binding name="WBTRADER_MAIN" header="WBTRADER" category="ADDONS">wb_Trader_Press("main")</Binding>
+  <Binding name="WBTRADER_SELL" category="ADDONS">wb_Trader_Press("sell")</Binding>
+  <Binding name="WBTRADER_STAY" category="ADDONS">wb_Trader_Press("stay")</Binding>
+</Bindings>

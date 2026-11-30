@@ -1,0 +1,14 @@
+## Interface: 16001
+## Title: wb_Trader
+## Notes: One-button commodity trading driven by a plan made outside the game. The rebuild of wb_AHSnipe.
+## IconTexture: 133784
+## Author: Will
+## Version: 0.1
+## SavedVariables: wb_TraderFacts, wb_TraderNames, wb_TraderSettings
+
+Machine.lua
+Plan.lua
+core.lua
+facts.lua
+shell.lua
+ui.lua

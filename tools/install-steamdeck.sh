@@ -153,6 +153,25 @@ elif [[ -f "$src/tools/upload-data.py" ]]; then
   fi
 fi
 
+# --- wb_Trader (the rebuild) ----------------------------------------------
+# Copies the sync tools to ~/.config/wb_AHSnipe/trader/tools and runs one sync:
+# it imports this Deck's wb_AHSnipe data, uploads new facts, rebuilds the plan and,
+# if wb_Trader is installed, updates it. The first run also sets up a timer that
+# syncs every 15 minutes, uploading the saved data too. Never stops the update.
+if command -v python3 >/dev/null && [[ -f "$src/rebuild/tools/sync.py" ]]; then
+  echo
+  TT="$CONF_DIR/trader/tools"
+  mkdir -p "$TT"
+  cp "$src"/rebuild/tools/{sync,factlog,planner,import_v1,luadata,dashboard_data}.py "$src"/tools/upload-data.py "$TT"/
+  args=(--machine deck --wow "$WOW")
+  systemctl --user is-enabled wb-trader-sync.timer >/dev/null 2>&1 || args+=(--install-schedule)
+  if python3 "$TT/sync.py" "${args[@]}"; then
+    ok "Synced (log: $CONF_DIR/trader/sync.log). It now runs every 15 minutes on its own."
+  else
+    info "(wb_Trader sync didn't finish; the addon update itself worked.)"
+  fi
+fi
+
 # --- One-click updater icon ------------------------------------------------
 # A small launcher that always pulls the newest installer. From Desktop Mode it
 # opens Konsole so you can watch; from Game Mode it runs quietly (Game Mode
