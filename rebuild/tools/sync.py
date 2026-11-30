@@ -20,6 +20,8 @@ when that script sits beside this one. The schedule passes it.
 The game only reads Plan.lua at login and only writes its saved data when it
 closes or reloads, so the sync can run while you play: it takes effect next login.
 Standard library only. Token: same file as upload-data.py (Contents: Read and write).
+Without one it syncs read-only: it still builds and installs the plan and updates
+the addon, it just can't upload.
 """
 import argparse
 import base64
@@ -80,9 +82,14 @@ def write_if_changed(path, data):
 class GitHubRemote:
     """The repo on GitHub, through the Git Data API (no git needed)."""
 
-    def __init__(self, token):
-        self.head = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
+    def __init__(self, token=None):
+        # Without a token it still reads the (public) repo, so the plan and addon
+        # updates work; only uploads need the token.
+        self.read_only = not token
+        self.head = {"Accept": "application/vnd.github+json",
                      "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "wb_Trader-sync"}
+        if token:
+            self.head["Authorization"] = f"Bearer {token}"
         self.shas = None
 
     def call(self, method, path, body=None):
@@ -101,6 +108,11 @@ class GitHubRemote:
         return self.shas
 
     def get(self, path):
+        if self.read_only:  # raw files don't count against the small no-token API limit
+            url = f"https://raw.githubusercontent.com/{REPO}/{self.head_sha}/{path}"
+            req = urllib.request.Request(url, headers={"User-Agent": "wb_Trader-sync"})
+            with urllib.request.urlopen(req, timeout=120) as r:
+                return r.read()
         blob = self.call("GET", f"/repos/{REPO}/git/blobs/{self.shas[path]}")
         return base64.b64decode(blob["content"])
 
@@ -265,7 +277,9 @@ def run(machine, wow, remote, home, now=None, update_code=True, log=print):
             data = read_bytes(local)
             if remote_files.get(path) != git_sha(data):
                 up[path] = data
-    if up:
+    if up and getattr(remote, "read_only", False):
+        notes.append(f"{len(up)} files not uploaded (no GitHub token)")
+    elif up:
         label = datetime.datetime.fromtimestamp(now).strftime("%Y-%m-%d %H:%M")
         remote.put(up, f"wb_Trader sync from {'PC' if machine == 'pc' else 'Deck'} {label}")
         notes.append(f"uploaded {len(up)} files")
@@ -392,11 +406,13 @@ def main(argv=None):
     else:
         if not os.path.isfile(a.token_file) and a.ask and not ask_token(a.token_file):
             return 2
-        if not os.path.isfile(a.token_file):
-            log(f"Not synced: no GitHub token in {a.token_file}")
-            return 2
-        with open(a.token_file) as fh:
-            remote = GitHubRemote(fh.read().strip())
+        token = None
+        if os.path.isfile(a.token_file):
+            with open(a.token_file) as fh:
+                token = fh.read().strip() or None
+        if not token:
+            log(f"No GitHub token in {a.token_file}: syncing read-only (plan and updates, no uploads)")
+        remote = GitHubRemote(token)
 
     # One sync at a time (the schedule and a button press can overlap).
     lock = os.path.join(a.home, "sync.lock")
