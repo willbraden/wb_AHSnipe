@@ -50,7 +50,12 @@ end
 -- next press does: with steady pressing that's nearly always "waiting"), the open item
 -- with its max in coins, and this visit's results.
 
-local GREEN, YELLOW, GRAY, RED = { 0.25, 0.85, 0.35 }, { 1, 0.82, 0 }, { 0.45, 0.45, 0.45 }, { 1, 0.35, 0.35 }
+-- Stock looks only: white for what's live, gray for what isn't, red only for a real block.
+-- Session profit in the window is plain white (red if negative), like the game's own money.
+local function PlainCoins(c)
+  if not c or c == 0 then return "0" end
+  return c < 0 and ("|cffff5555-" .. Coins(c) .. "|r") or Coins(c)
+end
 
 local W
 local function Text(parent, font, justify)
@@ -68,12 +73,18 @@ local function Atlas(names)
     if ok and info then return name, info end
   end
 end
--- A selected challenge card in this client is the "-Disable" card plus the "selected"
--- border (seen with /trader probe). The status band wears it.
+-- The status band wears a challenge card in one of three looks (names from /trader probe):
+--   off       nothing to buy: the gray "-Disable" card
+--   selected  bait: the gray card with the gold "selected" border
+--   done      a real buy: the completed card, warm with its blue ribbon
 local ART = {
-  card = { "Legacy-Challenge-Cards-Disable", "Legacy-Challenge-Cards" },
+  off = { "Legacy-Challenge-Cards-Disable" },
+  offRibbon = { "Legacy-Challenge-Cards-Ribbon-Blue-Disable" },
   selected = { "Legacy-Challenge-Cards-selected" },
+  done = { "Legacy-Challenge-Cards" },
+  doneRibbon = { "Legacy-Challenge-Cards-Ribbon-Blue" },
 }
+local CARD_W, CARD_H, RIBBON_W, RIBBON_H, RIBBON_Y = 552, 121, 466, 46, 12
 
 local function Piece(parent, layer, names)
   local name, info = Atlas(names)
@@ -86,52 +97,93 @@ end
 
 local function Build()
   if W then return W end
-  W = CreateFrame("Frame", "wb_TraderWindow", UIParent, "BackdropTemplate")
+  -- Blizzard's standard window (the AH's and Legacy Challenges' frame), without the
+  -- round portrait. Falls back to a plain dark box if this client lacks the template.
+  for _, tpl in ipairs({ "ButtonFrameTemplate", "PortraitFrameTemplate" }) do
+    local ok, f = pcall(CreateFrame, "Frame", "wb_TraderWindow", UIParent, tpl)
+    if ok and f and (f.TitleContainer or f.TitleText or f.NineSlice) then
+      W = f
+      break
+    end
+  end
+  if W then
+    W.framed = true
+    pcall(function()
+      if ButtonFrameTemplate_HidePortrait then ButtonFrameTemplate_HidePortrait(W) end
+      if ButtonFrameTemplate_HideButtonBar then ButtonFrameTemplate_HideButtonBar(W) end
+    end)
+    local portrait = W.PortraitContainer or W.portrait or W.Portrait
+    if portrait and portrait.Hide then portrait:Hide() end
+    if W.Inset then
+      W.Inset:ClearAllPoints()
+      W.Inset:SetPoint("TOPLEFT", 4, -24)
+      W.Inset:SetPoint("BOTTOMRIGHT", -6, 4)
+    end
+  else
+    W = CreateFrame("Frame", "wb_TraderWindow", UIParent, "BackdropTemplate")
+    if W.SetBackdrop then
+      W:SetBackdrop({ bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background-Dark", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+        edgeSize = 12, insets = { left = 3, right = 3, top = 3, bottom = 3 } })
+      W:SetBackdropColor(0, 0, 0, 0.85)
+    end
+  end
   W:SetSize(270, 200)
   W:SetFrameStrata("HIGH")
-  if W.SetBackdrop then
-    W:SetBackdrop({ bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background-Dark", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
-      edgeSize = 12, insets = { left = 3, right = 3, top = 3, bottom = 3 } })
-    W:SetBackdropColor(0, 0, 0, 0.85)
-  end
   W:SetMovable(true)
   W:EnableMouse(true)
   W:RegisterForDrag("LeftButton")
   W:SetScript("OnDragStart", W.StartMoving)
   W:SetScript("OnDragStop", W.StopMovingOrSizing)
 
-  W.title = Text(W, "GameFontNormal")
-  W.title:SetPoint("TOPLEFT", 10, -8)
-  W.plan = Text(W, "GameFontDisableSmall", "RIGHT")
-  W.plan:SetPoint("TOPRIGHT", -10, -10)
+  if W.framed then
+    W.title = (W.TitleContainer and W.TitleContainer.TitleText) or W.TitleText
+    if not W.title then
+      W.title = Text(W, "GameFontNormal", "CENTER")
+      W.title:SetPoint("TOP", 0, -5)
+    end
+    W.plan = Text(W, "GameFontDisableSmall", "RIGHT")
+  else
+    W.title = Text(W, "GameFontNormal")
+    W.title:SetPoint("TOPLEFT", 10, -8)
+    W.plan = Text(W, "GameFontDisableSmall", "RIGHT")
+  end
+  -- Padding like the Legacy Challenges window: the card sits 12 in from the inset's
+  -- edges, and its text 18 in from the card's.
+  if W.framed then
+    W.padL, W.padR, W.top = 16, 18, 36
+  else
+    W.padL, W.padR, W.top = 10, 10, 28
+  end
 
   -- Status band
   W.band = CreateFrame("Frame", nil, W, "BackdropTemplate")
-  W.band:SetPoint("TOPLEFT", 8, -26)
-  W.band:SetPoint("TOPRIGHT", -8, -26)
+  W.band:SetPoint("TOPLEFT", W.padL, -W.top)
+  W.band:SetPoint("TOPRIGHT", -W.padR, -W.top)
   W.band:SetHeight(46)
-  W.card = Piece(W.band, "BACKGROUND", ART.card)
+  W.card = Piece(W.band, "BACKGROUND", ART.off)
   if W.card then
     W.card:SetAllPoints()
-    W.cardSelected = Piece(W.band, "BORDER", ART.selected)
-    if W.cardSelected then
-      W.cardSelected:SetAllPoints()
-      W.cardSelected:Hide()
-    end
+    W.cardDone = Piece(W.band, "BACKGROUND", ART.done)
+    W.ribbon = Piece(W.band, "BORDER", ART.offRibbon)
+    W.ribbonDone = Piece(W.band, "BORDER", ART.doneRibbon)
+    W.cardSelected = Piece(W.band, "ARTWORK", ART.selected)
+    if W.cardDone then W.cardDone:SetAllPoints() end
+    if W.cardSelected then W.cardSelected:SetAllPoints() end
+    for _, t in ipairs({ W.cardDone, W.ribbonDone, W.cardSelected }) do t:Hide() end
   elseif W.band.SetBackdrop then
-    W.band:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 2 })
+    W.band:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
+    W.band:SetBackdropColor(0, 0, 0, 0.3)
   end
-  W.state = Text(W.band, "GameFontNormalLarge")
-  W.state:SetPoint("TOPLEFT", 14, -9)
-  W.state:SetPoint("RIGHT", -10, 0)
+  W.state = Text(W.band, "GameFontHighlightLarge")
+  W.state:SetPoint("RIGHT", -18, 0)
   W.detail = Text(W.band, "GameFontHighlightSmall")
-  W.detail:SetPoint("TOPLEFT", W.state, "BOTTOMLEFT", 0, -4)
-  W.detail:SetPoint("RIGHT", -14, 0)
+  W.detail:SetPoint("TOPLEFT", W.state, "BOTTOMLEFT", 0, -6)
+  W.detail:SetPoint("RIGHT", -18, 0)
 
   -- The open item
   W.item = Text(W, "GameFontNormalLarge")
-  W.item:SetPoint("TOPLEFT", W.band, "BOTTOMLEFT", 2, -12)
-  W.item:SetPoint("RIGHT", -10, 0)
+  W.item:SetPoint("TOPLEFT", W.band, "BOTTOMLEFT", 4, -14)
+  W.item:SetPoint("RIGHT", -W.padR, 0)
   W.maxLabel = Text(W, "GameFontDisableSmall")
   W.maxLabel:SetPoint("TOPLEFT", W.item, "BOTTOMLEFT", 0, -8)
   W.maxLabel:SetText("MAX")
@@ -162,13 +214,23 @@ local function PlanAge(st)
   return Core.PlanStale(st) and ("|cffff5555" .. text .. "|r") or text
 end
 
-local function Band(w, color, state, detail)
+-- look: "off", "selected" (bait) or "done" (a real buy)
+local function Band(w, look, state, detail)
   w.state:SetText(state or "")
-  w.state:SetTextColor(color[1], color[2], color[3])
   w.detail:SetText(detail or "")
-  if not w.card and w.band.SetBackdropBorderColor then
-    w.band:SetBackdropBorderColor(color[1], color[2], color[3], 0.9)
-    w.band:SetBackdropColor(color[1], color[2], color[3], 0.10)
+  local live = look ~= "off"
+  w.state:SetTextColor(live and 1 or 0.55, live and 1 or 0.55, live and 1 or 0.55)
+  w.detail:SetTextColor(live and 0.9 or 0.5, live and 0.9 or 0.5, live and 0.9 or 0.5)
+  if w.card then
+    local done = look == "done" and w.cardDone ~= nil
+    w.card:SetShown(not done)
+    if w.cardDone then w.cardDone:SetShown(done) end
+    if w.ribbon then w.ribbon:SetShown(not (done and w.ribbonDone)) end
+    if w.ribbonDone then w.ribbonDone:SetShown(done) end
+    if w.cardSelected then w.cardSelected:SetShown(look == "selected") end
+  elseif w.band.SetBackdropBorderColor then
+    local g = live and 0.8 or 0.35
+    w.band:SetBackdropBorderColor(g, g * 0.85, g * 0.5, 0.9)
   end
 end
 
@@ -186,69 +248,85 @@ function wb_Trader_Render()
   if st.view == "sell" or not deal then
     if d.tone ~= "wait" then lastSell = d end
     local ld = lastSell or d
-    local color = ({ go = GREEN, idle = GRAY, stop = RED })[ld.tone or "idle"] or GRAY
-    Band(w, color, ld.next or "", ld.why or "")
+    Band(w, ld.tone == "go" and "done" or "off", ld.next or "", ld.why or "")
   elseif deal.view == "favorites" then
     if deal.state == "deal" then
-      Band(w, GREEN, "Deal: " .. Name(deal.item), deal.under .. "% under max at " .. Coins(deal.price))
+      Band(w, "done", "Deal: " .. Name(deal.item), deal.under .. "% under max at " .. Coins(deal.price))
     else
-      Band(w, GRAY, "No deals in favorites", "Refreshing")
+      Band(w, "off", "No deals in favorites", "Refreshing")
     end
   elseif deal.state == "deal" then
-    Band(w, GREEN, "Buy", deal.units .. " under max")
+    Band(w, "done", "Buy", deal.units .. " under max")
   elseif deal.state == "bait" then
-    Band(w, YELLOW, "Bait", deal.units .. " under max, need " .. deal.min_qty)
+    Band(w, "selected", "Bait", deal.units .. " under max, need " .. deal.min_qty)
   elseif deal.state == "none" then
-    Band(w, GRAY, "Nothing under max", "Watching for new listings")
+    Band(w, "off", "Nothing under max", "Watching for new listings")
   elseif deal.state == "off" then
-    Band(w, RED, "Not in the plan", "Going back to favorites")
+    Band(w, "off", "Not in the plan", "Going back to favorites")
   else
-    Band(w, GRAY, "Loading", "")
+    Band(w, "off", "Loading", "")
   end
   -- A real block (can't afford, holding enough, price moved) shows under the band.
   if d.tone == "stop" and d.why and d.why ~= "" and st.view ~= "sell" then w.detail:SetText("|cffff7777" .. d.why .. "|r") end
 
   local showItem = deal and deal.view == "commodity"
   for _, f in ipairs({ w.item, w.maxLabel, w.max, w.cheapLabel, w.cheap }) do f:SetShown(showItem and true or false) end
-  local bottom = w.band
   if showItem then
     w.item:SetText(Name(deal.item))
     w.max:SetText(deal.max and Coins(deal.max) or "|cffff7777none|r")
     w.cheap:SetText(deal.cheapest and Coins(deal.cheapest) or "-")
-    bottom = w.cheapLabel
   end
 
-  w.rule:ClearAllPoints()
-  w.rule:SetPoint("TOPLEFT", bottom, "BOTTOMLEFT", showItem and 0 or 2, -10)
-  w.rule:SetPoint("RIGHT", w, "RIGHT", -10, 0)
-  w.session:ClearAllPoints()
-  w.session:SetPoint("TOPLEFT", w.rule, "BOTTOMLEFT", 0, -8)
   -- The whole session, every item: profit first, then wins and units. Per-buy profit is in chat.
   local wins, tries, units = 0, 0, 0
   for _, x in pairs(st.session) do wins, tries, units = wins + x.wins, tries + x.tries, units + x.units end
-  w.session:SetText("Session   " .. SignedCoins(st.session_profit))
-  w.stats:ClearAllPoints()
-  w.stats:SetPoint("TOPLEFT", w.session, "BOTTOMLEFT", 0, -4)
+  w.session:SetText("Session   " .. PlainCoins(st.session_profit))
   w.stats:SetText(tries > 0 and ("won |cffffd100%d|r of %d   %d units"):format(wins, tries, units) or "")
-  w:SetHeight((showItem and 186 or 112) + (tries > 0 and 14 or 0) + math.max(0, (w.band:GetHeight() or 46) - 46))
-  -- Grow sideways to fit the longest line, so nothing pokes out as numbers grow.
+
+  -- Width: fit the longest line, so nothing pokes out as numbers grow.
   local widest = 0
   for _, f in ipairs({ w.state, w.detail, w.item, w.session, w.stats }) do
-    if f:IsShown() and f.GetStringWidth then widest = math.max(widest, f:GetStringWidth() or 0) end
+    if f:IsShown() and f.GetStringWidth then widest = math.max(widest, (f:GetStringWidth() or 0) + ((f == w.state or f == w.detail) and 36 or 0)) end
   end
   for _, pair in ipairs({ { w.maxLabel, w.max }, { w.cheapLabel, w.cheap } }) do
     if pair[2]:IsShown() and pair[2].GetStringWidth then
       widest = math.max(widest, (pair[1]:GetStringWidth() or 0) + 8 + (pair[2]:GetStringWidth() or 0))
     end
   end
-  w:SetWidth(math.max(270, math.ceil(widest) + 40))
-  -- The band keeps the card's own shape (552 x 121), and its gold border lights up when
-  -- what's on screen is worth buying.
-  if w.card then
-    local bw = (w:GetWidth() or 270) - 16
-    w.band:SetHeight(math.max(46, math.floor(bw * 121 / 552 + 0.5)))
-    if w.cardSelected then w.cardSelected:SetShown(deal ~= nil and deal.state == "deal" and st.view ~= "sell") end
+  w:SetWidth(math.max(290, math.ceil(widest) + w.padL + w.padR + 8))
+
+  -- The band keeps the card's own shape (552 x 121); its text sits 18 in, centered.
+  local bw = (w:GetWidth() or 290) - w.padL - w.padR
+  local bh = w.card and math.max(52, math.floor(bw * CARD_H / CARD_W + 0.5)) or 52
+  w.band:SetHeight(bh)
+  local k = bw / CARD_W
+  for _, r in ipairs({ w.ribbon or false, w.ribbonDone or false }) do
+    if r then
+      r:ClearAllPoints()
+      r:SetPoint("TOPLEFT", w.band, "TOPLEFT", 0, -math.floor(RIBBON_Y * k + 0.5))
+      r:SetSize(RIBBON_W * k, RIBBON_H * k)
+    end
   end
+  local textH = (w.detail:GetText() or "") ~= "" and 36 or 18
+  w.state:ClearAllPoints()
+  w.state:SetPoint("TOPLEFT", w.band, "TOPLEFT", 18, -math.max(10, math.floor((bh - textH) / 2)))
+  w.state:SetPoint("RIGHT", w.band, "RIGHT", -18, 0)
+
+  -- Below the band, laid out top to bottom with fixed gaps so the height is exact.
+  local y = w.top + bh -- from the window's top
+  if showItem then y = y + 14 + 16 + 8 + 14 + 10 + 12 end
+  w.rule:ClearAllPoints()
+  w.rule:SetPoint("TOPLEFT", w, "TOPLEFT", w.padL + 4, -(y + 14))
+  w.rule:SetPoint("RIGHT", w, "RIGHT", -w.padR - 4, 0)
+  w.session:ClearAllPoints()
+  w.session:SetPoint("TOPLEFT", w.rule, "BOTTOMLEFT", 0, -10)
+  w.plan:ClearAllPoints()
+  w.plan:SetPoint("RIGHT", w.rule, "RIGHT", 0, 0)
+  w.plan:SetPoint("TOP", w.session, "TOP", 0, -1)
+  w.stats:ClearAllPoints()
+  w.stats:SetPoint("TOPLEFT", w.session, "BOTTOMLEFT", 0, -5)
+  y = y + 14 + 1 + 10 + 14 + (tries > 0 and 5 + 12 or 0)
+  w:SetHeight(y + (w.framed and 18 or 12))
 end
 
 -- With wb_AHSnipe also loaded, its window sits in the same spot: wb_Trader's

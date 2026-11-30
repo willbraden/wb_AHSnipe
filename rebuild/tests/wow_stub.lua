@@ -42,7 +42,19 @@ frameMT = { __index = function(_, k)
   if type(k) ~= "string" then return nil end
   for _, v in ipairs(VERBS) do if k:sub(1, #v) == v then return noop end end
 end }
-function CreateFrame(kind, name, parent) return NewFrame(kind, name, parent) end
+TEMPLATES = { ButtonFrameTemplate = true } -- set to {} to test a client without it
+function CreateFrame(kind, name, parent, template)
+  local f = NewFrame(kind, name, parent)
+  if template == "ButtonFrameTemplate" and TEMPLATES.ButtonFrameTemplate then
+    f.TitleContainer = NewFrame("Frame", nil, f)
+    f.TitleContainer.TitleText = f:CreateFontString()
+    f.PortraitContainer = NewFrame("Frame", nil, f)
+    f.Inset = NewFrame("Frame", nil, f)
+    f.CloseButton = NewFrame("Button", nil, f)
+  end
+  return f
+end
+function ButtonFrameTemplate_HidePortrait(f) f.PortraitContainer:Hide() end
 UIParent = NewFrame("Frame", "UIParent")
 
 function FIRE(e, ...)
@@ -77,6 +89,8 @@ ATLASES = {
   ["Legacy-Challenge-Cards-tiled-bottom-disable"] = { width = 552, height = 82 },
   ["Legacy-Challenge-Cards-selected"] = { width = 552, height = 121 },
   ["Legacy-Challenge-Cards-Ribbon-Blue-Disable"] = { width = 466, height = 46 },
+  ["Legacy-Challenge-Cards"] = { width = 552, height = 121 },
+  ["Legacy-Challenge-Cards-Ribbon-Blue"] = { width = 466, height = 46 },
 }
 C_Texture = { GetAtlasInfo = function(name) return ATLASES[name] end }
 

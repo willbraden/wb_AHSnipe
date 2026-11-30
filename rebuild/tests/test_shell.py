@@ -89,7 +89,8 @@ sel = calls(L, "SelectBrowseResult")
 check(len(sel) == 1 and sel[0].args[1] == 301, f"press 2 jumps to 301: {[c.args[1] for c in sel]}")
 check(S.st.view == "commodity" and S.st.item == 301 and S.st.listings[301], "landed on 301 with listings")
 win = G.wb_TraderWindow
-check(win.card and win.cardSelected and win.cardSelected._shown, "card art on the band, gold border on a Buy")
+check(win.cardDone and win.cardDone._shown and not win.card._shown and win.ribbonDone._shown
+      and not win.cardSelected._shown, "a Buy wears the completed card with its blue ribbon")
 check(win.state._text == "Buy" and "30 under max" in win.detail._text, f"band says Buy: {win.state._text} / {win.detail._text}")
 check(win.item._text == "Thick Leather" and win.max._text, f"item and max shown: {win.item._text} {win.max._text}")
 G.PRESS("main"); G.PUMP(1)
@@ -108,6 +109,15 @@ check(G.wb_TraderNames[301] == "Thick Leather", "names saved")
 plain = re.sub(r"\|c[0-9a-f]{8}|\|r", "", G.wb_TraderWindow.session._text)
 stats = re.sub(r"\|c[0-9a-f]{8}|\|r", "", G.wb_TraderWindow.stats._text)
 check(plain.startswith("Session") and stats == "won 1 of 1   19 units", f"session lines: {plain} / {stats}")
+check(win.framed and win.TitleContainer.TitleText._text == "wb_Trader", "standard frame, title in its title bar")
+check(not win.PortraitContainer._shown, "frame's round portrait hidden")
+
+# A client without the frame template falls back to the plain box, and still works.
+L, ns = new_game(saved=lambda L: L.execute("TEMPLATES = {}"))
+G = L.globals()
+G.OPEN_AH(); G.PRESS("main"); G.PUMP(1); G.PRESS("main"); G.PUMP(1)
+win = G.wb_TraderWindow
+check(not win.framed and win.title._text == "wb_Trader" and win.state._text == "Buy", "no template: plain window still works")
 
 # ---------------------------------------------------------------- 2. confirm checked at the edge
 L, ns = new_game(2)

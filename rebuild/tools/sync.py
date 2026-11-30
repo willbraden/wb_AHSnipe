@@ -374,10 +374,12 @@ def install_schedule(machine, wow):
         w = os.path.join(os.path.dirname(exe), "pythonw.exe")
         exe = w if os.path.exists(w) else exe
         cmd = f'"{exe}" "{script}" --machine {machine} --wow "{wow}" --quiet --data-upload'
-        for name, when in (("wb_Trader sync", ["/SC", "MINUTE", "/MO", "15"]),
-                           ("wb_Trader sync at login", ["/SC", "ONLOGON"])):
-            subprocess.run(["schtasks", "/Create", "/F", "/TN", name, "/TR", cmd, *when], check=True)
-        return "Windows Task Scheduler: every 15 minutes and at login"
+        subprocess.run(["schtasks", "/Create", "/F", "/TN", "wb_Trader sync", "/TR", cmd,
+                        "/SC", "MINUTE", "/MO", "15"], check=True)
+        # An at-login task needs admin rights; the 15-minute one is enough without it.
+        r = subprocess.run(["schtasks", "/Create", "/F", "/TN", "wb_Trader sync at login", "/TR", cmd,
+                            "/SC", "ONLOGON"], capture_output=True)
+        return "Windows Task Scheduler: every 15 minutes" + (" and at login" if r.returncode == 0 else "")
     unit = os.path.expanduser("~/.config/systemd/user")
     os.makedirs(unit, exist_ok=True)
     with open(os.path.join(unit, "wb-trader-sync.service"), "w") as fh:
