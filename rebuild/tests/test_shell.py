@@ -100,6 +100,8 @@ check(len(c) == 1 and c[0].args[3] == 19 * 120, f"confirm at the quoted total: {
 kinds = [f.kind for f in facts(L)]
 check("attempt" in kinds and "bought" in kinds and "seen" in kinds and "favorites" in kinds, f"facts: {kinds}")
 check(any("Bought" in str(m) and "Thick Leather" in str(m) for m in G.CHAT.values()), "Bought line in chat")
+check(any("Bought" in str(m) and "SilverIcon" in str(m) for m in G.CHAT.values()), "chat money uses coin icons")
+check("CopperIcon" in G.wb_TraderWindow.max._text or "SilverIcon" in G.wb_TraderWindow.max._text, "window max uses coin icons")
 check(S.st.bags[301].count == 19, f"bags rescanned after the buy: {S.st.bags[301] and S.st.bags[301].count}")
 check(G.wb_TraderNames[301] == "Thick Leather", "names saved")
 plain = re.sub(r"\|c[0-9a-f]{8}|\|r", "", G.wb_TraderWindow.session._text)
@@ -164,6 +166,7 @@ check(all(p.pressing for p in posts), "posts only on a press")
 pf = [f for f in facts(L) if f.kind == "posted"]
 check(len(pf) == 1 and pf[0].deposit == 750, f"posted fact with deposit: {[(f.qty, f.deposit) for f in pf]}")
 check(any("Posted" in str(m) for m in G.CHAT.values()), "Posted line in chat")
+check(any("Posted" in str(m) and "Icon" in str(m) for m in G.CHAT.values()), "Posted price in coin icons")
 
 # ---------------------------------------------------------------- 5. floor holds
 L, ns = new_game(5)

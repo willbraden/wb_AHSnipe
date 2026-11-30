@@ -5,11 +5,25 @@ local _, ns = ...
 local Core = ns.Core
 local S = ns.Shell
 
-local function C(c) return c and Core.Coins(c) or "-" end
-local function Signed(c)
-  if not c then return "|cff888888?|r" end
-  return (c < 0 and "|cffff5555-" or "|cff55ff55+") .. Core.Coins(math.abs(c)) .. "|r"
+-- Coins with the game's own gold, silver and copper icons, built from the textures
+-- directly (this client has no GetCoinTextureString). Zero parts are left out.
+local ICON = "|TInterface\\MoneyFrame\\UI-%sIcon:0:0:2:0|t"
+local GOLD, SILVER, COPPER = ICON:format("Gold"), ICON:format("Silver"), ICON:format("Copper")
+local function Coins(c)
+  if not c then return "-" end
+  c = math.floor(math.abs(c) + 0.5)
+  local g, si, cp = math.floor(c / 10000), math.floor(c / 100) % 100, c % 100
+  local out = {}
+  if g > 0 then out[#out + 1] = g .. GOLD end
+  if si > 0 then out[#out + 1] = si .. SILVER end
+  if cp > 0 or #out == 0 then out[#out + 1] = cp .. COPPER end
+  return table.concat(out, " ")
 end
+local function SignedCoins(c)
+  if not c or c == 0 then return "|cffaaaaaa0|r" end
+  return (c < 0 and "|cffff5555-" or "|cff55ff55+") .. Coins(c) .. "|r"
+end
+
 local function Name(item) return (wb_TraderNames and wb_TraderNames[item]) or ("item " .. tostring(item)) end
 
 -- Chat ----------------------------------------------------------------------------
@@ -19,10 +33,10 @@ function wb_Trader_Chat(c)
   if not (f and c) then return end
   local line
   if c.kind == "bought" then
-    line = "|cffffd100Bought|r " .. c.qty .. " " .. Name(c.item) .. "  " .. Signed(c.profit)
-      .. "  |cffaaaaaasession|r " .. Signed(c.session_total)
+    line = "|cffffd100Bought|r " .. c.qty .. " " .. Name(c.item) .. "  " .. SignedCoins(c.profit)
+      .. "  |cffaaaaaasession|r " .. SignedCoins(c.session_total)
   elseif c.kind == "posted" then
-    line = "|cff66ccffPosted|r " .. c.qty .. " " .. Name(c.item) .. " at " .. C(c.price) .. "  " .. Signed(c.profit)
+    line = "|cff66ccffPosted|r " .. c.qty .. " " .. Name(c.item) .. " at " .. Coins(c.price) .. "  " .. SignedCoins(c.profit)
   elseif c.kind == "failed" then
     line = "|cffff7777Missed|r " .. Name(c.item) .. "  |cff888888" .. tostring(c.reason or "") .. "|r"
   else
@@ -37,21 +51,6 @@ end
 -- with its max in coins, and this visit's results.
 
 local GREEN, YELLOW, GRAY, RED = { 0.25, 0.85, 0.35 }, { 1, 0.82, 0 }, { 0.45, 0.45, 0.45 }, { 1, 0.35, 0.35 }
-
--- Coins with the game's own gold, silver and copper icons.
-local function Coins(c)
-  if not c then return "-" end
-  c = math.floor(math.abs(c) + 0.5)
-  if GetCoinTextureString then
-    local ok, text = pcall(GetCoinTextureString, c)
-    if ok and text then return text end
-  end
-  return Core.Coins(c)
-end
-local function SignedCoins(c)
-  if not c or c == 0 then return "|cffaaaaaa0|r" end
-  return (c < 0 and "|cffff5555-" or "|cff55ff55+") .. Coins(c) .. "|r"
-end
 
 local W
 local function Text(parent, font, justify)

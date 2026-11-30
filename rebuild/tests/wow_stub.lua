@@ -70,6 +70,7 @@ SlashCmdList = {}
 Enum = { AuctionHouseSortOrder = { Price = 0 } }
 SOUNDKIT = { MAP_PING = 3175 }
 PlaySound = noop
+
 AUCTION_EXPIRED_MAIL_SUBJECT = "Auction expired: %s"
 AuctionHouseFrameDisplayMode = { Buy = 1 }
 ItemLocation = { CreateFromBagAndSlot = function(_, bag, slot) return { bag = bag, slot = slot } end }

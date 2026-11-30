@@ -11,5 +11,5 @@ read_globals = {
   "C_AuctionHouse", "C_Item", "C_Container", "GetTime", "time", "GetMoney", "DEFAULT_CHAT_FRAME",
   "AuctionHouseFrame", "AuctionHouseFrameDisplayMode", "Enum", "CreateFrame", "ItemLocation", "PlaySound",
   "SOUNDKIT", "GetInboxNumItems", "GetInboxInvoiceInfo", "GetInboxHeaderInfo", "GetInboxItem",
-  "AUCTION_EXPIRED_MAIL_SUBJECT", "UIParent", "print", "C_AddOns", "IsAddOnLoaded", "GetCoinTextureString",
+  "AUCTION_EXPIRED_MAIL_SUBJECT", "UIParent", "print", "C_AddOns", "IsAddOnLoaded",
 }
