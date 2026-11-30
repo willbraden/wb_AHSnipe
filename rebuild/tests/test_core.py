@@ -516,12 +516,22 @@ for ok in (True, False):
     a, _, _ = press(st, 2.7)
     check(a["kind"] == "search", f"after a {'win' if ok else 'loss'}, refresh first: {a}")
 
-# 21. A qualifying list a few seconds old is quoted at once, not refreshed again (as wb_AHSnipe did).
+# 21. A qualifying list is quoted at once while fresh (under 2 s); an older one is refreshed
+# first, since quotes on old lists mostly lost to "price moved".
+st = fresh()
+Core.step(st, tbl({"kind": "screen", "view": "commodity", "item": 101, "t": 2}))
+Core.step(st, tbl({"kind": "listings", "item": 101, "t": 2, "tiers": [{"price": 100, "qty": 30, "mine": 0}]}))
+a, _, _ = press(st, 3.5)
+check(a["kind"] == "quote", f"1.5-second-old list quoted at once: {a}")
 st = fresh()
 Core.step(st, tbl({"kind": "screen", "view": "commodity", "item": 101, "t": 2}))
 Core.step(st, tbl({"kind": "listings", "item": 101, "t": 2, "tiers": [{"price": 100, "qty": 30, "mine": 0}]}))
 a, _, _ = press(st, 5)
-check(a["kind"] == "quote", f"3-second-old list still quoted: {a}")
+check(a["kind"] == "search" and a["fresh_check"] and st.bait_presses == 0, f"3-second-old list refreshed first: {a}")
+Core.step(st, tbl({"kind": "listings", "item": 101, "t": 5.7, "tiers": [{"price": 100, "qty": 30, "mine": 0}]}))
+a, _, out = press(st, 5.9)
+att = [f for f in out if f["kind"] == "attempt"]
+check(a["kind"] == "quote" and att and att[0]["list_age"] == 0.2, f"then quoted, with the list's age saved: {a}")
 
 # 19. Back from an item: no jumping straight back in on the old favorites list.
 st = fresh()

@@ -25,6 +25,8 @@ local K = {
   BAIT_GIVEUP = 400,       -- presses parked on bait before buying it anyway
   STALE_LIST = 10,         -- seconds a list may be quoted from (the quote is the real price check; a buy
                            -- result or a rejected quote marks the list out of date at once, as wb_AHSnipe did)
+  QUOTE_FRESH = 2,         -- ...but a quote needs a list this fresh: older ones mostly lost to "price moved"
+                           -- (Deck, 2026-11-29: 26% won under 2 s old, 13% at 2 s or more), so refresh first
   QUOTE_TTL = 10,          -- seconds a quote may be confirmed
   WAIT = 2.5,              -- seconds before a search or quote in flight is given up (answers take ~0.7 s)
   CONFIRM_WAIT = 10,       -- seconds before a confirm in flight counts as no answer
@@ -273,6 +275,10 @@ local function DecideCommodity(st)
   want = math.min(want, room, afford)
   if want < 1 then
     return { kind = "search", item = item }, D("Refresh " .. Name(st, item), "stop", afford < 1 and "Can't afford it" or "Too few to buy")
+  end
+  if st.t - L.t > K.QUOTE_FRESH then
+    return { kind = "search", item = item, fresh_check = true },
+      D("Refresh " .. Name(st, item), "idle", units .. " under max; checking they're still there")
   end
   return { kind = "quote", item = item, qty = want, max = m },
     D("Quote " .. want .. " " .. Name(st, item) .. " at up to " .. C(m), "go")
@@ -622,14 +628,15 @@ local function Press(st, obs, out)
     if L and units == 0 then st.empty_presses = st.empty_presses + 1
     elseif L and units > 0 then
       st.saw_under, st.empty_presses = true, 0
-      st.bait_presses = st.bait_presses + 1
+      if not action.fresh_check then st.bait_presses = st.bait_presses + 1 end
     end
   elseif action.kind == "quote" then
     st.saw_under, st.empty_presses, st.bait_presses = true, 0, 0
     local pi = PlanItem(st, action.item)
     local _, live = Core.EffectiveMax(st, action.item, st.listings[action.item].tiers)
     st.attempt = Fact(st, out, "attempt", { item = action.item, qty_asked = action.qty, buy_pct = BuyPct(st, action.item),
-      max = action.max, plan_max = pi and pi.max, live_cap = live })
+      max = action.max, plan_max = pi and pi.max, live_cap = live,
+      list_age = math.floor((st.t - st.listings[action.item].t) * 100 + 0.5) / 100 })
   elseif action.kind == "back_to_favorites" then
     if st.item then st.left[st.item] = st.t end
     st.empty_presses, st.bait_presses = 0, 0
