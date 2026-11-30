@@ -70,6 +70,15 @@ SlashCmdList = {}
 Enum = { AuctionHouseSortOrder = { Price = 0 } }
 SOUNDKIT = { MAP_PING = 3175 }
 PlaySound = noop
+ATLASES = {
+  ["Legacy-Challenge-Cards-Disable"] = { width = 552, height = 121 },
+  ["Legacy-Challenge-Cards-tiled-top-Disable"] = { width = 552, height = 34 },
+  ["Legacy-Challenge-Cards-tiled-vertical-Disable"] = { width = 552, height = 102 },
+  ["Legacy-Challenge-Cards-tiled-bottom-disable"] = { width = 552, height = 82 },
+  ["Legacy-Challenge-Cards-selected"] = { width = 552, height = 121 },
+  ["Legacy-Challenge-Cards-Ribbon-Blue-Disable"] = { width = 466, height = 46 },
+}
+C_Texture = { GetAtlasInfo = function(name) return ATLASES[name] end }
 
 AUCTION_EXPIRED_MAIL_SUBJECT = "Auction expired: %s"
 AuctionHouseFrameDisplayMode = { Buy = 1 }

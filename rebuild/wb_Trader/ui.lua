@@ -59,6 +59,31 @@ local function Text(parent, font, justify)
   return f
 end
 
+-- The Legacy Challenges card art (found with /trader probe). Each piece takes the first
+-- name this client has; with none, the window keeps its plain backdrop.
+local function Atlas(names)
+  if not (C_Texture and C_Texture.GetAtlasInfo) then return nil end
+  for _, name in ipairs(names) do
+    local ok, info = pcall(C_Texture.GetAtlasInfo, name)
+    if ok and info then return name, info end
+  end
+end
+-- A selected challenge card in this client is the "-Disable" card plus the "selected"
+-- border (seen with /trader probe). The status band wears it.
+local ART = {
+  card = { "Legacy-Challenge-Cards-Disable", "Legacy-Challenge-Cards" },
+  selected = { "Legacy-Challenge-Cards-selected" },
+}
+
+local function Piece(parent, layer, names)
+  local name, info = Atlas(names)
+  if not name then return nil end
+  local t = parent:CreateTexture(nil, layer)
+  t:SetAtlas(name, false)
+  t.info = info
+  return t
+end
+
 local function Build()
   if W then return W end
   W = CreateFrame("Frame", "wb_TraderWindow", UIParent, "BackdropTemplate")
@@ -85,15 +110,23 @@ local function Build()
   W.band:SetPoint("TOPLEFT", 8, -26)
   W.band:SetPoint("TOPRIGHT", -8, -26)
   W.band:SetHeight(46)
-  if W.band.SetBackdrop then
+  W.card = Piece(W.band, "BACKGROUND", ART.card)
+  if W.card then
+    W.card:SetAllPoints()
+    W.cardSelected = Piece(W.band, "BORDER", ART.selected)
+    if W.cardSelected then
+      W.cardSelected:SetAllPoints()
+      W.cardSelected:Hide()
+    end
+  elseif W.band.SetBackdrop then
     W.band:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 2 })
   end
   W.state = Text(W.band, "GameFontNormalLarge")
-  W.state:SetPoint("TOPLEFT", 10, -7)
+  W.state:SetPoint("TOPLEFT", 14, -9)
   W.state:SetPoint("RIGHT", -10, 0)
   W.detail = Text(W.band, "GameFontHighlightSmall")
   W.detail:SetPoint("TOPLEFT", W.state, "BOTTOMLEFT", 0, -4)
-  W.detail:SetPoint("RIGHT", -10, 0)
+  W.detail:SetPoint("RIGHT", -14, 0)
 
   -- The open item
   W.item = Text(W, "GameFontNormalLarge")
@@ -115,6 +148,7 @@ local function Build()
   W.rule:SetHeight(1)
   W.rule:SetColorTexture(1, 1, 1, 0.12)
   W.session = Text(W, "GameFontHighlight")
+  W.stats = Text(W, "GameFontDisableSmall")
 
   W:Hide()
   return W
@@ -132,7 +166,7 @@ local function Band(w, color, state, detail)
   w.state:SetText(state or "")
   w.state:SetTextColor(color[1], color[2], color[3])
   w.detail:SetText(detail or "")
-  if w.band.SetBackdropBorderColor then
+  if not w.card and w.band.SetBackdropBorderColor then
     w.band:SetBackdropBorderColor(color[1], color[2], color[3], 0.9)
     w.band:SetBackdropColor(color[1], color[2], color[3], 0.10)
   end
@@ -192,10 +226,29 @@ function wb_Trader_Render()
   -- The whole session, every item: profit first, then wins and units. Per-buy profit is in chat.
   local wins, tries, units = 0, 0, 0
   for _, x in pairs(st.session) do wins, tries, units = wins + x.wins, tries + x.tries, units + x.units end
-  local text = "Session   " .. SignedCoins(st.session_profit)
-  if tries > 0 then text = text .. ("   |cffaaaaaawon|r |cffffd100%d|r|cffaaaaaa of %d, %d units|r"):format(wins, tries, units) end
-  w.session:SetText(text)
-  w:SetHeight(showItem and 186 or 112)
+  w.session:SetText("Session   " .. SignedCoins(st.session_profit))
+  w.stats:ClearAllPoints()
+  w.stats:SetPoint("TOPLEFT", w.session, "BOTTOMLEFT", 0, -4)
+  w.stats:SetText(tries > 0 and ("won |cffffd100%d|r of %d   %d units"):format(wins, tries, units) or "")
+  w:SetHeight((showItem and 186 or 112) + (tries > 0 and 14 or 0) + math.max(0, (w.band:GetHeight() or 46) - 46))
+  -- Grow sideways to fit the longest line, so nothing pokes out as numbers grow.
+  local widest = 0
+  for _, f in ipairs({ w.state, w.detail, w.item, w.session, w.stats }) do
+    if f:IsShown() and f.GetStringWidth then widest = math.max(widest, f:GetStringWidth() or 0) end
+  end
+  for _, pair in ipairs({ { w.maxLabel, w.max }, { w.cheapLabel, w.cheap } }) do
+    if pair[2]:IsShown() and pair[2].GetStringWidth then
+      widest = math.max(widest, (pair[1]:GetStringWidth() or 0) + 8 + (pair[2]:GetStringWidth() or 0))
+    end
+  end
+  w:SetWidth(math.max(270, math.ceil(widest) + 40))
+  -- The band keeps the card's own shape (552 x 121), and its gold border lights up when
+  -- what's on screen is worth buying.
+  if w.card then
+    local bw = (w:GetWidth() or 270) - 16
+    w.band:SetHeight(math.max(46, math.floor(bw * 121 / 552 + 0.5)))
+    if w.cardSelected then w.cardSelected:SetShown(deal ~= nil and deal.state == "deal" and st.view ~= "sell") end
+  end
 end
 
 -- With wb_AHSnipe also loaded, its window sits in the same spot: wb_Trader's
@@ -228,13 +281,61 @@ function wb_Trader_ShowWindow(show)
   end
 end
 
+-- Probe: list the textures of the frame under the mouse (and its parents), so the window
+-- can borrow the game's own art. Saved in wb_TraderSettings.probe for reading after /reload.
+function wb_Trader_Probe()
+  local focus
+  if GetMouseFoci then focus = (GetMouseFoci() or {})[1] elseif GetMouseFocus then focus = GetMouseFocus() end
+  if not focus then print("Trader probe: nothing under the mouse.") return end
+  local lines, seen = {}, {}
+  local function add(text) if not seen[text] then seen[text] = true lines[#lines + 1] = text end end
+  local function regions(frame, depth)
+    local name = (frame.GetName and frame:GetName()) or (frame.GetDebugName and frame:GetDebugName()) or "?"
+    add(("%sframe %s (%s) %dx%d"):format(string.rep("  ", depth), tostring(name), tostring((frame:GetObjectType())),
+      math.floor(frame:GetWidth() or 0), math.floor(frame:GetHeight() or 0)))
+    if frame.GetBackdrop then
+      local ok, b = pcall(frame.GetBackdrop, frame)
+      if ok and b then add(("%s  backdrop bg=%s edge=%s"):format(string.rep("  ", depth), tostring(b.bgFile), tostring(b.edgeFile))) end
+    end
+    for _, r in ipairs({ frame:GetRegions() }) do
+      if r.GetObjectType and r:GetObjectType() == "Texture" then
+        local atlas = r.GetAtlas and r:GetAtlas()
+        local file = r.GetTexture and r:GetTexture()
+        local l, t, rr, b = 0, 0, 1, 1
+        if r.GetTexCoord then
+          local c = { r:GetTexCoord() }
+          l, t, rr, b = c[1], c[2], c[7], c[8]
+        end
+        add(("%s  tex %s layer=%s shown=%s %dx%d coords=%.3f,%.3f,%.3f,%.3f %s"):format(string.rep("  ", depth),
+          atlas and ("atlas:" .. atlas) or tostring(file), tostring((r:GetDrawLayer())), tostring((r:IsShown())),
+          math.floor(r:GetWidth() or 0), math.floor(r:GetHeight() or 0), l or 0, t or 0, rr or 1, b or 1,
+          r.GetVertexColor and select("#", r:GetVertexColor()) >= 3 and ("color=%.2f,%.2f,%.2f"):format(r:GetVertexColor()) or ""))
+      end
+    end
+    if depth < 2 then
+      for _, child in ipairs({ frame:GetChildren() }) do regions(child, depth + 1) end
+    end
+  end
+  local f, hops = focus, 0
+  while f and hops < 3 do
+    regions(f, 0)
+    f = f.GetParent and f:GetParent()
+    hops = hops + 1
+  end
+  wb_TraderSettings.probe = lines
+  for i = 1, math.min(#lines, 40) do print(lines[i]) end
+  print(("Trader probe: %d lines saved. /reload so they reach the saved data."):format(#lines))
+end
+
 -- Slash ------------------------------------------------------------------------------
 
 SLASH_WBTRADER1 = "/trader"
 SlashCmdList.WBTRADER = function(arg)
   arg = (arg or ""):lower()
   local st = S.st
-  if arg == "window" then
+  if arg == "probe" then
+    wb_Trader_Probe()
+  elseif arg == "window" then
     wb_TraderSettings.window = wb_TraderSettings.window == false
     wb_Trader_ShowWindow(st and st.ah_open)
     print("Trader window " .. (wb_TraderSettings.window == false and "off" or "on"))
@@ -249,6 +350,7 @@ SlashCmdList.WBTRADER = function(arg)
       :format(st.machine, tostring(p.plan_id or "none"), PlanAge(st), n, on, #S.log.rows,
         st.counter - ((p.basis and p.basis.synced and p.basis.synced[st.machine]) or 0)))
     print("  /trader window   show or hide the window      /trader ping   jump sound on or off")
+    print("  /trader probe    list the textures of the frame under the mouse")
   end
 end
 

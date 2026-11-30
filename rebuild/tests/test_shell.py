@@ -89,6 +89,7 @@ sel = calls(L, "SelectBrowseResult")
 check(len(sel) == 1 and sel[0].args[1] == 301, f"press 2 jumps to 301: {[c.args[1] for c in sel]}")
 check(S.st.view == "commodity" and S.st.item == 301 and S.st.listings[301], "landed on 301 with listings")
 win = G.wb_TraderWindow
+check(win.card and win.cardSelected and win.cardSelected._shown, "card art on the band, gold border on a Buy")
 check(win.state._text == "Buy" and "30 under max" in win.detail._text, f"band says Buy: {win.state._text} / {win.detail._text}")
 check(win.item._text == "Thick Leather" and win.max._text, f"item and max shown: {win.item._text} {win.max._text}")
 G.PRESS("main"); G.PUMP(1)
@@ -105,7 +106,8 @@ check("CopperIcon" in G.wb_TraderWindow.max._text or "SilverIcon" in G.wb_Trader
 check(S.st.bags[301].count == 19, f"bags rescanned after the buy: {S.st.bags[301] and S.st.bags[301].count}")
 check(G.wb_TraderNames[301] == "Thick Leather", "names saved")
 plain = re.sub(r"\|c[0-9a-f]{8}|\|r", "", G.wb_TraderWindow.session._text)
-check(plain.startswith("Session") and "won 1 of 1, 19 units" in plain, f"session line: {plain}")
+stats = re.sub(r"\|c[0-9a-f]{8}|\|r", "", G.wb_TraderWindow.stats._text)
+check(plain.startswith("Session") and stats == "won 1 of 1   19 units", f"session lines: {plain} / {stats}")
 
 # ---------------------------------------------------------------- 2. confirm checked at the edge
 L, ns = new_game(2)
