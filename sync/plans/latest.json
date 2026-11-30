@@ -26,8 +26,8 @@
     "units": 20
    },
    "2770": {
-    "total": 3561.31,
-    "units": 37
+    "total": 1636.28,
+    "units": 17
    },
    "2772": {
     "total": 2608.45,
@@ -92,10 +92,6 @@
    "4306": {
     "total": 3418.31,
     "units": 34
-   },
-   "4338": {
-    "total": 17718.0,
-    "units": 50
    },
    "4363": {
     "total": 1960,
@@ -170,8 +166,8 @@
     "units": 10
    },
    "11176": {
-    "total": 20048.05,
-    "units": 28
+    "total": 12172.03,
+    "units": 17
    },
    "12359": {
     "total": 5275,
@@ -202,8 +198,8 @@
     "units": 31
    },
    "14047": {
-    "total": 1102.12,
-    "units": 5
+    "total": 7954.12,
+    "units": 25
    },
    "20744": {
     "total": 300,
@@ -313,6 +309,7 @@
    "mail:Copper Ore|184|29808|2992862": 1795717719,
    "mail:Copper Ore|18|2592|2992539": 1795523698,
    "mail:Copper Ore|1|163|2992830": 1795698196,
+   "mail:Copper Ore|20|3180|2993440": 1796064078.454,
    "mail:Copper Ore|257|42405|2992830": 1795698196,
    "mail:Copper Ore|25|3550|2992395": 1795437235,
    "mail:Copper Ore|25|4050|2992684": 1795610654,
@@ -332,6 +329,7 @@
    "mail:Deeprock Salt|3|1179|2992598": 1795559382,
    "mail:Deeprock Salt|6|4968|2992745": 1795647417,
    "mail:Dense Stone|7|2618|2993348": 1796009232.251,
+   "mail:Dream Dust|11|18007|2993440": 1796064078.454,
    "mail:Dream Dust|125|224875|2992454": 1795472895,
    "mail:Dream Dust|1|1888|2992474": 1795484923,
    "mail:Dream Dust|77|138523|2992455": 1795473000,
@@ -516,6 +514,7 @@
    "mail:Mageweave Cloth|3|1650|2992312": 1795387652,
    "mail:Mageweave Cloth|42|20958|2992830": 1795698196,
    "mail:Mageweave Cloth|46|23322|2993329": 1795997461.918,
+   "mail:Mageweave Cloth|50|26850|2993440": 1796064078.454,
    "mail:Mageweave Cloth|55|28985|2992395": 1795437235,
    "mail:Mageweave Cloth|5|2530|2992563": 1795538348,
    "mail:Mageweave Cloth|6|3162|2992909": 1795745752,
@@ -1357,14 +1356,14 @@
   },
   "synced": {
    "deck": 9135,
-   "pc": 19713,
+   "pc": 21107,
    "v1.deck": 1541,
    "v1.pc": 2542
   }
  },
- "built": 1796064000,
+ "built": 1796064900,
  "default_buy_pct": 0.35,
- "from_facts_until": 1796049334.728,
+ "from_facts_until": 1796064808.315,
  "items": {
   "765": {
    "buy_pct": 0.35,
@@ -2698,7 +2697,7 @@
    "enabled": true,
    "fair": 156,
    "floor_margin": 0.05,
-   "hold_limit": 167,
+   "hold_limit": 170,
    "market_per_day": 4725.8,
    "max": 108,
    "min_qty": 10,
@@ -2729,7 +2728,7 @@
     1.0
    ],
    "sell_hours": 3,
-   "sell_per_day": 83.4
+   "sell_per_day": 84.9
   },
   "2771": {
    "buy_pct": 0.85,
@@ -3632,7 +3631,7 @@
    "buy_pct": 0.35,
    "ceiling": 4590,
    "enabled": false,
-   "fair": 5820,
+   "fair": 5818,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 6.5,
@@ -4609,7 +4608,7 @@
    "enabled": true,
    "fair": 536,
    "floor_margin": 0.05,
-   "hold_limit": 212,
+   "hold_limit": 219,
    "market_per_day": 4686.5,
    "max": 374,
    "min_qty": 10,
@@ -4620,27 +4619,27 @@
     1.0,
     1.0,
     1.0,
-    1.0,
+    1.01,
     1.03,
     1.0,
     1.03,
     1.0,
-    1.0,
+    0.96,
     1.0,
     1.0,
     1.0,
     1.0,
     1.0,
     1.02,
-    0.99,
-    0.95,
+    1.0,
+    0.96,
     0.98,
-    1.01,
+    1.02,
     1.0,
     1.0
    ],
    "sell_hours": 3,
-   "sell_per_day": 105.6
+   "sell_per_day": 109.1
   },
   "4339": {
    "buy_pct": 0.35,
@@ -6167,7 +6166,7 @@
    "buy_pct": 0.35,
    "ceiling": 2682,
    "enabled": true,
-   "fair": 3710,
+   "fair": 3709,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 391.4,
@@ -7491,11 +7490,11 @@
   },
   "11176": {
    "buy_pct": 0.35,
-   "ceiling": 1398,
+   "ceiling": 1388,
    "enabled": true,
-   "fair": 1767,
+   "fair": 1754,
    "floor_margin": 0.05,
-   "hold_limit": 29,
+   "hold_limit": 31,
    "market_per_day": 1161.2,
    "max": 983,
    "min_qty": 10,
@@ -7526,7 +7525,7 @@
     1.0
    ],
    "sell_hours": 3,
-   "sell_per_day": 14.5
+   "sell_per_day": 15.3
   },
   "11185": {
    "buy_pct": 0.35,
@@ -7998,9 +7997,9 @@
   },
   "12363": {
    "buy_pct": 0.35,
-   "ceiling": 89713,
+   "ceiling": 89715,
    "enabled": false,
-   "fair": 113323,
+   "fair": 113325,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 125.1,
@@ -8117,7 +8116,7 @@
    "buy_pct": 0.35,
    "ceiling": 592,
    "enabled": true,
-   "fair": 749,
+   "fair": 748,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 327.7,
@@ -8505,7 +8504,7 @@
   },
   "14047": {
    "buy_pct": 0.66,
-   "ceiling": 405,
+   "ceiling": 406,
    "enabled": true,
    "fair": 513,
    "floor_margin": 0.05,
@@ -8520,23 +8519,23 @@
     1.0,
     1.0,
     1.0,
-    1.0,
-    1.0,
-    1.0,
-    1.0,
-    1.0,
-    1.0,
-    1.0,
-    1.0,
-    1.0,
-    1.0,
-    1.0,
-    0.98,
-    1.0,
-    0.98,
     1.01,
+    1.0,
+    1.0,
+    1.01,
+    1.0,
+    0.96,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.99,
+    1.0,
+    0.98,
     1.02,
-    1.01,
+    1.03,
+    1.02,
     1.0
    ],
    "sell_hours": 3,
@@ -9209,7 +9208,7 @@
    "buy_pct": 0.35,
    "ceiling": 1435,
    "enabled": false,
-   "fair": 2055,
+   "fair": 2054,
    "floor_margin": 0.05,
    "hold_limit": 38,
    "market_per_day": 95.7,
@@ -9638,7 +9637,7 @@
    "buy_pct": 0.35,
    "ceiling": 8129,
    "enabled": false,
-   "fair": 10268,
+   "fair": 10269,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 99.0,
@@ -10379,7 +10378,7 @@
    "buy_pct": 0.35,
    "ceiling": 150,
    "enabled": false,
-   "fair": 190,
+   "fair": 191,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 11.9,
@@ -10650,13 +10649,13 @@
   },
   "287024": {
    "buy_pct": 0.35,
-   "ceiling": 128349,
+   "ceiling": 128345,
    "enabled": false,
-   "fair": 162126,
+   "fair": 162121,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 0.5,
-   "max": 128349,
+   "max": 128345,
    "min_qty": 10,
    "priority": [
     1.0,
@@ -10728,7 +10727,7 @@
   }
  },
  "margin": 0.2,
- "plan_id": "20261130-184000",
+ "plan_id": "20261130-185500",
  "stale_after_hours": 48,
  "suggest": {
   "star": [
@@ -10742,7 +10741,7 @@
    },
    {
     "item": 2770,
-    "why": "made 5g 33s in 30 days"
+    "why": "made 5g 44s in 30 days"
    },
    {
     "item": 2841,
