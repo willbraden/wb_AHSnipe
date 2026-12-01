@@ -1397,7 +1397,7 @@
    "v1.pc": 2542
   }
  },
- "built": 1796089200,
+ "built": 1796089492,
  "default_buy_pct": 0.35,
  "from_facts_until": 1796072844.937,
  "items": {
@@ -2146,7 +2146,7 @@
    "buy_pct": 0.35,
    "ceiling": 84,
    "enabled": true,
-   "fair": 109,
+   "fair": 108,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 1595.9,
@@ -3707,7 +3707,7 @@
    "buy_pct": 0.35,
    "ceiling": 4576,
    "enabled": false,
-   "fair": 5781,
+   "fair": 5780,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 6.5,
@@ -4134,7 +4134,7 @@
   },
   "3820": {
    "buy_pct": 0.35,
-   "ceiling": 208,
+   "ceiling": 207,
    "enabled": false,
    "fair": 263,
    "floor_margin": 0.05,
@@ -5267,13 +5267,13 @@
   },
   "4625": {
    "buy_pct": 0.35,
-   "ceiling": 864,
+   "ceiling": 865,
    "enabled": true,
    "fair": 1093,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 391.0,
-   "max": 864,
+   "max": 865,
    "min_qty": 10,
    "priority": [
     1.0,
@@ -6322,7 +6322,7 @@
    "buy_pct": 0.35,
    "ceiling": 2682,
    "enabled": true,
-   "fair": 4169,
+   "fair": 4168,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 391.4,
@@ -7064,7 +7064,7 @@
    "buy_pct": 0.35,
    "ceiling": 3288,
    "enabled": true,
-   "fair": 4154,
+   "fair": 4153,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 282.5,
@@ -8312,7 +8312,7 @@
    "buy_pct": 0.35,
    "ceiling": 1457,
    "enabled": true,
-   "fair": 1840,
+   "fair": 1841,
    "floor_margin": 0.05,
    "hold_limit": 48,
    "market_per_day": 2392.2,
@@ -10146,7 +10146,7 @@
    "buy_pct": 0.35,
    "ceiling": 1909,
    "enabled": false,
-   "fair": 2412,
+   "fair": 2413,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 421.2,
@@ -11119,13 +11119,13 @@
   },
   "287024": {
    "buy_pct": 0.35,
-   "ceiling": 128242,
+   "ceiling": 128240,
    "enabled": false,
-   "fair": 161990,
+   "fair": 161989,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 0.5,
-   "max": 128242,
+   "max": 128240,
    "min_qty": 10,
    "priority": [
     1.0,
@@ -11197,7 +11197,7 @@
   }
  },
  "margin": 0.2,
- "plan_id": "20261201-014000",
+ "plan_id": "20261201-014452",
  "stale_after_hours": 48,
  "suggest": {
   "star": [
