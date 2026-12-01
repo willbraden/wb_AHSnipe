@@ -166,14 +166,30 @@ def main(argv=None):
 
 
 def char_name(key):
-    """One name per character across sources: TSM's "Name - Faction - Realm" and the
-    addon's "Name-Realm" both become "Name"."""
+    """TSM's "Name - Faction - Realm" and the addon's "Name-Realm" both become "Name"."""
     return key.split(" - ")[0].split("-")[0].strip()
+
+
+def same_character(names):
+    """{name: canonical name}. This client's names can have two words ("Send Funds"),
+    and the addon has recorded only the first word ("Send"). A short name that matches
+    the first word of exactly one full name is that character; anything ambiguous is
+    left as it is rather than guessed."""
+    full = {n for n in names if " " in n}
+    out = {}
+    for n in names:
+        if n in full:
+            out[n] = n
+            continue
+        hits = [f for f in full if f.split(" ")[0] == n]
+        out[n] = hits[0] if len(hits) == 1 else n
+    return out
 
 
 def gold_rows(facts, tsm_db, day):
     """Total gold across characters at the end of each day: each character's last known
-    gold, from TSM's gold log (history, PC) and wb_Trader's "gold" facts (both machines)."""
+    gold, from TSM's gold log (history, PC) and wb_Trader's "gold" facts (both machines).
+    Each character counts once, whichever source last saw it."""
     events = []
     if tsm_db and os.path.isfile(tsm_db):
         import luadata
@@ -187,7 +203,8 @@ def gold_rows(facts, tsm_db, day):
     for f in facts:
         if f["kind"] == "gold" and f.get("char"):
             events.append((f["t"], char_name(f["char"]), f["copper"]))
-    events.sort()
+    canon = same_character({who for _, who, _ in events})
+    events = sorted((t, canon[who], c) for t, who, c in events)
     last, by_day = {}, {}
     for t, who, copper in events:
         last[who] = copper

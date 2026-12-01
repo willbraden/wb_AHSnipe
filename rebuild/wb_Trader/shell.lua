@@ -380,12 +380,24 @@ end
 
 -- Events ----------------------------------------------------------------------------
 
--- "Name-Realm", so each character's gold is kept apart.
+-- "Name-Realm", so each character's gold is kept apart. This client's names can have
+-- two words ("Send Funds") and UnitName gave only "Send", so take the longest name any
+-- of the name calls give. The dashboard also matches "Send" to "Send Funds" itself.
 local function CharKey()
-  local ok, name = pcall(UnitName, "player")
-  local ok2, realm = pcall(GetRealmName)
-  if not (ok and name) then return nil end
-  return name .. "-" .. ((ok2 and realm) or "")
+  local best
+  local function try(f, ...)
+    if type(f) ~= "function" then return end
+    local ok, a = pcall(f, ...)
+    if not ok or type(a) ~= "string" or a == "" then return end
+    local name = a:gsub("%-.*$", "")
+    if not best or #name > #best then best = name end
+  end
+  try(UnitName, "player")
+  try(GetUnitName, "player", false)
+  try(UnitFullName, "player")
+  if not best then return nil end
+  local ok, realm = pcall(GetRealmName)
+  return best .. "-" .. ((ok and realm) or "")
 end
 
 local ev = CreateFrame("Frame")

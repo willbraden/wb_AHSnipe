@@ -351,6 +351,15 @@ for i in range(6):
 check(kinds == ["search"] * 5 + ["back_to_favorites"], f"plan stay 6: {kinds}")
 st.plan["items"][101]["stay"] = None
 
+# A Buy % test from the plan applies until its time, with no back-off, then lapses.
+st = fresh()
+st.plan["items"][101]["test_buy_pct"] = 0.95
+st.plan["items"][101]["test_until"] = 100
+st.t = 50
+check(Core.BuyPct(st, 101) == 0.95, f"test Buy %: {Core.BuyPct(st, 101)}")
+st.t = 150
+check(Core.BuyPct(st, 101) != 0.95, f"test over: {Core.BuyPct(st, 101)}")
+
 # Gold per character: first value at once, then at most one per 5 minutes, last at AH close.
 st = fresh()
 gf = []

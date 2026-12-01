@@ -27,8 +27,8 @@ local K = {
                            -- result or a rejected quote marks the list out of date at once, as wb_AHSnipe did)
   QUOTE_FRESH = 2,         -- ...but a quote needs a list this fresh: older ones mostly lost to "price moved"
                            -- (Deck, 2026-11-29: 26% won under 2 s old, 13% at 2 s or more), so refresh first
-  QUOTE_TTL = 10,
-  GOLD_EVERY = 300,        -- at most one gold fact per character per 5 minutes          -- seconds a quote may be confirmed
+  QUOTE_TTL = 10,          -- seconds a quote may be confirmed
+  GOLD_EVERY = 300,        -- at most one gold fact per character per 5 minutes
   WAIT = 2.5,              -- seconds before a search or quote in flight is given up (answers take ~0.7 s)
   CONFIRM_WAIT = 10,       -- seconds before a confirm in flight counts as no answer
   STALE_SHRINK = 0.90,     -- an old plan's maxes are cut to this share
@@ -144,11 +144,16 @@ local function Holding(st, item) return (st.bags[item] and st.bags[item].count) 
 
 local function BuyPct(st, item)
   local pi = PlanItem(st, item)
+  -- A time-limited test from the plan: its % until then, with no back-off.
+  if pi and pi.test_buy_pct and pi.test_until and (st.t or 0) < pi.test_until then
+    return math.min(pi.test_buy_pct, 0.95)
+  end
   local pct = (pi and pi.buy_pct) or st.plan.default_buy_pct or 0.5
   local s = st.session[item]
   if s and s.tries >= K.BACKOFF_TRIES and s.wins / s.tries < K.BACKOFF_WIN then pct = pct / 2 end
   return math.min(pct, 0.95)
 end
+Core.BuyPct = BuyPct
 
 local function Busy(st)
   if st.queue_busy then return "the AH is busy" end

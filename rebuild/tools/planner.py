@@ -63,6 +63,13 @@ STAY_STEPS = ((3.0, 10), (1.5, 5))  # (page rate / overall rate at least, refres
 GAP_MIN = 8            # "appeared" gaps an item needs before they set its stay
 GAP_SHARE = 0.75       # stay long enough to cover this share of the gaps
 STAY_MAX = 20
+# Short Buy % tests: these items ask for this share until the time given (epoch), then
+# go back to their usual Buy % on their own, even mid-session. The win-rate back-off
+# doesn't apply during a test. Attempts record the % used, so results can be compared.
+BUY_PCT_TESTS = [
+    # 2026-12-01: all-but-one of the cheap units on two busy items, until midnight Denver.
+    {"items": [14047, 4304], "buy_pct": 0.95, "until": 1796194800},
+]
 
 
 # ---------------------------------------------------------------- time on pages
@@ -379,6 +386,13 @@ def build_plan(facts, tsm, tsm_as_of=None, now=None):
         report[item] = {"why": why, "evidence": round(evidence), "hand_max": hand, "model_max": model_max,
                         "tsm_cap": tsm_cap, "pct_why": pct_why, "profit14": round(profit14), "sold14": sold14,
                         "profit30": round(profit30), "reasons": reasons, "starred": item in starred}
+
+    for test in BUY_PCT_TESTS:
+        if now < test["until"]:
+            for i in test["items"]:
+                if i in plan_items:
+                    plan_items[i]["test_buy_pct"] = test["buy_pct"]
+                    plan_items[i]["test_until"] = test["until"]
 
     pages = page_time(facts, now)
     gaps, hours = appear_gaps(facts, now)
