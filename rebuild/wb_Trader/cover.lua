@@ -2,8 +2,9 @@
 -- as a budget. Generic on purpose (no real product's name, logo or look). Toggle it
 -- with the Cover keybind, /trader cover or /run wb_Trader_Cover(). The trade key keeps
 -- working underneath: the AH stays open behind it and nothing here sends anything.
--- Game sound is muted while it's up and restored after. Escape is left alone, since the
--- game's Escape would also close the AH.
+-- Game sound is muted while it's up and restored after, and the game window is maximized
+-- (borderless fullscreen) while it's up and put back after. Escape is left alone, since
+-- the game's Escape would also close the AH.
 
 local _, ns = ...
 local Core = ns.Core
@@ -273,6 +274,35 @@ wb_Trader_Render = function(...)
   Update()
 end
 
+-- Display mode: gxMaximize 1 is borderless fullscreen, 0 a normal window. The way a
+-- change is applied differs by client, so try each known call; if none works, say so
+-- once in chat and carry on (the cover still covers the game window).
+local savedMax, warned
+local function ApplyDisplay()
+  for _, fn in ipairs({ "UpdateWindow", "RestartGx" }) do
+    if type(_G[fn]) == "function" and pcall(_G[fn]) then return true end
+  end
+  return false
+end
+local function Fullscreen(on)
+  if not (GetCVar and SetCVar) then return end
+  local ok, cur = pcall(GetCVar, "gxMaximize")
+  if not ok or cur == nil then return end
+  if on then
+    if cur == "1" then return end -- already fullscreen: leave it as it is afterwards too
+    savedMax = cur
+    pcall(SetCVar, "gxMaximize", "1")
+  else
+    if savedMax == nil then return end
+    pcall(SetCVar, "gxMaximize", savedMax)
+    savedMax = nil
+  end
+  if not ApplyDisplay() and not warned then
+    warned = true
+    print("|cffaaaaaaTrader cover: this client didn't let the addon switch fullscreen; the cover still works.|r")
+  end
+end
+
 local savedSound
 function wb_Trader_Cover(show)
   if not F then Build() end
@@ -282,10 +312,12 @@ function wb_Trader_Cover(show)
       local ok, v = pcall(GetCVar, "Sound_EnableAllSound")
       if ok then savedSound = v; pcall(SetCVar, "Sound_EnableAllSound", "0") end
     end
+    Fullscreen(true)
     F:Show()
     Update()
   else
     F:Hide()
+    Fullscreen(false)
     if savedSound ~= nil and SetCVar then pcall(SetCVar, "Sound_EnableAllSound", savedSound) end
     savedSound = nil
   end
