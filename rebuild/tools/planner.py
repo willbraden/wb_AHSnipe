@@ -53,6 +53,85 @@ DEFAULTS = {"min_qty": 10, "buy_pct": 50, "tsm_pct": 90, "min_sold": 200}
 SELL_HOURS = 3
 FLOOR_MARGIN = 0.05
 STALE_AFTER_HOURS = 48
+# How long to stay on an item's page with nothing to buy, from what time there earns.
+# Most wins are new cheap listings on a page you're already watching, so pages that
+# earn far more per minute than the AH overall are worth more refreshes before leaving.
+PAGE_GAP = 15          # a longer pause between presses isn't time on the page
+PAGE_MIN_SECS = 180    # an item needs this much page time before it gets its own number
+PAGE_WINDOW = 14 * 86400
+STAY_STEPS = ((3.0, 10), (1.5, 5))  # (page rate / overall rate at least, refreshes to stay)
+GAP_MIN = 8            # "appeared" gaps an item needs before they set its stay
+GAP_SHARE = 0.75       # stay long enough to cover this share of the gaps
+STAY_MAX = 20
+
+
+# ---------------------------------------------------------------- time on pages
+def page_time(facts, now):
+    """Per item: seconds on its page, units won and what they cost (wb_Trader's own facts),
+    plus seconds on the favorites list (key None). Same counting as press_report.py."""
+    rows = sorted((f for f in facts if now - (f.get("t") or 0) <= PAGE_WINDOW
+                   and not str(f.get("id", "")).startswith("v1.")), key=lambda f: f["t"])
+    out = {}
+    page, last = {}, {}
+    for f in rows:
+        m = str(f["id"]).split(":")[0]
+        k = f.get("kind")
+        if k in ("press", "seen") and m in last and f["t"] - last[m] < PAGE_GAP:
+            out.setdefault(page.get(m), {"secs": 0, "units": 0, "paid": 0})["secs"] += f["t"] - last[m]
+        if k in ("press", "seen"):
+            last[m] = f["t"]
+        if k == "session":
+            page[m] = None
+            last.pop(m, None)
+        elif k == "seen":
+            page[m] = f["item"]
+        elif k == "press" and f.get("action_kind") in ("open_item", "refresh_favorites", "back_to_favorites"):
+            page[m] = None
+        elif k == "bought":
+            o = out.setdefault(f["item"], {"secs": 0, "units": 0, "paid": 0})
+            o["units"] += f["qty"]
+            o["paid"] += f["total"]
+    return out
+
+
+def appear_gaps(facts, now):
+    """{item: [refreshes between cheap units showing up]} from the addon's "appeared" facts,
+    and {hour of day: (appearances, seconds watched)} across items."""
+    gaps, hours = {}, {}
+    for f in facts:
+        if f.get("kind") == "appeared" and now - (f.get("t") or 0) <= PAGE_WINDOW:
+            gaps.setdefault(f["item"], []).append(f.get("refreshes") or 0)
+            h = datetime.datetime.fromtimestamp(f["t"]).hour
+            a, sec = hours.get(h, (0, 0))
+            hours[h] = (a + 1, sec + (f.get("secs") or 0))
+    return gaps, hours
+
+
+def stay_refreshes(pages, fairs, gaps=None):
+    """{item: refreshes to stay with nothing to buy} for pages that earn well over the
+    overall rate; items without enough page time keep the addon's default. With enough
+    "appeared" gaps, a good page stays long enough to cover most of them."""
+    profit = {i: p["units"] * fairs[i] * (1 - AH_CUT) - p["paid"]
+              for i, p in pages.items() if i is not None and fairs.get(i)}
+    secs = sum(p["secs"] for p in pages.values())
+    if secs <= 0:
+        return {}, {}
+    overall = sum(profit.values()) / secs
+    stay, rates = {}, {}
+    for i, pr in profit.items():
+        if pages[i]["secs"] < PAGE_MIN_SECS:
+            continue
+        rates[i] = pr / pages[i]["secs"] * 60
+        if overall > 0:
+            for ratio, n in STAY_STEPS:
+                if pr / pages[i]["secs"] >= ratio * overall:
+                    stay[i] = n
+                    break
+        g = sorted((gaps or {}).get(i, []))
+        if i in stay and len(g) >= GAP_MIN:
+            cover = g[min(len(g) - 1, int(len(g) * GAP_SHARE))]
+            stay[i] = max(3, min(STAY_MAX, cover + 1))
+    return stay, rates
 
 
 # ---------------------------------------------------------------- TSM
@@ -301,6 +380,18 @@ def build_plan(facts, tsm, tsm_as_of=None, now=None):
                         "tsm_cap": tsm_cap, "pct_why": pct_why, "profit14": round(profit14), "sold14": sold14,
                         "profit30": round(profit30), "reasons": reasons, "starred": item in starred}
 
+    pages = page_time(facts, now)
+    gaps, hours = appear_gaps(facts, now)
+    stay, rates = stay_refreshes(pages, {i: p["fair"] for i, p in plan_items.items()}, gaps)
+    report_hours = {h: {"appeared": a, "per_min": round(a / (sec / 60), 2) if sec else None}
+                    for h, (a, sec) in sorted(hours.items())}
+    for i, n in stay.items():
+        plan_items[i]["stay"] = n
+    for i, r in rates.items():
+        if i in report:
+            report[i]["page_per_min"] = round(r)
+            report[i]["stay"] = stay.get(i)
+
     add = sorted((i for i, r in report.items()
                   if not r["starred"] and plan_items[i]["enabled"] and r["profit30"] > 0),
                  key=lambda i: -report[i]["profit30"])
@@ -315,6 +406,7 @@ def build_plan(facts, tsm, tsm_as_of=None, now=None):
         "suggest": {"star": [{"item": i, "why": f"made {coins(report[i]['profit30'])} in 30 days"} for i in add[:10]],
                     "unstar": [{"item": i, "why": ", ".join(report[i]["reasons"])} for i in drop]},
         "items": plan_items,
+        "appear_hours": report_hours,  # cheap units showing up per minute watched, by hour
     }
     return plan, report
 
@@ -395,6 +487,15 @@ def report_text(plan, report, names=None):
         lines.append(f"{nm(i)[:28]:28} {'*' if r['starred'] else '':4} {g(p['max']):>8} {g(r['hand_max']):>8} "
                      f"{g(r['model_max']):>8} {g(r['tsm_cap']):>8} {g(p['fair']):>8} {int(p['buy_pct'] * 100):>3}% "
                      f"{p['hold_limit']:>5} {g(r['profit14']):>11}  {notes}")
+    stays = [(i, r) for i, r in report.items() if r.get("page_per_min") is not None]
+    if stays:
+        lines += ["", "Time on item pages (last 14 days): earnings per minute, and refreshes to stay with nothing to buy"]
+        for i, r in sorted(stays, key=lambda x: -x[1]["page_per_min"]):
+            lines.append(f"  {nm(i)[:28]:28} {g(r['page_per_min']):>10}/min  stay {r.get('stay') or 'default'}")
+    hrs = plan.get("appear_hours") or {}
+    if hrs:
+        lines += ["", "Cheap units showing up, per minute watched, by hour: " + ", ".join(
+            f"{h}:00 {v['per_min']}" for h, v in sorted(hrs.items()) if v["per_min"] is not None)]
     s = plan["suggest"]
     if s["star"]:
         lines += ["", "Worth starring: " + ", ".join(f"{nm(x['item'])} ({x['why']})" for x in s["star"])]

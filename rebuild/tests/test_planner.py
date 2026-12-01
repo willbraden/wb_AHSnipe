@@ -156,6 +156,30 @@ try:
 finally:
     shutil.rmtree(tmp)
 
+# ---------------------------------------------------------------- time on pages
+# 4 minutes on item 11's page earning well, 4 on 12's earning little, 20 on favorites.
+def visit(item, start, secs, won=0, paid=0):
+    out = [F(start, "press", key="main", action_kind="open_item"), F(start + 0.5, "seen", item=item)]
+    out += [F(start + 0.5 + k, "press", key="main", action_kind="search") for k in range(1, secs)]
+    if won:
+        out.append(F(start + secs - 1, "bought", item=item, qty=won, total=paid))
+    out.append(F(start + secs, "press", key="main", action_kind="back_to_favorites"))
+    return out
+T0 = NOW - 2 * H
+pagefacts = [F(T0 + k, "press", key="main", action_kind="refresh_favorites") for k in range(1200)]
+pagefacts += visit(11, T0 + 2000, 240, won=100, paid=5000) + visit(12, T0 + 3000, 240, won=10, paid=900)
+tsm2 = {11: {"sale": 100, "sold": 5000}, 12: {"sale": 100, "sold": 5000}}
+p, r = plan_for(pagefacts, tsm2)
+check(p["items"][11].get("stay") == 10 and r[11]["page_per_min"] > 0, f"good page stays 10: {p['items'][11].get('stay')} {r.get(11)}")
+check(p["items"][12].get("stay") is None, f"weak page keeps the default: {p['items'][12].get('stay')}")
+gapfacts = pagefacts + [F(NOW - H + k * 10, "appeared", item=11, units=5, bait=False, refreshes=r, secs=r)
+                        for k, r in enumerate([2, 4, 4, 5, 6, 6, 7, 30, 3, 5])]
+p, r = plan_for(gapfacts, tsm2)
+check(p["items"][11].get("stay") == 7 and p["appear_hours"], f"gaps set the stay to cover 3 in 4: {p['items'][11].get('stay')}")
+check("Time on item pages" in planner.report_text(p, r), "report shows page time")
+pages = planner.page_time(pagefacts, NOW)
+check(abs(pages[None]["secs"] - 1199) < 2 and abs(pages[11]["secs"] - 240) < 2, f"page time: {pages[None]['secs']} {pages[11]['secs']}")
+
 # ---------------------------------------------------------------- TSM from the snapshot
 tmp = tempfile.mkdtemp()
 try:

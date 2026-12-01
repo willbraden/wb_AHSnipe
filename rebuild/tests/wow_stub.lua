@@ -75,6 +75,8 @@ GetTime = function() return NOW end
 time = function() return math.floor(WALL + NOW) end
 MONEY = 50000000
 GetMoney = function() return MONEY end
+UnitName = function() return "Tester" end
+GetRealmName = function() return "Realm" end
 CHAT = {}
 DEFAULT_CHAT_FRAME = { AddMessage = function(_, m) CHAT[#CHAT + 1] = m end }
 print = function(...) CHAT[#CHAT + 1] = table.concat({ ... }, " ") end

@@ -2,12 +2,13 @@
 
   python dashboard_data.py [--sync DIR] [--out DIR] [--names wb_AHSnipe.lua wb_Trader.lua] [--tz-hours -7]
 
-Writes four JSON files (rows of plain values):
+Writes five JSON files (rows of plain values):
   daily.json    per day: realized profit, sales after the cut, spent buying, AH hours, profit per AH hour
   items.json    per item: profit and units sold (7 / 30 days), held units and cost, plan max, fair,
                 Buy %, win rate, on or off and why
   buying.json   per addon (wb_AHSnipe all-time, wb_Trader so far): tries, wins, win rate, units won
   missed.json   per item: cheap units others sold under your max vs between your max and the model's
+  gold.json     per day: total gold across characters at day's end (TSM's gold log + wb_Trader)
 Profit is matched the way the core's Core.Account does it: each sale against the average
 cost of what was held, after the 5% cut. Standard library only.
 """
@@ -28,6 +29,7 @@ def main(argv=None):
     ap.add_argument("--sync", default=factlog.DEFAULT_SYNC)
     ap.add_argument("--out", required=True)
     ap.add_argument("--names", nargs="*", default=[])
+    ap.add_argument("--tsm-db", help="TradeSkillMaster.lua, for each character's gold history (PC)")
     ap.add_argument("--tz-hours", type=float, default=-7, help="your offset from UTC, for day boundaries")
     a = ap.parse_args(argv)
     tz = datetime.timezone(datetime.timedelta(hours=a.tz_hours))
@@ -150,14 +152,48 @@ def main(argv=None):
               for k, v in miss.items() if v["in_units"] or v["out_units"]]
     missed.sort(key=lambda x: -(x["under_max_profit_g"] + x["max_to_model_profit_g"]))
 
+    gold = gold_rows(facts, a.tsm_db, day)
+
     os.makedirs(a.out, exist_ok=True)
     meta = {"plan": plan["plan_id"], "built": datetime.datetime.now(tz).strftime("%Y-%m-%d %H:%M")}
-    for name, data in (("daily", rows), ("items", items), ("buying", buying), ("missed", missed)):
+    for name, data in (("daily", rows), ("items", items), ("buying", buying), ("missed", missed),
+                       ("gold", gold)):
         with open(os.path.join(a.out, name + ".json"), "w", encoding="utf-8") as fh:
             json.dump({"rows": data, "meta": [{"label": "Built", "value": meta["built"]},
                                               {"label": "Plan", "value": meta["plan"]}]}, fh)
         print(name, len(data), "rows")
     return 0
+
+
+def char_name(key):
+    """One name per character across sources: TSM's "Name - Faction - Realm" and the
+    addon's "Name-Realm" both become "Name"."""
+    return key.split(" - ")[0].split("-")[0].strip()
+
+
+def gold_rows(facts, tsm_db, day):
+    """Total gold across characters at the end of each day: each character's last known
+    gold, from TSM's gold log (history, PC) and wb_Trader's "gold" facts (both machines)."""
+    events = []
+    if tsm_db and os.path.isfile(tsm_db):
+        import luadata
+        db = luadata.load(tsm_db).get("TradeSkillMasterDB") or {}
+        for k, v in db.items():
+            if k.startswith("s@") and k.endswith("@internalData@goldLog") and isinstance(v, str):
+                who = char_name(k[2:].split("@")[0])
+                for line in v.strip().split("\n")[1:]:
+                    minute, copper = line.split(",")
+                    events.append((int(minute) * 60, who, int(copper)))
+    for f in facts:
+        if f["kind"] == "gold" and f.get("char"):
+            events.append((f["t"], char_name(f["char"]), f["copper"]))
+    events.sort()
+    last, by_day = {}, {}
+    for t, who, copper in events:
+        last[who] = copper
+        by_day[day(t)] = (sum(last.values()), dict(last))
+    return [{"day": d, "gold": round(total / 10000, 2), "characters": len(chars)}
+            for d, (total, chars) in sorted(by_day.items())]
 
 
 if __name__ == "__main__":

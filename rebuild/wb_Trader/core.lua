@@ -27,7 +27,8 @@ local K = {
                            -- result or a rejected quote marks the list out of date at once, as wb_AHSnipe did)
   QUOTE_FRESH = 2,         -- ...but a quote needs a list this fresh: older ones mostly lost to "price moved"
                            -- (Deck, 2026-11-29: 26% won under 2 s old, 13% at 2 s or more), so refresh first
-  QUOTE_TTL = 10,          -- seconds a quote may be confirmed
+  QUOTE_TTL = 10,
+  GOLD_EVERY = 300,        -- at most one gold fact per character per 5 minutes          -- seconds a quote may be confirmed
   WAIT = 2.5,              -- seconds before a search or quote in flight is given up (answers take ~0.7 s)
   CONFIRM_WAIT = 10,       -- seconds before a confirm in flight counts as no answer
   STALE_SHRINK = 0.90,     -- an old plan's maxes are cut to this share
@@ -245,7 +246,8 @@ local function DecideCommodity(st)
   -- listings caught on a page you're already watching. Back to favorites after
   -- EMPTY_BACK refreshes (EMPTY_BACK_FAST if nothing was ever under max here), unless Stay.
   if units == 0 then
-    local limit = st.saw_under and K.EMPTY_BACK or K.EMPTY_BACK_FAST
+    -- The plan can keep you longer on pages that earn well per minute (pi.stay).
+    local limit = pi.stay or (st.saw_under and K.EMPTY_BACK or K.EMPTY_BACK_FAST)
     if st.stay ~= item and st.empty_presses + 1 >= limit then
       return { kind = "back_to_favorites" }, D("Back to favorites", "idle", "Nothing under " .. C(m))
     end
@@ -436,6 +438,7 @@ local function Session(st, item)
 end
 
 local Apply = {}
+local GoldFact -- defined with Apply.gold
 
 function Apply.queue(st, obs)
   st.queue_busy = (obs.state == "queued" or obs.state == "busy")
@@ -449,7 +452,32 @@ end
 
 function Apply.ah_close(st, _, out)
   st.ah_open, st.inflight, st.quote, st.queue_busy = false, nil, nil, false
+  GoldFact(st, out, true)
   Fact(st, out, "session", { event = "end", machine = st.machine })
+end
+
+-- While a page is open, note each time cheap units newly show up on it ("appeared"):
+-- how many refreshes and seconds since the last time (or since the first list after
+-- landing). The planner uses the gaps, by item and hour, to set how long to stay.
+local function Watch(st, item, tiers, out)
+  local w = st.watch
+  if not (w and w.item == item and st.view == "commodity" and st.item == item) then return end
+  local m = Core.EffectiveMax(st, item, tiers)
+  local units = 0
+  for _, tr in ipairs(tiers) do if m and tr.price <= m then units = units + tr.qty else break end end
+  local under = units > 0
+  if w.under == nil then
+    w.under, w.t, w.n = under, st.t, 0
+    return
+  end
+  w.n = w.n + 1
+  if under and not w.under then
+    local pi = PlanItem(st, item)
+    Fact(st, out, "appeared", { item = item, units = units, bait = units < ((pi and pi.min_qty) or 1),
+      refreshes = w.n, secs = math.floor((st.t - w.t) * 10 + 0.5) / 10 })
+    w.t, w.n = st.t, 0
+  end
+  w.under = under
 end
 
 function Apply.screen(st, obs)
@@ -458,6 +486,7 @@ function Apply.screen(st, obs)
   if obs.view == "favorites" then ClearInflight(st, "open_item") end
   if landed then
     st.empty_presses, st.bait_presses, st.saw_under = 0, 0, false
+    st.watch = { item = obs.item }
     ClearInflight(st, "open_item")
   end
 end
@@ -498,6 +527,7 @@ function Apply.listings(st, obs, out)
     for i = 1, math.min(#tiers, 20) do keep[i] = { price = tiers[i].price, qty = tiers[i].qty } end
     Fact(st, out, "seen", { item = obs.item, tiers = keep })
   end
+  Watch(st, obs.item, tiers, out)
 end
 
 function Apply.quote(st, obs)
@@ -590,7 +620,24 @@ function Apply.mail(st, obs, out)
   end
 end
 
-function Apply.gold(st, obs) st.gold = obs.copper end
+-- Gold on hand, per character, for the gold-over-time chart. A "gold" fact when a
+-- character's gold changes, at most one per GOLD_EVERY, plus the last value when the AH
+-- closes, so the saved data stays small.
+GoldFact = function(st, out, force)
+  local g = st.gold_log
+  if not (g and g.char and st.gold) or g.copper == st.gold then return end
+  if not force and g.t and st.t - g.t < K.GOLD_EVERY then return end
+  g.copper, g.t = st.gold, st.t
+  Fact(st, out, "gold", { char = g.char, copper = st.gold })
+end
+
+function Apply.gold(st, obs, out)
+  st.gold = obs.copper
+  if obs.char then
+    if not (st.gold_log and st.gold_log.char == obs.char) then st.gold_log = { char = obs.char } end
+    GoldFact(st, out, st.gold_log.t == nil)
+  end
+end
 
 -- The shell held an action back at its own edge check (the AH turned busy before the
 -- core heard). Nothing was sent, so stop waiting for an answer to it.

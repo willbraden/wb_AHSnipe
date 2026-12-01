@@ -380,6 +380,14 @@ end
 
 -- Events ----------------------------------------------------------------------------
 
+-- "Name-Realm", so each character's gold is kept apart.
+local function CharKey()
+  local ok, name = pcall(UnitName, "player")
+  local ok2, realm = pcall(GetRealmName)
+  if not (ok and name) then return nil end
+  return name .. "-" .. ((ok2 and realm) or "")
+end
+
 local ev = CreateFrame("Frame")
 local EVENTS = {
   "ADDON_LOADED", "AUCTION_HOUSE_SHOW", "AUCTION_HOUSE_CLOSED",
@@ -390,7 +398,7 @@ local EVENTS = {
   "COMMODITY_SEARCH_RESULTS_UPDATED", "COMMODITY_PRICE_UPDATED", "COMMODITY_PRICE_UNAVAILABLE",
   "COMMODITY_PURCHASE_SUCCEEDED", "COMMODITY_PURCHASE_FAILED",
   "AUCTION_HOUSE_AUCTION_CREATED", "UI_ERROR_MESSAGE",
-  "BAG_UPDATE_DELAYED", "PLAYER_MONEY", "MAIL_SHOW", "MAIL_INBOX_UPDATE",
+  "BAG_UPDATE_DELAYED", "PLAYER_MONEY", "MAIL_SHOW", "MAIL_INBOX_UPDATE", "PLAYER_ENTERING_WORLD",
 }
 for _, e in ipairs(EVENTS) do pcall(ev.RegisterEvent, ev, e) end
 
@@ -459,7 +467,7 @@ ev:SetScript("OnEvent", function(_, e, a1, a2)
     S.pendingQuote, S.quoteTotal, S.pendingConfirm, S.pendingPost = nil, nil, nil, nil
     Step({ kind = "ah_open", tab = "buy" })
     SendQueue()
-    Step({ kind = "gold", copper = GetMoney() })
+    Step({ kind = "gold", copper = GetMoney(), char = CharKey() })
     ScanBags()
     SendScreen()
     if wb_Trader_ShowWindow then wb_Trader_ShowWindow(true) end
@@ -516,8 +524,8 @@ ev:SetScript("OnEvent", function(_, e, a1, a2)
     if S.pendingPost and GetTime() - (S.pendingPost.at or 0) < POST_ERROR_WINDOW then PostFailed(tostring(a2)) end
   elseif e == "BAG_UPDATE_DELAYED" then
     ScanBags()
-  elseif e == "PLAYER_MONEY" then
-    Step({ kind = "gold", copper = GetMoney() })
+  elseif e == "PLAYER_MONEY" or e == "PLAYER_ENTERING_WORLD" then
+    Step({ kind = "gold", copper = GetMoney(), char = CharKey() })
   elseif e == "MAIL_SHOW" or e == "MAIL_INBOX_UPDATE" then
     ScanMail()
   end

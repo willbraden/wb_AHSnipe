@@ -339,6 +339,39 @@ for i in range(12):
     a, _, _ = press(st, 3.1 + i)
     kinds.append(a["kind"])
 check("back_to_favorites" not in kinds, f"stay: {kinds}")
+# The plan's per-item stay keeps you longer on a page that earns well.
+st = fresh()
+st.plan["items"][101]["stay"] = 6
+Core.step(st, tbl({"kind": "screen", "view": "commodity", "item": 101, "t": 2}))
+kinds = []
+for i in range(6):
+    Core.step(st, tbl({"kind": "listings", "item": 101, "t": 3 + i, "tiers": [{"price": 500, "qty": 9, "mine": 0}]}))
+    a, _, _ = press(st, 3.1 + i)
+    kinds.append(a["kind"])
+check(kinds == ["search"] * 5 + ["back_to_favorites"], f"plan stay 6: {kinds}")
+st.plan["items"][101]["stay"] = None
+
+# Gold per character: first value at once, then at most one per 5 minutes, last at AH close.
+st = fresh()
+gf = []
+for t, c in [(10, 100), (20, 150), (400, 200), (410, 250)]:
+    _, _, f = Core.step(st, tbl({"kind": "gold", "copper": c, "char": "Will-Realm", "t": t}))
+    gf += [x["copper"] for x in py(f) if x["kind"] == "gold"]
+_, _, f = Core.step(st, tbl({"kind": "ah_close", "t": 420}))
+gf += [x["copper"] for x in py(f) if x["kind"] == "gold"]
+check(gf == [100, 200, 250], f"gold facts: {gf}")
+
+# Cheap units newly showing up on a watched page are recorded, with the gap since last time.
+st = fresh()
+Core.step(st, tbl({"kind": "screen", "view": "commodity", "item": 101, "t": 2}))
+WALL = [{"price": 500, "qty": 9, "mine": 0}]
+CHEAP = [{"price": 100, "qty": 3, "mine": 0}, {"price": 500, "qty": 9, "mine": 0}]
+got = []
+for i, tiers in enumerate([WALL, WALL, WALL, CHEAP, CHEAP, WALL, CHEAP]):
+    _, _, f = Core.step(st, tbl({"kind": "listings", "item": 101, "t": 3 + i, "tiers": tiers}))
+    got += [x for x in py(f) if x["kind"] == "appeared"]
+check(len(got) == 2 and got[0]["refreshes"] == 3 and got[0]["secs"] == 3 and got[1]["refreshes"] == 3,
+      f"appeared facts: {got}")
 
 # 7. Bait: under Min qty waits, then buys everything after 400 presses.
 st = fresh()
