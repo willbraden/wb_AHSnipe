@@ -112,6 +112,20 @@ check(plain.startswith("Session") and stats == "won 1 of 1   19 units", f"sessio
 check(win.framed and win.TitleContainer.TitleText._text == "wb_Trader", "standard frame, title in its title bar")
 check(not win.PortraitContainer._shown, "frame's round portrait hidden")
 
+# The cover: a spreadsheet over the game, with the session as a budget ledger.
+L.execute('CVARS = { Sound_EnableAllSound = "1" }; GetCVar = function(k) return CVARS[k] end; SetCVar = function(k, v) CVARS[k] = v end')
+G.wb_Trader_Cover(True)
+cov = G.wb_TraderCover
+led = G.wb_Trader_CoverLedger
+nled = L.eval("#wb_Trader_CoverLedger")
+check(cov._shown and G.CVARS.Sound_EnableAllSound == "0", "cover up, sound off")
+check(nled >= 1 and led[1].note == "Purchase" and led[1].total and led[1].qty > 0, f"ledger has the buy: {dict(led[1]) if nled else None}")
+check(cov.cells[1][1]._text == "Line item" and cov.cells[2][6]._text != "", f"budget rows drawn: {cov.cells[2][6]._text}")
+G.PRESS("main"); G.PUMP(1)
+check(cov._shown, "the trade key works with the cover up")
+G.wb_Trader_Cover()
+check(not cov._shown and G.CVARS.Sound_EnableAllSound == "1", "cover down, sound back")
+
 # A client without the frame template falls back to the plain box, and still works.
 L, ns = new_game(saved=lambda L: L.execute("TEMPLATES = {}"))
 G = L.globals()

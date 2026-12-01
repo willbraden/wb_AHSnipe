@@ -12,3 +12,4 @@ core.lua
 facts.lua
 shell.lua
 ui.lua
+cover.lua

@@ -561,7 +561,8 @@ function Apply.buy_result(st, obs, out, disp)
     st.bags[obs.item] = b
     Core.Account(st.costs, st.mail_seen,
       Fact(st, out, "bought", { attempt = ref, item = obs.item, qty = obs.qty, total = obs.total }))
-    disp.chat = { kind = "bought", item = obs.item, qty = obs.qty, profit = profit, session_total = st.session_profit }
+    disp.chat = { kind = "bought", item = obs.item, qty = obs.qty, total = obs.total, profit = profit,
+      session_total = st.session_profit }
   else
     Fact(st, out, "lost", { attempt = ref, item = obs.item, qty = obs.qty, reason = obs.reason })
     disp.chat = { kind = "failed", item = obs.item, reason = obs.reason }

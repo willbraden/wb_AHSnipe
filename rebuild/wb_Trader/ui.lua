@@ -413,6 +413,8 @@ SlashCmdList.WBTRADER = function(arg)
   local st = S.st
   if arg == "probe" then
     wb_Trader_Probe()
+  elseif arg == "cover" then
+    if wb_Trader_Cover then wb_Trader_Cover() end
   elseif arg == "window" then
     wb_TraderSettings.window = wb_TraderSettings.window == false
     wb_Trader_ShowWindow(st and st.ah_open)
@@ -429,6 +431,7 @@ SlashCmdList.WBTRADER = function(arg)
         st.counter - ((p.basis and p.basis.synced and p.basis.synced[st.machine]) or 0)))
     print("  /trader window   show or hide the window      /trader ping   jump sound on or off")
     print("  /trader probe    list the textures of the frame under the mouse")
+    print("  /trader cover    spreadsheet over the game (the trade key still works)")
   end
 end
 
