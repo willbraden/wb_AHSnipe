@@ -1427,7 +1427,7 @@
    "v1.pc": 2542
   }
  },
- "built": 1796154000,
+ "built": 1796154901,
  "default_buy_pct": 0.35,
  "from_facts_until": 1796148454.738,
  "items": {
@@ -2137,7 +2137,7 @@
    "buy_pct": 0.35,
    "ceiling": 306,
    "enabled": true,
-   "fair": 533,
+   "fair": 532,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 1300.5,
@@ -3386,7 +3386,7 @@
    "buy_pct": 0.35,
    "ceiling": 90,
    "enabled": true,
-   "fair": 122,
+   "fair": 121,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 1044.4,
@@ -3735,13 +3735,13 @@
   },
   "3427": {
    "buy_pct": 0.35,
-   "ceiling": 4503,
+   "ceiling": 4502,
    "enabled": false,
-   "fair": 5688,
+   "fair": 5687,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 4.2,
-   "max": 4503,
+   "max": 4502,
    "min_qty": 10,
    "priority": [
     1.0,
@@ -3770,7 +3770,7 @@
     1.0
    ],
    "sell_hours": 3,
-   "sell_per_day": 2.9
+   "sell_per_day": 2.7
   },
   "3575": {
    "buy_pct": 0.35,
@@ -4164,7 +4164,7 @@
   },
   "3820": {
    "buy_pct": 0.35,
-   "ceiling": 206,
+   "ceiling": 205,
    "enabled": false,
    "fair": 260,
    "floor_margin": 0.05,
@@ -4793,7 +4793,7 @@
   },
   "4339": {
    "buy_pct": 0.35,
-   "ceiling": 2055,
+   "ceiling": 2054,
    "enabled": true,
    "fair": 2596,
    "floor_margin": 0.05,
@@ -6355,7 +6355,7 @@
    "buy_pct": 0.35,
    "ceiling": 2736,
    "enabled": true,
-   "fair": 4091,
+   "fair": 4089,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 296.8,
@@ -8345,7 +8345,7 @@
    "buy_pct": 0.35,
    "ceiling": 1462,
    "enabled": true,
-   "fair": 1847,
+   "fair": 1848,
    "floor_margin": 0.05,
    "hold_limit": 32,
    "market_per_day": 1564.4,
@@ -8421,9 +8421,9 @@
   },
   "12363": {
    "buy_pct": 0.35,
-   "ceiling": 91344,
+   "ceiling": 91346,
    "enabled": false,
-   "fair": 115382,
+   "fair": 115385,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 106.8,
@@ -8891,7 +8891,7 @@
    "buy_pct": 0.35,
    "ceiling": 10800,
    "enabled": false,
-   "fair": 13758,
+   "fair": 13756,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 78.2,
@@ -9011,7 +9011,7 @@
    "buy_pct": 0.35,
    "ceiling": 6279,
    "enabled": true,
-   "fair": 7933,
+   "fair": 7932,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 634.0,
@@ -9674,7 +9674,7 @@
    "buy_pct": 0.35,
    "ceiling": 1434,
    "enabled": false,
-   "fair": 2007,
+   "fair": 2006,
    "floor_margin": 0.05,
    "hold_limit": 38,
    "market_per_day": 151.1,
@@ -9711,13 +9711,13 @@
   },
   "248690": {
    "buy_pct": 0.35,
-   "ceiling": 150,
+   "ceiling": 151,
    "enabled": true,
    "fair": 191,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 299.8,
-   "max": 150,
+   "max": 151,
    "min_qty": 10,
    "priority": [
     1.0,
@@ -10103,7 +10103,7 @@
    "buy_pct": 0.35,
    "ceiling": 8160,
    "enabled": false,
-   "fair": 10307,
+   "fair": 10308,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 106.3,
@@ -10181,7 +10181,7 @@
    "buy_pct": 0.35,
    "ceiling": 1682,
    "enabled": false,
-   "fair": 2125,
+   "fair": 2126,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 535.7,
@@ -10296,13 +10296,13 @@
   },
   "249409": {
    "buy_pct": 0.35,
-   "ceiling": 5152,
+   "ceiling": 5151,
    "enabled": false,
    "fair": 6508,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 132.2,
-   "max": 5152,
+   "max": 5151,
    "min_qty": 10,
    "priority": [
     1.0,
@@ -11154,13 +11154,13 @@
   },
   "287024": {
    "buy_pct": 0.35,
-   "ceiling": 127995,
+   "ceiling": 127992,
    "enabled": false,
-   "fair": 161678,
+   "fair": 161674,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 0.7,
-   "max": 127995,
+   "max": 127992,
    "min_qty": 10,
    "priority": [
     1.0,
@@ -11232,7 +11232,7 @@
   }
  },
  "margin": 0.2,
- "plan_id": "20261201-194000",
+ "plan_id": "20261201-195501",
  "stale_after_hours": 48,
  "suggest": {
   "star": [
