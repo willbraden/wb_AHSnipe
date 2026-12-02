@@ -1762,3 +1762,11 @@
 {"action_kind":"refresh_favorites","id":"pc:40334","key":"main","kind":"press","t":1796229828.03,"tone":"idle"}
 {"action_kind":"none","id":"pc:40335","key":"main","kind":"press","rep":14,"t":1796229828.067,"tone":"wait"}
 {"event":"end","id":"pc:40336","kind":"session","machine":"pc","t":1796229836.838}
+{"char":"Kill Braden-","copper":40080,"id":"pc:40337","kind":"gold","t":1796230005.879}
+{"char":"Kill Braden-","copper":40088,"id":"pc:40338","kind":"gold","t":1796230462.047}
+{"char":"Kill Braden-","copper":40189,"id":"pc:40339","kind":"gold","t":1796230764.434}
+{"char":"Kill Braden-","copper":40500,"id":"pc:40340","kind":"gold","t":1796231066.001}
+{"char":"Kill Braden-","copper":40611,"id":"pc:40341","kind":"gold","t":1796231370.079}
+{"char":"Kill Braden-","copper":40687,"id":"pc:40342","kind":"gold","t":1796231678.731}
+{"char":"Kill Braden-","copper":40782,"id":"pc:40343","kind":"gold","t":1796232171.957}
+{"char":"Kill Braden-","copper":40842,"id":"pc:40344","kind":"gold","t":1796232618.041}
