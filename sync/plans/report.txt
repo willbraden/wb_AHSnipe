@@ -1,4 +1,4 @@
-Plan 20261202-002501  (252 items, TSM from 2026-12-01)
+Plan 20261202-004000  (252 items, TSM from 2026-12-01)
 
 Holding 2092 units that cost 241g 60s
 
@@ -23,22 +23,22 @@ Gold Bar                     *      6s 59c   6s 59c   7s 71c   8s 76c   9s 74c  
 Bolt of Silk Cloth           *       6s 2c    6s 2c   6s 80c   7s 37c   8s 60c  35%    20          0c  
 Thorium Ore                  *      9s 89c   9s 89c  13s 19c  15s 40c  16s 67c  35%    20          0c  
 Thorium Bar                  *     11s 14c  11s 14c  14s 64c   17s 9c  18s 49c  35%    32          0c  
-Elemental Fire               *     27s 36c  34s 30c  32s 16c  27s 36c  40s 62c  35%    20          0c  
+Elemental Fire               *     27s 36c  34s 30c  32s 14c  27s 36c  40s 61c  35%    20          0c  
 Wool Cloth                          1s 18c   1s 18c   1s 39c   1s 36c   1s 76c  85%   809     36g 94s  
-Waylaid Crate: Journeyman He       10s 55c  10s 55c  15s 81c  14s 34c  19s 97c  35%    38     15g 99s  slow
+Waylaid Crate: Journeyman He       10s 55c  10s 55c  15s 80c  14s 34c  19s 97c  35%    38     15g 99s  slow
 Solid Stone                         1s 32c   1s 32c   1s 54c   1s 49c   1s 95c  50%   358     10g 26s  
 Copper Ore                           1s 8c    1s 8c   1s 23c   1s 21c   1s 56c  66%   170      5g 44s  
 Bronze Bar                          1s 40c   1s 40c   1s 47c   1s 68c   1s 87c  66%   138      3g 94s  
 Copper Bar                          1s 18c   1s 18c   1s 25c   1s 28c   1s 59c  66%    94       3g 3s  
-Frilled Lichen                     24s 75c  27s 77c  24s 75c  26s 33c  31s 26c  35%    20      2g 84s  
+Frilled Lichen                     24s 74c  27s 77c  24s 74c  26s 33c  31s 26c  35%    20      2g 84s  
 Tin Ore                             1s 12c   1s 12c   1s 41c   1s 46c   1s 78c  85%   116      2g 65s  
-Waylaid Crate: Artisan Fabri       75s 17c  75s 17c  81s 66c  94s 71c    1g 3s  35%    20      2g 26s  slow
+Waylaid Crate: Artisan Fabri       75s 17c  75s 17c  81s 67c  94s 71c    1g 3s  35%    20      2g 26s  slow
 Medium Leather                         67c      67c      74c      84c      94c  35%   171     64s 22c  
 item 3355                              90c        -      95c      90c   1s 21c  35%    20          0c  
 item 8839                          11s 68c        -  11s 68c  13s 19c  14s 76c  35%    20     51s 13c  
 Tin Bar                             1s 11c   1s 11c   1s 31c   1s 53c   1s 66c  35%    27     40s 37c  
 item 11135                         19s 47c        -  19s 47c  22s 14c  24s 61c  35%    20          0c  slow
-Heart of Fire                      55s 23c  72s 93c  55s 23c   60s 5c  69s 77c  35%    41     19s 98c  
+Heart of Fire                      55s 22c  72s 93c  55s 22c   60s 5c  69s 76c  35%    41     19s 98c  
 item 16202                         86s 47c        -  86s 47c  98s 31c    1g 9s  35%    20          0c  slow
 item 3827                           1s 60c        -   1s 60c   1s 80c    2s 3c  35%    20          0c  
 Soul Dust                           3s 33c   3s 34c   3s 33c   3s 77c   4s 21c  35%    20     11s 37c  
