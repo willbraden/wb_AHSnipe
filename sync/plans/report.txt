@@ -1,4 +1,4 @@
-Plan 20261202-232500  (272 items, TSM from 2026-12-02)
+Plan 20261202-234000  (272 items, TSM from 2026-12-02)
 
 Holding 2392 units that cost 299g 66s
 
@@ -11,9 +11,9 @@ Rugged Leather                     10s 48c  10s 48c  12s 69c  15s 29c   16s 4c  
 Mageweave Cloth                      4s 6c    4s 9c   4s 28c    4s 6c   5s 41c  35%   231     24g 64s  
 Dreamfoil                          15s 11c      16s  15s 11c   17s 8c  19s 10c  66%    86     20g 81s  
 Heavy Stone                         2s 41c   2s 41c   2s 85c   2s 97c   3s 61c  85%   149     18g 48s  
-Waylaid Crate: Journeyman He       10s 55c  10s 55c  15s 73c  14s 90c  19s 88c  50%    38     15g 99s  slow
+Waylaid Crate: Journeyman He       10s 55c  10s 55c  15s 73c  14s 90c  19s 87c  50%    38     15g 99s  slow
 Kingsblood                          1s 17c   1s 70c   1s 58c   1s 17c       2s  66%   293     14g 54s  
-Dream Dust                          9s 83c   9s 83c  13s 94c  16s 24c  17s 61c  35%    31     12g 99s  
+Dream Dust                          9s 83c   9s 83c  13s 94c  16s 24c  17s 62c  35%    31     12g 99s  
 Solid Stone                         1s 21c   1s 21c   1s 53c   1s 50c   1s 95c  50%   358     10g 26s  
 Silk Cloth                          1s 34c   1s 34c   1s 60c   1s 70c    2s 2c  33%   179      10g 2s  
 Iron Ore                            1s 81c   1s 81c   2s 15c   2s 34c   2s 72c  85%   103       6g 2s  
@@ -25,7 +25,7 @@ Tin Ore                              1s 6c    1s 6c   1s 41c   1s 49c   1s 78c  
 Waylaid Crate: Artisan Fabri       75s 17c  75s 17c  82s 64c  95s 58c    1g 4s  50%    20      2g 26s  slow
 Medium Leather                         67c      67c      74c      84c      94c  50%   109     57s 26c  
 item 3355                              90c        -      93c      90c   1s 18c  50%    20          0c  
-Bolt of Mageweave                  19s 14c  19s 14c  20s 38c   22s 4c  25s 74c  50%    20          0c  
+Bolt of Mageweave                  19s 14c  19s 14c  20s 37c   22s 4c  25s 74c  50%    20          0c  
 Mithril Bar                         7s 26c   7s 26c   8s 11c   9s 27c  10s 25c  50%    20     57s 63c  
 Iron Bar                             2s 7c    2s 7c   2s 40c   2s 70c    3s 4c  50%    20     54s 33c  
 Mithril Ore                         6s 67c   6s 67c   7s 40c   8s 40c   9s 35c  50%    20     51s 65c  
@@ -36,7 +36,7 @@ Heart of Fire                      55s 61c  72s 93c  55s 61c  62s 84c  70s 25c  
 item 16202                         89s 76c        -  89s 76c    1g 2s   1g 13s  50%    20          0c  
 item 3827                           1s 60c        -   1s 60c   1s 80c    2s 3c  50%    20          0c  
 Soul Dust                           3s 33c   3s 34c   3s 33c   3s 78c   4s 21c  50%    20     11s 37c  
-Dense Stone                          2s 7c    2s 7c   3s 42c   2s 85c   4s 32c  50%    38      8s 29c  
+Dense Stone                          2s 7c    2s 7c   3s 41c   2s 85c   4s 32c  50%    38      8s 29c  
 Gold Bar                            6s 63c   6s 63c   7s 76c   8s 82c   9s 80c  50%    20       8s 2c  
 Liferoot                            2s 29c        -   2s 29c   2s 48c   2s 90c  50%    20       5s 1c  
 item 6359                              18c        -      21c      18c      27c  50%    20      4s 11c  
@@ -52,10 +52,10 @@ Stranglekelp                        1s 70c   1s 70c    2s 3c   2s 14c   2s 57c  
 Goldthorn                           4s 12c   4s 12c   4s 28c   4s 66c   5s 41c  50%    20     -1s 82c  
 item 4625                           8s 90c        -   8s 90c  10s 26c  11s 25c  50%    20     -1s 84c  
 Khadgar's Whisker                   3s 48c   3s 89c   3s 48c   3s 60c   4s 40c  50%    20     -8s 24c  losing
-Strange Dust                           84c      84c      93c      93c   1s 18c  50%    20     -15s 7c  
-Waylaid Crate: Expert Fabric       10s 59c  10s 59c  45s 73c  51s 28c  57s 77c  50%    20    -30s 84c  losing, slow
+Strange Dust                           84c      84c      93c      93c   1s 18c  50%    20     -15s 7c  losing
+Waylaid Crate: Expert Fabric       10s 59c  10s 59c  45s 73c  51s 28c  57s 76c  50%    20    -30s 84c  losing, slow
 Sungrass                           12s 13c      13s  12s 13c  13s 48c  15s 33c  50%    20    -35s 24c  losing
-Blackmaw Pouch                     38s 22c        -  38s 22c  48s 20c  48s 28c  50%    20     -1g 11s  
+Blackmaw Pouch                     38s 22c        -  38s 22c  48s 20c  48s 29c  50%    20     -1g 11s  
 Stranglevine                       16s 92c        -  16s 92c  19s 73c  21s 38c  50%    20     -3g 31s  losing
 
 Time on item pages (last 14 days): earnings per minute, and refreshes to stay with nothing to buy
