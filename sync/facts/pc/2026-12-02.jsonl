@@ -1923,3 +1923,12 @@
 {"char":"Ill Braden-","copper":10095,"id":"pc:40495","kind":"gold","t":1796251967.634}
 {"char":"Ill Braden-","copper":6595,"id":"pc:40496","kind":"gold","t":1796252412.339}
 {"char":"Send Funds-","copper":1063814,"id":"pc:40497","kind":"gold","t":1796252971.454}
+{"char":"Ill Braden-","copper":45,"id":"pc:40498","kind":"gold","t":1796253004.876}
+{"char":"Send Funds-","copper":1043784,"id":"pc:40499","kind":"gold","t":1796253226.158}
+{"event":"start","id":"pc:40500","kind":"session","machine":"pc","plan_id":"20261202-231002","t":1796253237.383}
+{"id":"pc:40501","items":[2772,2838,3356,3575,3577,3858,3860,4234,4304,4305,4306,4338,4339,7068,8170,10620,11176,12359,12365,13463,14047],"kind":"favorites","t":1796253237.489}
+{"id":"pc:40502","item":4306,"kind":"seen","t":1796253239.652,"tiers":[{"price":198,"qty":37},{"price":200,"qty":5},{"price":205,"qty":573},{"price":206,"qty":6},{"price":207,"qty":11},{"price":208,"qty":128},{"price":209,"qty":226},{"price":210,"qty":1929},{"price":214,"qty":3},{"price":215,"qty":2374},{"price":216,"qty":27},{"price":217,"qty":484},{"price":218,"qty":103},{"price":219,"qty":485},{"price":220,"qty":8},{"price":222,"qty":1},{"price":223,"qty":33},{"price":224,"qty":290},{"price":225,"qty":2421},{"price":226,"qty":25}]}
+{"id":"pc:40503","items":[4234],"kind":"favorites","t":1796253246.348}
+{"id":"pc:40504","item":4234,"kind":"seen","t":1796253247.966,"tiers":[{"price":765,"qty":192},{"price":1500,"qty":186},{"price":2000,"qty":142},{"price":2040,"qty":39},{"price":2048,"qty":99},{"price":3020,"qty":84},{"price":3045,"qty":40},{"price":3049,"qty":164},{"price":4999,"qty":160},{"price":6045,"qty":20},{"price":6088,"qty":21}]}
+{"char":"Send Funds-","copper":997457,"id":"pc:40505","kind":"gold","t":1796253256.61}
+{"event":"end","id":"pc:40506","kind":"session","machine":"pc","t":1796253256.61}
