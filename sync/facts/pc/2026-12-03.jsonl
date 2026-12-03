@@ -3109,3 +3109,13 @@
 {"event":"end","id":"pc:43617","kind":"session","machine":"pc","t":1796332982.257}
 {"event":"end","id":"pc:43618","kind":"session","machine":"pc","t":1796332982.257}
 {"char":"Drill Braden-","copper":2063,"id":"pc:43619","kind":"gold","t":1796333618.563}
+{"char":"Ill Braden-","copper":1634,"id":"pc:43620","kind":"gold","t":1796333850.099}
+{"event":"start","id":"pc:43621","kind":"session","machine":"pc","plan_id":"20261203-212500","t":1796333939.045}
+{"id":"pc:43622","items":[2589,2592,2996,2997,4238,4240],"kind":"favorites","t":1796333939.413}
+{"id":"pc:43623","items":{},"kind":"favorites","t":1796333942.848}
+{"id":"pc:43624","item":249409,"kind":"seen","t":1796333943.48,"tiers":[{"price":12525,"qty":28},{"price":12565,"qty":29},{"price":12863,"qty":5},{"price":12866,"qty":13},{"price":12867,"qty":45},{"price":12868,"qty":1},{"price":12869,"qty":9},{"price":12885,"qty":11},{"price":12889,"qty":63},{"price":12890,"qty":3},{"price":12891,"qty":39},{"price":12892,"qty":111},{"price":12893,"qty":71},{"price":12894,"qty":5},{"price":12895,"qty":5},{"price":12898,"qty":13},{"price":12899,"qty":20},{"price":12996,"qty":12},{"price":12998,"qty":26},{"price":12999,"qty":60}]}
+{"id":"pc:43625","items":[2996,2997],"kind":"favorites","t":1796333947.385}
+{"id":"pc:43626","items":{},"kind":"favorites","t":1796333950.148}
+{"id":"pc:43627","item":249399,"kind":"seen","t":1796333950.768,"tiers":[{"price":6199,"qty":3},{"price":6200,"qty":12},{"price":6290,"qty":6},{"price":6299,"qty":3},{"price":6300,"qty":10},{"price":6428,"qty":1},{"price":6500,"qty":8},{"price":6537,"qty":5},{"price":6584,"qty":23},{"price":6593,"qty":1},{"price":6666,"qty":1},{"price":6888,"qty":1},{"price":6894,"qty":8},{"price":6895,"qty":60},{"price":6985,"qty":4},{"price":6990,"qty":16},{"price":7000,"qty":1},{"price":7399,"qty":1},{"price":7550,"qty":1},{"price":7575,"qty":6}]}
+{"id":"pc:43628","item":2321,"kind":"seen","t":1796333961.24,"tiers":[{"price":105,"qty":1530},{"price":106,"qty":400},{"price":112,"qty":18},{"price":125,"qty":9},{"price":140,"qty":19},{"price":146,"qty":388},{"price":147,"qty":60},{"price":148,"qty":302},{"price":199,"qty":3},{"price":349,"qty":80},{"price":350,"qty":86}]}
+{"event":"end","id":"pc:43629","kind":"session","machine":"pc","t":1796334015.398}
