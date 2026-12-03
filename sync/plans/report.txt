@@ -1,4 +1,4 @@
-Plan 20261203-165500  (275 items, TSM from 2026-12-03)
+Plan 20261203-171001  (275 items, TSM from 2026-12-03)
 
 Holding 2327 units that cost 298g 29s
 
@@ -14,7 +14,7 @@ Dream Dust                   *      9s 83c   9s 83c  13s 96c  16s 24c  17s 64c  
 Silk Cloth                   *      1s 34c   1s 34c   1s 60c   1s 70c    2s 2c  33%   173      10g 2s  
 Heavy Leather                *      1s 98c   2s 57c   2s 20c   1s 98c   2s 78c  85%   240      8g 65s  
 Iron Ore                     *      1s 81c   1s 81c   2s 15c   2s 37c   2s 73c  85%   103       6g 2s  
-Bolt of Mageweave            *     19s 14c  19s 14c  20s 28c   22s 5c  25s 62c  50%    23          0c  
+Bolt of Mageweave            *     19s 14c  19s 14c  20s 27c   22s 5c  25s 62c  50%    23          0c  
 Mithril Bar                  *      7s 26c   7s 26c   8s 12c   9s 27c  10s 26c  50%    20     57s 63c  
 Iron Bar                     *       2s 7c    2s 7c   2s 40c   2s 70c    3s 4c  50%    20     54s 33c  
 Mithril Ore                  *      6s 67c   6s 67c   7s 38c   8s 37c   9s 33c  50%    20     51s 65c  
@@ -22,8 +22,8 @@ Dense Stone                  *       2s 7c    2s 7c   3s 37c   2s 88c   4s 26c  
 Gold Bar                     *      6s 63c   6s 63c   7s 76c   8s 82c   9s 80c  50%    20       8s 2c  
 Bolt of Silk Cloth           *      6s 57c   6s 57c   6s 74c   7s 38c   8s 52c  50%    20          0c  
 Thorium Ore                  *      9s 89c   9s 89c   13s 8c  15s 10c  16s 52c  50%    20          0c  
-Thorium Bar                  *     11s 14c  11s 14c  14s 41c  16s 65c  18s 20c  50%    35          0c  
-Elemental Fire               *     28s 68c  28s 68c  32s 30c  30s 57c  40s 81c  50%    20          0c  
+Thorium Bar                  *     11s 14c  11s 14c  14s 41c  16s 65c  18s 21c  50%    35          0c  
+Elemental Fire               *     28s 68c  28s 68c  32s 29c  30s 57c  40s 80c  50%    20          0c  
 Wool Cloth                          1s 15c   1s 15c   1s 39c   1s 43c   1s 76c  85%   804     36g 73s  
 Waylaid Crate: Journeyman He       10s 55c  10s 55c  15s 49c  14s 90c  19s 57c  50%    38     15g 99s  slow
 Solid Stone                         1s 21c   1s 21c   1s 53c   1s 50c   1s 94c  50%   358     10g 26s  
@@ -57,9 +57,9 @@ Goldthorn                           4s 12c   4s 12c   4s 26c   4s 66c   5s 38c  
 item 4625                           8s 97c        -   8s 97c  10s 34c  11s 34c  50%    20     -1s 84c  
 Khadgar's Whisker                   3s 52c   3s 89c   3s 52c   3s 73c   4s 45c  50%    20     -8s 24c  losing
 Strange Dust                           84c      84c      92c      94c   1s 17c  50%    20     -15s 7c  losing
-Waylaid Crate: Expert Fabric       10s 59c  10s 59c  47s 24c  53s 17c  59s 68c  50%    20    -30s 84c  losing, slow
+Waylaid Crate: Expert Fabric       10s 59c  10s 59c  47s 24c  53s 17c  59s 67c  50%    20    -30s 84c  losing, slow
 Sungrass                           12s 11c      13s  12s 11c  13s 50c  15s 31c  50%    20    -35s 24c  losing
-Blackmaw Pouch                     38s 62c        -  38s 62c  48s 15c  48s 79c  50%    20     -1g 11s  slow
+Blackmaw Pouch                     38s 63c        -  38s 63c  48s 15c  48s 80c  50%    20     -1g 11s  slow
 Stranglevine                       13s 65c        -  13s 65c  15s 47c  17s 25c  50%    20     -3g 31s  losing
 
 Time on item pages (last 14 days): earnings per minute, and refreshes to stay with nothing to buy
