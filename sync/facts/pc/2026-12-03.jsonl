@@ -3094,3 +3094,18 @@
 {"char":"Ill Braden-","copper":4034,"id":"pc:43602","kind":"gold","t":1796332328}
 {"char":"Ill Braden-","copper":1634,"id":"pc:43603","kind":"gold","t":1796332709.835}
 {"char":"Drill Braden-","copper":12728,"id":"pc:43604","kind":"gold","t":1796332800.379}
+{"char":"Drill Braden-","copper":12728,"id":"pc:43605","kind":"gold","t":1796332836}
+{"event":"start","id":"pc:43606","kind":"session","machine":"pc","plan_id":"20261203-211000","t":1796332867.337}
+{"id":"pc:43607","items":[2318],"kind":"favorites","t":1796332867.442}
+{"id":"pc:43608","items":{},"kind":"favorites","t":1796332878.371}
+{"id":"pc:43609","item":4232,"kind":"seen","t":1796332879.011,"tiers":[{"price":900,"qty":3},{"price":911,"qty":54},{"price":912,"qty":59},{"price":914,"qty":39},{"price":915,"qty":15},{"price":930,"qty":68},{"price":931,"qty":67},{"price":932,"qty":40},{"price":933,"qty":20},{"price":979,"qty":7},{"price":980,"qty":7},{"price":999,"qty":14},{"price":1000,"qty":45},{"price":1098,"qty":82}]}
+{"id":"pc:43610","item":4233,"kind":"seen","t":1796332884.176,"tiers":[{"price":999,"qty":4},{"price":1000,"qty":40},{"price":1045,"qty":57},{"price":1046,"qty":151},{"price":1047,"qty":16},{"price":1048,"qty":49},{"price":1049,"qty":85},{"price":1050,"qty":63},{"price":1060,"qty":16},{"price":1068,"qty":3},{"price":1069,"qty":189},{"price":1070,"qty":327},{"price":1075,"qty":223},{"price":1097,"qty":358},{"price":1098,"qty":29},{"price":1099,"qty":48},{"price":1100,"qty":4},{"price":1107,"qty":109},{"price":1109,"qty":165},{"price":1110,"qty":50}]}
+{"id":"pc:43611","item":4232,"kind":"seen","t":1796332942.257,"tiers":[{"price":900,"qty":17},{"price":911,"qty":54},{"price":912,"qty":59},{"price":914,"qty":39},{"price":915,"qty":15},{"price":930,"qty":68},{"price":931,"qty":67},{"price":932,"qty":40},{"price":933,"qty":20},{"price":979,"qty":7},{"price":980,"qty":7},{"price":999,"qty":14},{"price":1000,"qty":45},{"price":1098,"qty":82}]}
+{"event":"end","id":"pc:43612","kind":"session","machine":"pc","t":1796332945.164}
+{"event":"start","id":"pc:43613","kind":"session","machine":"pc","plan_id":"20261203-211000","t":1796332960.88}
+{"id":"pc:43614","items":[2318],"kind":"favorites","t":1796332961.016}
+{"id":"pc:43615","items":{},"kind":"favorites","t":1796332965.557}
+{"char":"Drill Braden-","copper":3728,"id":"pc:43616","kind":"gold","t":1796332982.257}
+{"event":"end","id":"pc:43617","kind":"session","machine":"pc","t":1796332982.257}
+{"event":"end","id":"pc:43618","kind":"session","machine":"pc","t":1796332982.257}
+{"char":"Drill Braden-","copper":2063,"id":"pc:43619","kind":"gold","t":1796333618.563}
