@@ -1932,3 +1932,5 @@
 {"id":"pc:40504","item":4234,"kind":"seen","t":1796253247.966,"tiers":[{"price":765,"qty":192},{"price":1500,"qty":186},{"price":2000,"qty":142},{"price":2040,"qty":39},{"price":2048,"qty":99},{"price":3020,"qty":84},{"price":3045,"qty":40},{"price":3049,"qty":164},{"price":4999,"qty":160},{"price":6045,"qty":20},{"price":6088,"qty":21}]}
 {"char":"Send Funds-","copper":997457,"id":"pc:40505","kind":"gold","t":1796253256.61}
 {"event":"end","id":"pc:40506","kind":"session","machine":"pc","t":1796253256.61}
+{"char":"Ill Braden-","copper":19370,"id":"pc:40507","kind":"gold","t":1796253518.364}
+{"char":"Ill Braden-","copper":17570,"id":"pc:40508","kind":"gold","t":1796253828.02}
