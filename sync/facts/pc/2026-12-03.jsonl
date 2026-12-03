@@ -21,3 +21,8 @@
 {"id":"pc:40529","item":18945,"kind":"seen","t":1796311057.244,"tiers":[{"price":100,"qty":15004},{"price":101,"qty":100},{"price":150,"qty":66},{"price":10500,"qty":298}]}
 {"char":"Send Funds-","copper":1047227,"id":"pc:40530","kind":"gold","t":1796311087.469}
 {"event":"end","id":"pc:40531","kind":"session","machine":"pc","t":1796311087.469}
+{"char":"Send Funds-","copper":1047227,"id":"pc:40532","kind":"gold","t":1796324461.73}
+{"event":"start","id":"pc:40533","kind":"session","machine":"pc","plan_id":"20261203-185500","t":1796324489.277}
+{"id":"pc:40534","items":[2772,2838,3356,3575,3577,3858,3860,4234,4304,4305,4306,4338,4339,7068,8170,10620,11176,12359,12365,13463,14047],"kind":"favorites","t":1796324489.832}
+{"event":"end","id":"pc:40535","kind":"session","machine":"pc","t":1796324504.594}
+{"event":"end","id":"pc:40536","kind":"session","machine":"pc","t":1796324504.594}
