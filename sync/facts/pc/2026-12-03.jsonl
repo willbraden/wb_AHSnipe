@@ -3119,3 +3119,14 @@
 {"id":"pc:43627","item":249399,"kind":"seen","t":1796333950.768,"tiers":[{"price":6199,"qty":3},{"price":6200,"qty":12},{"price":6290,"qty":6},{"price":6299,"qty":3},{"price":6300,"qty":10},{"price":6428,"qty":1},{"price":6500,"qty":8},{"price":6537,"qty":5},{"price":6584,"qty":23},{"price":6593,"qty":1},{"price":6666,"qty":1},{"price":6888,"qty":1},{"price":6894,"qty":8},{"price":6895,"qty":60},{"price":6985,"qty":4},{"price":6990,"qty":16},{"price":7000,"qty":1},{"price":7399,"qty":1},{"price":7550,"qty":1},{"price":7575,"qty":6}]}
 {"id":"pc:43628","item":2321,"kind":"seen","t":1796333961.24,"tiers":[{"price":105,"qty":1530},{"price":106,"qty":400},{"price":112,"qty":18},{"price":125,"qty":9},{"price":140,"qty":19},{"price":146,"qty":388},{"price":147,"qty":60},{"price":148,"qty":302},{"price":199,"qty":3},{"price":349,"qty":80},{"price":350,"qty":86}]}
 {"event":"end","id":"pc:43629","kind":"session","machine":"pc","t":1796334015.398}
+{"char":"Send Funds-","copper":1056902,"id":"pc:43630","kind":"gold","t":1796335404.006}
+{"cut":919,"deposit_back":250,"gross":18380,"id":"pc:43631","item":3858,"kind":"sold","mail_id":"mail:Mithril Ore|20|18380|2993892","qty":20,"t":1796335409.204}
+{"event":"start","id":"pc:43632","kind":"session","machine":"pc","plan_id":"20261203-215500","t":1796335416.047}
+{"id":"pc:43633","items":[2772,2838,3356,3575,3577,3858,3860,4234,4304,4305,4306,4338,4339,7068,8170,10620,11176,12359,12365,13463,14047],"kind":"favorites","t":1796335416.297}
+{"id":"pc:43634","items":{},"kind":"favorites","t":1796335426.366}
+{"id":"pc:43635","item":3357,"kind":"seen","t":1796335427.831,"tiers":[{"price":426,"qty":39},{"price":429,"qty":37},{"price":430,"qty":143},{"price":440,"qty":70},{"price":445,"qty":1},{"price":449,"qty":1},{"price":450,"qty":28},{"price":451,"qty":30},{"price":452,"qty":103},{"price":453,"qty":70},{"price":454,"qty":2},{"price":455,"qty":46},{"price":460,"qty":132},{"price":470,"qty":5},{"price":473,"qty":1},{"price":474,"qty":8},{"price":475,"qty":56},{"price":500,"qty":479},{"price":513,"qty":11},{"price":514,"qty":67}]}
+{"id":"pc:43636","item":6358,"kind":"seen","t":1796335444.824,"tiers":[{"price":440,"qty":180},{"price":450,"qty":489},{"price":454,"qty":16},{"price":455,"qty":18},{"price":479,"qty":7},{"price":480,"qty":20},{"price":488,"qty":20},{"price":500,"qty":439},{"price":519,"qty":1054},{"price":520,"qty":1535},{"price":537,"qty":2},{"price":700,"qty":582},{"price":908,"qty":2},{"price":1003,"qty":1148},{"price":1179,"qty":23},{"price":1680,"qty":2},{"price":2048,"qty":6},{"price":3554,"qty":12}]}
+{"char":"Send Funds-","copper":1039973,"id":"pc:43637","kind":"gold","t":1796335454.81}
+{"event":"end","id":"pc:43638","kind":"session","machine":"pc","t":1796335454.81}
+{"event":"end","id":"pc:43639","kind":"session","machine":"pc","t":1796335454.81}
+{"char":"Send Funds-","copper":1038193,"id":"pc:43640","kind":"gold","t":1796335638.488}
