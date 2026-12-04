@@ -1,4 +1,4 @@
-Plan 20261204-004000  (278 items, TSM from 2026-12-03)
+Plan 20261204-005500  (278 items, TSM from 2026-12-03)
 
 Holding 2569 units that cost 316g 83s
 
@@ -24,14 +24,14 @@ Medium Hide                  *       3s 2c        -   3s 82c    3s 2c   4s 83c  
 Bolt of Silk Cloth           *      6s 57c   6s 57c   6s 84c   7s 38c   8s 64c  50%    20          0c  
 Thorium Ore                  *      9s 89c   9s 89c   13s 9c  15s 10c  16s 54c  50%    20          0c  
 Thorium Bar                  *     11s 14c  11s 14c  13s 68c  16s 65c  17s 28c  50%    35          0c  
-Elemental Fire               *     28s 68c  28s 68c   32s 3c  30s 57c  40s 46c  50%    20          0c  
+Elemental Fire               *     28s 68c  28s 68c   32s 2c  30s 57c  40s 45c  50%    20          0c  
 Wool Cloth                          1s 15c   1s 15c   1s 39c   1s 43c   1s 76c  85%   804     36g 73s  
 Waylaid Crate: Journeyman He       10s 55c  10s 55c  15s 38c  14s 90c  19s 44c  50%    38     15g 99s  slow
 Solid Stone                         1s 21c   1s 21c   1s 53c   1s 50c   1s 94c  50%   358     10g 26s  
 Copper Ore                           1s 8c    1s 8c   1s 22c   1s 23c   1s 55c  66%   170      5g 44s  
 Bronze Bar                          1s 28c   1s 28c   1s 47c   1s 69c   1s 87c  66%   138      3g 94s  
 Copper Bar                          1s 11c   1s 11c   1s 24c   1s 28c   1s 57c  66%    94       3g 3s  
-Frilled Lichen                     26s 98c  27s 77c  30s 48c  26s 98c  38s 50c  50%    20      2g 84s  
+Frilled Lichen                     26s 98c  27s 77c  30s 47c  26s 98c  38s 49c  50%    20      2g 84s  
 Tin Ore                              1s 6c    1s 6c   1s 40c   1s 49c   1s 78c  85%   116      2g 65s  
 Waylaid Crate: Artisan Fabri       75s 17c  75s 17c  82s 72c  95s 33c    1g 4s  50%    20      2g 26s  slow
 Medium Leather                         67c      67c      74c      84c      94c  50%    64     29s 99c  
@@ -49,7 +49,7 @@ Purple Lotus                        4s 54c        -   4s 54c   5s 16c   5s 74c  
 Stonescale Eel                      1s 24c        -   1s 24c   1s 41c   1s 58c  50%    20      2s 78c  
 item 249391                         1s 70c        -   1s 70c   1s 92c   2s 15c  50%    20      1s 65c  
 item 2836                              56c        -      56c      63c      71c  50%    45          0c  
-Small Silk Pack                    16s 76c        -  16s 76c  18s 81c  21s 17c  50%    20          7c  slow
+Small Silk Pack                    16s 75c        -  16s 75c  18s 81c  21s 17c  50%    20          7c  slow
 Linen Cloth                            19c        -      19c      21c      24c  50%   150          0c  
 item 253664                         3s 76c        -   3s 76c   4s 27c   4s 76c  50%    20          0c  slow
 item 785                               66c        -      66c      74c      84c  50%    20          0c  
@@ -59,9 +59,9 @@ item 4625                           8s 98c        -   8s 98c  10s 34c  11s 35c  
 Green Silk Pack                    45s 22c        -  45s 22c  51s 30c  57s 12c  50%    20      -2s 2c  slow
 Khadgar's Whisker                   3s 51c   3s 89c   3s 51c   3s 73c   4s 44c  50%    20     -8s 24c  losing
 Strange Dust                           84c      84c      95c      94c   1s 20c  50%    20     -15s 7c  losing
-Waylaid Crate: Expert Fabric       10s 59c  10s 59c  47s 21c  53s 17c  59s 63c  50%    20    -30s 84c  losing, slow
+Waylaid Crate: Expert Fabric       10s 59c  10s 59c  47s 20c  53s 17c  59s 63c  50%    20    -30s 84c  losing, slow
 Sungrass                           12s 10c      13s  12s 10c  13s 50c  15s 29c  50%    20    -35s 24c  losing
-Blackmaw Pouch                     38s 81c        -  38s 81c  48s 15c   49s 3c  50%    20     -1g 11s  slow
+Blackmaw Pouch                     38s 81c        -  38s 81c  48s 15c   49s 4c  50%    20     -1g 11s  slow
 Stranglevine                       13s 65c        -  13s 65c  15s 47c  17s 25c  50%    20     -3g 31s  losing
 
 Time on item pages (last 14 days): earnings per minute, and refreshes to stay with nothing to buy
