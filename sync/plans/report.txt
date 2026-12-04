@@ -1,4 +1,4 @@
-Plan 20261204-175500  (287 items, TSM from 2026-12-04)
+Plan 20261204-181000  (287 items, TSM from 2026-12-04)
 
 Holding 2840 units that cost 375g 93s
 
@@ -8,7 +8,7 @@ Thick Leather                       4s 87c   4s 87c   4s 91c   5s 42c   6s 20c  
 Wool Cloth                          1s 15c   1s 15c   1s 38c   1s 41c   1s 75c  85%   798     36g 41s  
 Rugged Leather                     10s 48c  10s 48c  12s 64c  15s 29c  15s 97c  50%    75     32g 19s  
 Mageweave Cloth                      4s 8c    4s 9c   4s 36c    4s 8c   5s 51c  35%   234     25g 45s  
-Dreamfoil                              16s      16s  16s 43c  20s 50c  20s 75c  66%    86     20g 81s  
+Dreamfoil                              16s      16s  16s 43c  20s 50c  20s 76c  66%    86     20g 81s  
 Heavy Stone                         2s 41c   2s 41c   2s 87c   2s 98c   3s 63c  85%   155     19g 11s  
 Waylaid Crate: Journeyman He       10s 55c  10s 55c  15s 16c  14s 90c  19s 15c  50%    38     15g 99s  slow
 Kingsblood                          1s 17c   1s 70c   1s 62c   1s 17c    2s 5c  66%   288     14g 27s  
@@ -17,10 +17,10 @@ Solid Stone                         1s 21c   1s 21c   1s 53c   1s 50c   1s 93c  
 Silk Cloth                          1s 34c   1s 34c   1s 61c   1s 70c    2s 4c  33%   185     10g 24s  
 Heavy Leather                       1s 99c   2s 57c   2s 19c   1s 99c   2s 77c  85%   240      8g 65s  
 Iron Ore                            1s 81c   1s 81c   2s 15c   2s 37c   2s 72c  85%   103       6g 2s  
-Copper Ore                           1s 8c    1s 8c   1s 22c   1s 22c   1s 55c  66%   170      5g 44s  
+Copper Ore                           1s 8c    1s 8c   1s 22c   1s 22c   1s 54c  66%   170      5g 44s  
 Bronze Bar                          1s 28c   1s 28c   1s 47c   1s 69c   1s 87c  66%   133      3g 94s  
 Copper Bar                          1s 11c   1s 11c   1s 23c   1s 28c   1s 56c  66%    94       3g 3s  
-Frilled Lichen                     27s 77c  27s 77c  30s 24c  27s 78c  38s 20c  50%    20      2g 84s  
+Frilled Lichen                     27s 77c  27s 77c  30s 22c  27s 78c  38s 18c  50%    20      2g 84s  
 Tin Ore                              1s 6c    1s 6c   1s 40c   1s 50c   1s 78c  85%   116      2g 65s  
 Waylaid Crate: Artisan Fabri       75s 17c  75s 17c  83s 23c  95s 76c    1g 5s  50%    20      2g 26s  slow
 Medium Leather                         67c      67c      74c      84c      94c  50%    64     29s 99c  
@@ -37,7 +37,7 @@ Heart of Fire                       56s 9c  72s 93c   56s 9c  64s 98c  70s 85c  
 item 16202                         90s 94c        -  90s 94c    1g 3s   1g 14s  50%    20          0c  slow
 item 3827                           1s 59c        -   1s 59c   1s 80c    2s 2c  50%    20          0c  
 Soul Dust                           3s 33c   3s 34c   3s 33c   3s 78c   4s 21c  50%    20     11s 37c  
-Dense Stone                          2s 7c    2s 7c   3s 33c   2s 99c   4s 22c  50%    55      8s 29c  
+Dense Stone                          2s 7c    2s 7c   3s 33c   2s 99c   4s 21c  50%    55      8s 29c  
 Gold Bar                            6s 63c   6s 63c   7s 84c   8s 91c   9s 91c  50%    20       8s 2c  
 Liferoot                            2s 53c        -   2s 53c   2s 59c   3s 20c  50%    20      3s 67c  
 item 6359                              18c        -      19c      18c      25c  50%    20      4s 11c  
@@ -57,7 +57,7 @@ Khadgar's Whisker                   3s 50c   3s 89c   3s 50c   3s 76c   4s 43c  
 Strange Dust                           84c      84c      94c      94c   1s 20c  50%    20     -15s 7c  losing
 Waylaid Crate: Expert Fabric       10s 59c  10s 59c  47s 14c  53s 17c  59s 55c  50%    20    -30s 84c  losing, slow
 Sungrass                           12s 19c      13s  12s 19c  13s 66c  15s 40c  50%    20    -35s 24c  losing
-Blackmaw Pouch                     39s 20c        -  39s 20c  48s 15c  49s 53c  50%    20     -1g 11s  
+Blackmaw Pouch                     39s 21c        -  39s 21c  48s 15c  49s 53c  50%    20     -1g 11s  
 Stranglevine                       11s 29c        -  11s 29c  12s 51c  14s 26c  50%    20     -3g 31s  losing
 
 Time on item pages (last 14 days): earnings per minute, and refreshes to stay with nothing to buy
