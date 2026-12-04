@@ -2861,3 +2861,69 @@
 {"id":"pc:47016","item":12003,"kind":"seen","t":1796394321.255,"tiers":[{"price":249,"qty":46},{"price":250,"qty":268},{"price":375,"qty":10}]}
 {"char":"Send Funds-","copper":1270481,"id":"pc:47017","kind":"gold","t":1796394331.147}
 {"event":"end","id":"pc:47018","kind":"session","machine":"pc","t":1796394331.147}
+{"char":"Send Funds-","copper":1270481,"id":"pc:47019","kind":"gold","t":1796403572.297}
+{"cut":693,"deposit_back":1250,"gross":13875,"id":"pc:47020","item":4339,"kind":"sold","mail_id":"mail:Bolt of Mageweave|5|13875|2994005","qty":5,"t":1796403580.399}
+{"cut":81,"deposit_back":600,"gross":1624,"id":"pc:47021","item":3928,"kind":"sold","mail_id":"mail:Superior Healing Potion|4|1624|2994005","qty":4,"t":1796403580.399}
+{"cut":140,"deposit_back":288,"gross":2800,"id":"pc:47022","item":6149,"kind":"sold","mail_id":"mail:Greater Mana Potion|4|2800|2994005","qty":4,"t":1796403580.399}
+{"id":"pc:47023","item":12284,"kind":"expired","mail_id":"mailx:Draco-Incarcinatrix 900|1|2993995","qty":1,"t":1796403580.399}
+{"id":"pc:47024","kind":"expired","mail_id":"mailx:Draco-Incarcinatrix 900|0|2993995","qty":0,"t":1796403583.598}
+{"event":"start","id":"pc:47025","kind":"session","machine":"pc","plan_id":"20261204-165500","t":1796403587.444}
+{"id":"pc:47026","items":[2772,2838,3356,3575,3577,3858,3860,4232,4234,4304,4305,4306,4338,4339,7068,8170,10620,11176,12359,12365,13463,14047],"kind":"favorites","t":1796403587.684}
+{"action_kind":"none","id":"pc:47027","key":"main","kind":"press","t":1796403588.507,"tone":"wait"}
+{"action_kind":"refresh_favorites","id":"pc:47028","key":"main","kind":"press","t":1796403588.528,"tone":"idle"}
+{"action_kind":"none","id":"pc:47029","key":"main","kind":"press","rep":29,"t":1796403588.528,"tone":"wait"}
+{"action_kind":"refresh_favorites","id":"pc:47030","key":"main","kind":"press","t":1796403589.067,"tone":"idle"}
+{"action_kind":"none","id":"pc:47031","key":"main","kind":"press","rep":6,"t":1796403589.067,"tone":"wait"}
+{"action_kind":"refresh_favorites","id":"pc:47032","key":"main","kind":"press","t":1796403590.436,"tone":"idle"}
+{"action_kind":"none","id":"pc:47033","key":"main","kind":"press","rep":25,"t":1796403590.63,"tone":"wait"}
+{"action_kind":"refresh_favorites","id":"pc:47034","key":"main","kind":"press","t":1796403591.061,"tone":"idle"}
+{"action_kind":"none","id":"pc:47035","key":"main","kind":"press","rep":30,"t":1796403591.061,"tone":"wait"}
+{"action_kind":"refresh_favorites","id":"pc:47036","key":"main","kind":"press","t":1796403591.595,"tone":"idle"}
+{"action_kind":"none","id":"pc:47037","key":"main","kind":"press","rep":34,"t":1796403591.595,"tone":"wait"}
+{"action_kind":"refresh_favorites","id":"pc:47038","key":"main","kind":"press","t":1796403592.227,"tone":"idle"}
+{"action_kind":"none","id":"pc:47039","key":"main","kind":"press","rep":29,"t":1796403592.249,"tone":"wait"}
+{"action_kind":"refresh_favorites","id":"pc:47040","key":"main","kind":"press","t":1796403592.771,"tone":"idle"}
+{"action_kind":"none","id":"pc:47041","key":"main","kind":"press","rep":29,"t":1796403592.771,"tone":"wait"}
+{"action_kind":"refresh_favorites","id":"pc:47042","key":"main","kind":"press","t":1796403593.328,"tone":"idle"}
+{"action_kind":"none","id":"pc:47043","key":"main","kind":"press","rep":35,"t":1796403593.328,"tone":"wait"}
+{"action_kind":"refresh_favorites","id":"pc:47044","key":"main","kind":"press","t":1796403593.968,"tone":"idle"}
+{"action_kind":"none","id":"pc:47045","key":"main","kind":"press","rep":26,"t":1796403593.968,"tone":"wait"}
+{"action_kind":"refresh_favorites","id":"pc:47046","key":"main","kind":"press","t":1796403594.515,"tone":"idle"}
+{"action_kind":"none","id":"pc:47047","key":"main","kind":"press","rep":25,"t":1796403594.541,"tone":"wait"}
+{"action_kind":"refresh_favorites","id":"pc:47048","key":"main","kind":"press","t":1796403595.068,"tone":"idle"}
+{"action_kind":"none","id":"pc:47049","key":"main","kind":"press","rep":27,"t":1796403595.094,"tone":"wait"}
+{"action_kind":"refresh_favorites","id":"pc:47050","key":"main","kind":"press","t":1796403595.689,"tone":"idle"}
+{"action_kind":"none","id":"pc:47051","key":"main","kind":"press","rep":32,"t":1796403595.689,"tone":"wait"}
+{"action_kind":"refresh_favorites","id":"pc:47052","key":"main","kind":"press","t":1796403596.315,"tone":"idle"}
+{"action_kind":"none","id":"pc:47053","key":"main","kind":"press","rep":37,"t":1796403596.315,"tone":"wait"}
+{"action_kind":"refresh_favorites","id":"pc:47054","key":"main","kind":"press","t":1796403596.946,"tone":"idle"}
+{"action_kind":"none","id":"pc:47055","key":"main","kind":"press","rep":29,"t":1796403596.946,"tone":"wait"}
+{"action_kind":"refresh_favorites","id":"pc:47056","key":"main","kind":"press","t":1796403597.508,"tone":"idle"}
+{"action_kind":"none","id":"pc:47057","key":"main","kind":"press","rep":30,"t":1796403597.531,"tone":"wait"}
+{"action_kind":"refresh_favorites","id":"pc:47058","key":"main","kind":"press","t":1796403598.142,"tone":"idle"}
+{"action_kind":"none","id":"pc:47059","key":"main","kind":"press","rep":30,"t":1796403598.142,"tone":"wait"}
+{"action_kind":"refresh_favorites","id":"pc:47060","key":"main","kind":"press","t":1796403598.762,"tone":"idle"}
+{"action_kind":"none","id":"pc:47061","key":"main","kind":"press","rep":34,"t":1796403598.786,"tone":"wait"}
+{"action_kind":"refresh_favorites","id":"pc:47062","key":"main","kind":"press","t":1796403599.387,"tone":"idle"}
+{"action_kind":"none","id":"pc:47063","key":"main","kind":"press","rep":35,"t":1796403599.387,"tone":"wait"}
+{"action_kind":"refresh_favorites","id":"pc:47064","key":"main","kind":"press","t":1796403600.039,"tone":"idle"}
+{"action_kind":"none","id":"pc:47065","key":"main","kind":"press","rep":30,"t":1796403600.039,"tone":"wait"}
+{"action_kind":"refresh_favorites","id":"pc:47066","key":"main","kind":"press","t":1796403600.743,"tone":"idle"}
+{"action_kind":"none","id":"pc:47067","key":"main","kind":"press","rep":32,"t":1796403600.766,"tone":"wait"}
+{"action_kind":"refresh_favorites","id":"pc:47068","key":"main","kind":"press","t":1796403601.34,"tone":"idle"}
+{"action_kind":"none","id":"pc:47069","key":"main","kind":"press","rep":34,"t":1796403601.366,"tone":"wait"}
+{"action_kind":"refresh_favorites","id":"pc:47070","key":"main","kind":"press","t":1796403602.015,"tone":"idle"}
+{"action_kind":"none","id":"pc:47071","key":"main","kind":"press","rep":31,"t":1796403602.038,"tone":"wait"}
+{"action_kind":"refresh_favorites","id":"pc:47072","key":"main","kind":"press","t":1796403602.618,"tone":"idle"}
+{"action_kind":"none","id":"pc:47073","key":"main","kind":"press","rep":36,"t":1796403602.618,"tone":"wait"}
+{"action_kind":"refresh_favorites","id":"pc:47074","key":"main","kind":"press","t":1796403603.182,"tone":"idle"}
+{"action_kind":"none","id":"pc:47075","key":"main","kind":"press","rep":6,"t":1796403603.206,"tone":"wait"}
+{"char":"Send Funds-","copper":1290004,"id":"pc:47076","kind":"gold","t":1796403682.582}
+{"event":"end","id":"pc:47077","kind":"session","machine":"pc","t":1796403682.582}
+{"event":"start","id":"pc:47078","kind":"session","machine":"pc","plan_id":"20261204-165500","t":1796403683.395}
+{"id":"pc:47079","items":{},"kind":"favorites","t":1796403689.784}
+{"id":"pc:47080","item":13511,"kind":"seen","t":1796403692.56,"tiers":[{"price":339989,"qty":6},{"price":349989,"qty":5},{"price":349990,"qty":10},{"price":349991,"qty":5},{"price":349992,"qty":1},{"price":349995,"qty":1},{"price":349996,"qty":5},{"price":349999,"qty":2},{"price":350000,"qty":10},{"price":350096,"qty":20},{"price":354397,"qty":18},{"price":354398,"qty":6},{"price":354399,"qty":9},{"price":354400,"qty":12},{"price":354861,"qty":2},{"price":354880,"qty":4},{"price":354893,"qty":3},{"price":354900,"qty":1}]}
+{"id":"pc:47081","item":13511,"kind":"seen","t":1796403757.436,"tiers":[{"price":339989,"qty":6},{"price":349989,"qty":5},{"price":349990,"qty":10},{"price":349991,"qty":5},{"price":349992,"qty":1},{"price":349995,"qty":1},{"price":349996,"qty":5},{"price":349999,"qty":2},{"price":350000,"qty":10},{"price":350096,"qty":20},{"price":354397,"qty":18},{"price":354398,"qty":6},{"price":354399,"qty":9},{"price":354400,"qty":12},{"price":354861,"qty":2},{"price":354880,"qty":4},{"price":354893,"qty":3},{"price":354900,"qty":1}]}
+{"char":"Send Funds-","copper":820004,"id":"pc:47082","kind":"gold","t":1796403762.74}
+{"event":"end","id":"pc:47083","kind":"session","machine":"pc","t":1796403762.74}
+{"char":"Kill Braden-","copper":41954,"id":"pc:47084","kind":"gold","t":1796403853.591}
