@@ -1,4 +1,4 @@
-Plan 20261204-015500  (278 items, TSM from 2026-12-03)
+Plan 20261204-021000  (278 items, TSM from 2026-12-03)
 
 Holding 2534 units that cost 313g 10s
 
@@ -10,7 +10,7 @@ Mageweave Cloth              *       4s 9c    4s 9c   4s 32c    4s 9c   5s 47c  
 Dreamfoil                    *         16s      16s  16s 32c  20s 51c  20s 62c  66%    86     20g 81s  
 Heavy Stone                  *      2s 41c   2s 41c   2s 85c   2s 97c   3s 61c  85%   149     18g 48s  
 Kingsblood                   *      1s 17c   1s 70c   1s 56c   1s 17c   1s 97c  66%   293     14g 54s  
-Dream Dust                   *      9s 83c   9s 83c  13s 97c  16s 24c  17s 66c  35%    31     12g 99s  
+Dream Dust                   *      9s 83c   9s 83c  13s 98c  16s 24c  17s 66c  35%    31     12g 99s  
 Silk Cloth                   *      1s 34c   1s 34c   1s 60c   1s 70c    2s 3c  33%   173      10g 2s  
 Heavy Leather                *      1s 98c   2s 57c   2s 19c   1s 98c   2s 78c  85%   240      8g 65s  
 Iron Ore                     *      1s 81c   1s 81c   2s 15c   2s 37c   2s 73c  85%   103       6g 2s  
@@ -24,16 +24,16 @@ Gold Bar                     *      6s 63c   6s 63c   7s 76c   8s 82c   9s 80c  
 Medium Hide                  *       3s 2c        -   3s 81c    3s 2c   4s 82c  50%    20          0c  
 Bolt of Silk Cloth           *      6s 57c   6s 57c   6s 83c   7s 38c   8s 64c  50%    20          0c  
 Thorium Ore                  *      9s 89c   9s 89c   13s 9c  15s 10c  16s 54c  50%    20          0c  
-Elemental Fire               *     28s 68c  28s 68c  31s 98c  30s 57c  40s 41c  50%    20          0c  
+Elemental Fire               *     28s 68c  28s 68c  31s 97c  30s 57c  40s 39c  50%    20          0c  
 Wool Cloth                          1s 15c   1s 15c   1s 39c   1s 43c   1s 76c  85%   804     36g 73s  
-Waylaid Crate: Journeyman He       10s 55c  10s 55c  15s 37c  14s 90c  19s 42c  50%    38     15g 99s  slow
+Waylaid Crate: Journeyman He       10s 55c  10s 55c  15s 36c  14s 90c  19s 41c  50%    38     15g 99s  slow
 Solid Stone                         1s 21c   1s 21c   1s 53c   1s 50c   1s 94c  50%   358     10g 26s  
 Copper Ore                           1s 8c    1s 8c   1s 22c   1s 23c   1s 55c  66%   170      5g 44s  
 Bronze Bar                          1s 28c   1s 28c   1s 47c   1s 69c   1s 87c  66%   138      3g 94s  
 Copper Bar                          1s 11c   1s 11c   1s 24c   1s 28c   1s 57c  66%    94       3g 3s  
-Frilled Lichen                     26s 98c  27s 77c  30s 42c  26s 98c  38s 43c  50%    20      2g 84s  
+Frilled Lichen                     26s 98c  27s 77c  30s 41c  26s 98c  38s 42c  50%    20      2g 84s  
 Tin Ore                              1s 6c    1s 6c   1s 40c   1s 49c   1s 78c  85%   116      2g 65s  
-Waylaid Crate: Artisan Fabri       75s 17c  75s 17c  82s 73c  95s 33c    1g 4s  50%    20      2g 26s  slow
+Waylaid Crate: Artisan Fabri       75s 17c  75s 17c  82s 74c  95s 33c    1g 4s  50%    20      2g 26s  slow
 Medium Leather                         67c      67c      74c      84c      94c  50%    64     29s 99c  
 item 3355                              90c        -      90c      90c   1s 15c  50%    20          0c  
 item 8839                              12s        -      12s  13s 68c  15s 17c  50%    20     51s 13c  
@@ -60,7 +60,7 @@ Green Silk Pack                    45s 22c        -  45s 22c  51s 30c  57s 12c  
 Khadgar's Whisker                   3s 51c   3s 89c   3s 51c   3s 73c   4s 44c  50%    20     -8s 24c  losing
 Strange Dust                           84c      84c      95c      94c   1s 20c  50%    20     -15s 7c  losing
 Waylaid Crate: Expert Fabric       10s 59c  10s 59c  47s 20c  53s 17c  59s 63c  50%    20    -30s 84c  losing, slow
-Sungrass                           12s 10c      13s  12s 10c  13s 50c  15s 28c  50%    20    -35s 24c  losing
+Sungrass                            12s 9c      13s   12s 9c  13s 50c  15s 28c  50%    20    -35s 24c  losing
 Blackmaw Pouch                     38s 84c        -  38s 84c  48s 15c   49s 7c  50%    20     -1g 11s  slow
 Stranglevine                       13s 65c        -  13s 65c  15s 47c  17s 25c  50%    20     -3g 31s  losing
 
