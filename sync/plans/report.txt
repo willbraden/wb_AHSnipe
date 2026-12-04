@@ -1,4 +1,4 @@
-Plan 20261204-172500  (287 items, TSM from 2026-12-04)
+Plan 20261204-174000  (287 items, TSM from 2026-12-04)
 
 Holding 2840 units that cost 375g 93s
 
@@ -10,7 +10,7 @@ Rugged Leather                     10s 48c  10s 48c  12s 64c  15s 29c  15s 97c  
 Mageweave Cloth                      4s 8c    4s 9c   4s 36c    4s 8c   5s 51c  35%   234     25g 45s  
 Dreamfoil                              16s      16s  16s 42c  20s 50c  20s 75c  66%    86     20g 81s  
 Heavy Stone                         2s 41c   2s 41c   2s 87c   2s 98c   3s 63c  85%   155     19g 11s  
-Waylaid Crate: Journeyman He       10s 55c  10s 55c  15s 17c  14s 90c  19s 16c  50%    38     15g 99s  slow
+Waylaid Crate: Journeyman He       10s 55c  10s 55c  15s 16c  14s 90c  19s 16c  50%    38     15g 99s  slow
 Kingsblood                          1s 17c   1s 70c   1s 62c   1s 17c    2s 5c  66%   288     14g 27s  
 Dream Dust                          9s 83c   9s 83c  13s 86c  15s 92c  17s 51c  35%    31     12g 99s  
 Solid Stone                         1s 21c   1s 21c   1s 53c   1s 50c   1s 93c  50%   358     10g 26s  
@@ -20,7 +20,7 @@ Iron Ore                            1s 81c   1s 81c   2s 15c   2s 37c   2s 72c  
 Copper Ore                           1s 8c    1s 8c   1s 22c   1s 22c   1s 55c  66%   170      5g 44s  
 Bronze Bar                          1s 28c   1s 28c   1s 47c   1s 69c   1s 87c  66%   133      3g 94s  
 Copper Bar                          1s 11c   1s 11c   1s 23c   1s 28c   1s 56c  66%    94       3g 3s  
-Frilled Lichen                     27s 77c  27s 77c  30s 26c  27s 78c  38s 22c  50%    20      2g 84s  
+Frilled Lichen                     27s 77c  27s 77c  30s 25c  27s 78c  38s 21c  50%    20      2g 84s  
 Tin Ore                              1s 6c    1s 6c   1s 40c   1s 50c   1s 78c  85%   116      2g 65s  
 Waylaid Crate: Artisan Fabri       75s 17c  75s 17c  83s 22c  95s 76c    1g 5s  50%    20      2g 26s  slow
 Medium Leather                         67c      67c      74c      84c      94c  50%    64     29s 99c  
@@ -33,7 +33,7 @@ Iron Bar                             2s 7c    2s 7c   2s 41c   2s 72c    3s 5c  
 item 8839                          12s 18c        -  12s 18c  13s 91c  15s 39c  50%    20     51s 13c  
 Tin Bar                              1s 7c    1s 7c   1s 33c   1s 56c   1s 69c  50%    27     40s 37c  
 item 11135                         18s 77c        -  18s 77c  21s 33c  23s 71c  50%    20          0c  slow
-Heart of Fire                       56s 8c  72s 93c   56s 8c  64s 98c  70s 85c  50%    41     19s 98c  slow
+Heart of Fire                       56s 9c  72s 93c   56s 9c  64s 98c  70s 85c  50%    41     19s 98c  slow
 item 16202                         90s 94c        -  90s 94c    1g 3s   1g 14s  50%    20          0c  slow
 item 3827                           1s 59c        -   1s 59c   1s 80c    2s 2c  50%    20          0c  
 Soul Dust                           3s 33c   3s 34c   3s 33c   3s 78c   4s 21c  50%    20     11s 37c  
@@ -57,7 +57,7 @@ Khadgar's Whisker                   3s 50c   3s 89c   3s 50c   3s 76c   4s 43c  
 Strange Dust                           84c      84c      94c      94c   1s 20c  50%    20     -15s 7c  losing
 Waylaid Crate: Expert Fabric       10s 59c  10s 59c  47s 14c  53s 17c  59s 55c  50%    20    -30s 84c  losing, slow
 Sungrass                           12s 19c      13s  12s 19c  13s 66c  15s 40c  50%    20    -35s 24c  losing
-Blackmaw Pouch                     39s 19c        -  39s 19c  48s 15c  49s 51c  50%    20     -1g 11s  
+Blackmaw Pouch                     39s 20c        -  39s 20c  48s 15c  49s 52c  50%    20     -1g 11s  
 Stranglevine                       11s 29c        -  11s 29c  12s 51c  14s 26c  50%    20     -3g 31s  losing
 
 Time on item pages (last 14 days): earnings per minute, and refreshes to stay with nothing to buy
