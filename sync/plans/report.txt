@@ -1,4 +1,4 @@
-Plan 20261205-215500  (287 items, TSM from 2026-12-05)
+Plan 20261205-221000  (287 items, TSM from 2026-12-05)
 
 Holding 2854 units that cost 377g 55s
 
@@ -20,18 +20,18 @@ Mithril Ore                  *      6s 67c   6s 67c   7s 34c   8s 35c   9s 28c  
 Bolt of Mageweave            *     19s 14c  19s 14c  20s 58c  22s 23c      26s  50%    20          0c  
 Mithril Bar                  *      7s 26c   7s 26c    8s 8c   9s 21c  10s 22c  50%    20     57s 63c  
 Iron Bar                     *       2s 7c    2s 7c   2s 41c   2s 72c    3s 5c  50%    20     54s 33c  
-Dense Stone                  *       2s 7c    2s 7c   3s 62c    3s 3c   4s 57c  50%    59      8s 29c  
+Dense Stone                  *       2s 7c    2s 7c   3s 61c    3s 3c   4s 57c  50%    59      8s 29c  
 Gold Bar                     *      6s 63c   6s 63c   7s 90c   8s 98c   9s 98c  50%    20       8s 2c  
 Medium Hide                  *      3s 11c        -   3s 56c   3s 11c   4s 51c  50%    20          0c  
-Bolt of Silk Cloth           *      6s 57c   6s 57c   6s 85c   7s 42c   8s 67c  50%    20          0c  
-Elemental Fire               *     28s 68c  28s 68c  37s 88c  36s 76c  47s 86c  50%    20          0c  
+Bolt of Silk Cloth           *      6s 57c   6s 57c   6s 85c   7s 42c   8s 66c  50%    20          0c  
+Elemental Fire               *     28s 68c  28s 68c  37s 87c  36s 76c  47s 85c  50%    20          0c  
 Wool Cloth                          1s 15c   1s 15c   1s 38c   1s 44c   1s 75c  85%   686     31g 13s  
 Waylaid Crate: Journeyman He       10s 55c  10s 55c  15s 62c  16s 20c  19s 74c  50%    38     15g 99s  slow
 Solid Stone                         1s 21c   1s 21c   1s 52c   1s 51c   1s 93c  50%   292      8g 45s  
 Copper Ore                           1s 8c    1s 8c   1s 21c   1s 23c   1s 54c  66%   136      4g 92s  
 Bronze Bar                          1s 28c   1s 28c   1s 47c   1s 69c   1s 87c  66%   130      3g 80s  
 Copper Bar                          1s 11c   1s 11c   1s 23c   1s 29c   1s 55c  66%    65      1g 89s  
-Frilled Lichen                     27s 77c  27s 77c  29s 17c  27s 81c  36s 86c  50%    20      2g 84s  
+Frilled Lichen                     27s 77c  27s 77c  29s 16c  27s 81c  36s 85c  50%    20      2g 84s  
 Tin Ore                              1s 6c    1s 6c   1s 40c   1s 51c   1s 77c  85%   101      2g 10s  
 Waylaid Crate: Artisan Fabri       75s 17c  75s 17c  88s 41c    1g 1s   1g 11s  50%    20      1g 66s  slow
 Medium Leather                         67c      67c      74c      85c      94c  50%    38     21s 16c  
@@ -51,7 +51,7 @@ item 249391                         1s 69c        -   1s 69c   1s 92c   2s 15c  
 item 2836                              60c        -      60c      69c      77c  50%    24          0c  
 Linen Cloth                            19c        -      19c      21c      24c  50%   121          0c  
 item 253664                         3s 76c        -   3s 76c   4s 27c   4s 75c  50%    20          0c  slow
-item 785                               68c        -      68c      77c      87c  50%    34          0c  
+item 785                               68c        -      68c      77c      86c  50%    34          0c  
 Stranglekelp                        1s 70c   1s 70c    2s 2c   2s 21c   2s 56c  50%    20        -97c  losing
 Goldthorn                           4s 12c   4s 12c   4s 24c   4s 71c   5s 37c  50%    20     -1s 82c  
 item 4625                            9s 9c        -    9s 9c  10s 43c  11s 49c  50%    20          0c  
@@ -59,9 +59,9 @@ Green Silk Pack                    47s 15c        -  47s 15c  51s 96c  59s 56c  
 Small Silk Pack                    16s 68c        -  16s 68c  18s 81c   21s 7c  50%    20     -4s 46c  slow
 Khadgar's Whisker                   3s 47c   3s 89c   3s 47c   3s 77c   4s 39c  50%    20        -18c  
 Strange Dust                           84c      84c      93c      95c   1s 19c  50%    20     -15s 7c  losing
-Waylaid Crate: Expert Fabric       10s 59c  10s 59c  48s 39c  54s 72c  61s 13c  50%    20    -30s 84c  losing, slow
+Waylaid Crate: Expert Fabric       10s 59c  10s 59c  48s 39c  54s 72c  61s 12c  50%    20    -30s 84c  losing, slow
 Sungrass                           12s 17c      13s  12s 17c  13s 68c  15s 38c  50%    20    -35s 24c  losing
-Blackmaw Pouch                     39s 40c        -  39s 40c  47s 59c  49s 77c  50%    20     -1g 11s  
+Blackmaw Pouch                     39s 40c        -  39s 40c  47s 59c  49s 78c  50%    20     -1g 11s  
 Stranglevine                       11s 29c        -  11s 29c  12s 60c  14s 27c  50%    20     -3g 31s  losing
 
 Time on item pages (last 14 days): earnings per minute, and refreshes to stay with nothing to buy
