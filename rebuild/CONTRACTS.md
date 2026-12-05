@@ -95,7 +95,7 @@ The only thing saved during play. Append-only. Every fact has:
 |---|---|---|
 | `session` | `machine`, `addon_version`, `plan_id`, `start` / `end` | AH open and close (gives AH time) |
 | `seen` | `item`, `tiers` (others' only, cheapest 20), `total?` (every unit listed, all sellers) | a `listings` observation, at most once per item per 60 s |
-| `attempt` | `item`, `qty_asked`, `buy_pct`, `max`, `plan_max`, `live_cap`, `exp?`, `arm?` | a `quote` action |
+| `attempt` | `item`, `qty_asked`, `buy_pct`, `max`, `plan_max`, `live_cap`, `list_age` (seconds old the list was), `exp?`, `arm?` | a `quote` action |
 | `bought` / `lost` | `attempt`, `qty`, `total`, `reason?` | a `buy_result` |
 | `posted` | `item`, `qty`, `price`, `deposit`, `exp?`, `arm?` | a successful `post_result` |
 | `sold` | `mail_id`, `item`, `qty`, `gross`, `cut`, `deposit_back` | a `mail` row, once per `mail_id` |
@@ -134,6 +134,7 @@ One file, loaded at login. The same file on every machine.
 | `ceiling` | the most any max may be: fair after the cut less the margin, and at most 90% of TSM's sale average. A max typed in game is capped by it too |
 | `min_qty` | fewest cheap units worth a quote |
 | `buy_pct` | share of cheap units to ask for |
+| `list_age` | optional: most seconds old a list may be when quoted, held to 1 to 5 (default 2); older lists are refreshed first |
 | `sell_per_day` | units the player sells per day (own data, else region share) |
 | `market_per_day` | units the whole market sells per day (TSM region sold/day); sets how deep a tier the sell price can sit behind |
 | `hold_limit` | most units to hold (about one day of sales); above it, don't buy |
@@ -144,7 +145,7 @@ One file, loaded at login. The same file on every machine.
 
 **Suggestions:** `suggest.star` (items you made money on in the last 30 days but don't have starred) and `suggest.unstar` (starred items the plan turned off, with why). They're listed in the plan's report; nothing stars or unstars on its own.
 
-**Loop:** `loop.status` and `loop.status_at` (the agents' latest line, from `sync/loop/status.json`) and `loop.exp`, the one running experiment from `sync/loop/experiment.json`: `id`, `name`, `setting` (`buy_pct` or `sell_markup`), `items` or `all`, `arms` (`name`, `value`, `weight`, `tries`, `score`, `p_best`), `leader`, `decided`. Each buy try or post on an item in it uses one arm, picked by weight from a hash of the machine, experiment, plan and a counter that moves only when a try or post is sent, so the window and the key agree. The core holds arms to Buy % 0.10 to 0.95 and at most 10% over the usual post price, whatever the plan says; the max never changes. The addon shows it under Details. See `LOOP.md`.
+**Loop:** `loop.status` and `loop.status_at` (the agents' latest line, from `sync/loop/status.json`) and `loop.exp`, the one running experiment from `sync/loop/experiment.json`: `id`, `name`, `setting` (`buy_pct`, `sell_markup` or `list_age`), `items` or `all`, `arms` (`name`, `value`, `weight`, `tries`, `score`, `p_best`), `leader`, `decided`. Each buy try or post on an item in it uses one arm, picked by weight from a hash of the machine, experiment, plan and a counter that moves only when a try or post is sent, so the window and the key agree. A `list_age` arm counts as a buy try and only changes how fresh a list must be to quote on (scored on units won per try like `buy_pct`). The core holds arms to Buy % 0.10 to 0.95, list age 1 to 5 s and at most 10% over the usual post price, whatever the plan says; the max never changes. The addon shows it under Details. See `LOOP.md`.
 
 ## 6. Rules the core enforces live (not in the plan)
 

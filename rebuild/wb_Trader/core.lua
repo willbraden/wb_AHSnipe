@@ -39,6 +39,8 @@ local K = {
   ARM_BUY_MIN = 0.10,      -- experiments: Buy % arms are held to this range, whatever the plan says
   ARM_BUY_MAX = 0.95,
   ARM_MARKUP_MAX = 0.10,   -- experiments: a post can go at most 10% over the usual price
+  ARM_AGE_MIN = 1,         -- experiments and plan: a list may be quoted from when 1 to 5 s old
+  ARM_AGE_MAX = 5,
   PRESS_FOLD = 10,         -- repeats of the same press outcome within this many seconds fold into one fact
   AH_CUT = 0.05,
   BAIT_UNITS = 20,         -- selling: the cheapest units of others that don't set the price
@@ -152,7 +154,8 @@ local function Holding(st, item) return (st.bags[item] and st.bags[item].count) 
 -- hash of the machine, the experiment, the plan and a counter that only moves when a try or
 -- post is sent. So the window and the key always agree on the arm. Arms can only change
 -- the Buy % or raise a post price, inside the K limits above; never the max.
-local SETTING_KIND = { buy_pct = "buy", sell_markup = "sell" }
+-- list_age arms count as buy tries (the same counter), so a try is one quote either way.
+local SETTING_KIND = { buy_pct = "buy", sell_markup = "sell", list_age = "buy" }
 
 local function Hash(s, n)
   local h = 2166136261
@@ -187,6 +190,7 @@ end
 
 function Core.ArmValue(a, kind)
   local v = tonumber(a and a.value) or 0
+  if kind == "age" then return math.max(K.ARM_AGE_MIN, math.min(K.ARM_AGE_MAX, v)) end
   if kind == "buy" then return math.max(K.ARM_BUY_MIN, math.min(K.ARM_BUY_MAX, v)) end
   return math.max(0, math.min(K.ARM_MARKUP_MAX, v))
 end
@@ -199,13 +203,24 @@ local function BuyPct(st, item)
     return math.min(pi.test_buy_pct, 0.95)
   end
   local arm = Core.Arm(st, item, "buy")
-  if arm then return Core.ArmValue(arm, "buy"), arm end
+  if arm and st.plan.loop.exp.setting == "buy_pct" then return Core.ArmValue(arm, "buy"), arm end
   local pct = (pi and pi.buy_pct) or st.plan.default_buy_pct or 0.5
   local s = st.session[item]
   if s and s.tries >= K.BACKOFF_TRIES and s.wins / s.tries < K.BACKOFF_WIN then pct = pct / 2 end
   return math.min(pct, 0.95)
 end
 Core.BuyPct = BuyPct
+
+-- How old (seconds) a commodity list may be when the core quotes on it, and the arm when an
+-- experiment set it. Plan value or arm, held to ARM_AGE_MIN..ARM_AGE_MAX; else QUOTE_FRESH.
+local function QuoteFresh(st, item)
+  local arm = Core.Arm(st, item, "buy")
+  if arm and st.plan.loop.exp.setting == "list_age" then return Core.ArmValue(arm, "age"), arm end
+  local pi = PlanItem(st, item)
+  if pi and tonumber(pi.list_age) then return Core.ArmValue({ value = pi.list_age }, "age") end
+  return K.QUOTE_FRESH
+end
+Core.QuoteFresh = QuoteFresh
 
 local function Busy(st)
   if st.queue_busy then return "the AH is busy" end
@@ -335,7 +350,7 @@ local function DecideCommodity(st)
   if want < 1 then
     return { kind = "search", item = item }, D("Refresh " .. Name(st, item), "stop", afford < 1 and "Can't afford it" or "Too few to buy")
   end
-  if st.t - L.t > K.QUOTE_FRESH then
+  if st.t - L.t > QuoteFresh(st, item) then
     return { kind = "search", item = item, fresh_check = true },
       D("Refresh " .. Name(st, item), "idle", units .. " under max; checking they're still there")
   end
@@ -473,9 +488,9 @@ function Core.Deal(st)
     if tr.price <= m then d.units = d.units + tr.qty else break end
   end
   d.state = d.units == 0 and "none" or (d.units < d.min_qty and "bait" or "deal")
-  -- A list older than QUOTE_FRESH (or marked stale after a buy result) gets re-checked
+  -- A list older than QuoteFresh (or marked stale after a buy result) gets re-checked
   -- before any quote, so it isn't a buy yet.
-  if d.state == "deal" and st.t - (L.t or 0) > K.QUOTE_FRESH then d.state = "checking" end
+  if d.state == "deal" and st.t - (L.t or 0) > QuoteFresh(st, item) then d.state = "checking" end
   return d
 end
 
@@ -782,6 +797,7 @@ local function Press(st, obs, out)
     local pi = PlanItem(st, action.item)
     local _, live = Core.EffectiveMax(st, action.item, st.listings[action.item].tiers)
     local pct, arm = BuyPct(st, action.item)
+    arm = arm or select(2, QuoteFresh(st, action.item))
     st.attempt = Fact(st, out, "attempt", { item = action.item, qty_asked = action.qty, buy_pct = pct,
       max = action.max, plan_max = pi and pi.max, live_cap = live,
       list_age = math.floor((st.t - st.listings[action.item].t) * 100 + 0.5) / 100,

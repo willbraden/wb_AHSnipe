@@ -730,6 +730,94 @@ Core.step(st, tbl({"kind": "listings", "item": 101, "t": 2.5, "tiers": SELL_TIER
 a, _, _ = press(st, 3)
 check(a["kind"] == "post" and a["price"] == int(229 * 1.10), f"baseline markup capped: {a}")
 
+# 25. List age (list_age): a list older than the item's limit is refreshed before a quote,
+# a fresh one is quoted, the window agrees, nothing goes out while queued, arms and plan
+# values are held to ARM_AGE_MIN..ARM_AGE_MAX, and the attempt carries the arm and the age.
+def age_try(st, age):
+    Core.step(st, tbl({"kind": "screen", "view": "commodity", "item": 101, "t": 2}))
+    Core.step(st, tbl({"kind": "listings", "item": 101, "t": 10, "tiers": TIERS30}))
+    _, d0 = Core.step(st, tbl({"kind": "tick", "t": 10 + age}))[:2]
+    a, _, f = press(st, 10 + age)
+    return a, py(d0), py(Core.Deal(st)), f
+
+st = fresh()
+st.plan["items"][101]["list_age"] = 4
+a, d0, deal, _ = age_try(st, 3)
+check(a["kind"] == "quote" and d0["next"].startswith("Quote") and deal["state"] == "deal",
+      f"plan list_age 4: a 3 s list is quoted: {a} {d0} {deal}")
+st = fresh()
+st.plan["items"][101]["list_age"] = 4
+a, d0, deal, _ = age_try(st, 4.5)
+check(a["kind"] == "search" and a.get("fresh_check") and d0["next"].startswith("Refresh") and deal["state"] == "checking",
+      f"plan list_age 4: a 4.5 s list is refreshed first: {a} {d0} {deal}")
+st = fresh()
+a, _, _, _ = age_try(st, K.QUOTE_FRESH + 0.5)
+check(a["kind"] == "search", f"no list_age: QUOTE_FRESH still applies: {a}")
+for v, want in ((0.2, K.ARM_AGE_MIN), (30, K.ARM_AGE_MAX), (-4, K.ARM_AGE_MIN), (3, 3)):
+    st = fresh()
+    st.plan["items"][101]["list_age"] = v
+    check(Core.QuoteFresh(st, 101) == want, f"plan list_age {v} held to {want}: {Core.QuoteFresh(st, 101)}")
+check(K.ARM_AGE_MIN == 1 and K.ARM_AGE_MAX == 5, "list age limits are 1 to 5 s")
+
+st = exp_state([{"name": "1s", "value": 1, "weight": 1}, {"name": "3s", "value": 3, "weight": 1}], setting="list_age")
+pct_plain = Core.BuyPct(fresh(), 101)
+check(Core.BuyPct(st, 101) == pct_plain, f"a list_age arm never changes the Buy %: {Core.BuyPct(st, 101)} {pct_plain}")
+seen = set()
+for n in range(30):
+    st.exp_n.buy = n
+    arm = Core.Arm(st, 101, "buy")
+    v, arm2 = Core.QuoteFresh(st, 101)
+    seen.add(arm.name)
+    check(arm2 and arm2.name == arm.name and v == arm.value, f"arm {arm.name} sets the list age: {v}")
+check(seen == {"1s", "3s"}, f"both list age arms used: {seen}")
+st = exp_state([{"name": "big", "value": 60, "weight": 1}, {"name": "neg", "value": -3, "weight": 1}], setting="list_age")
+vals = set()
+for n in range(30):
+    st.exp_n.buy = n
+    vals.add(Core.QuoteFresh(st, 101)[0])
+check(vals <= {K.ARM_AGE_MIN, K.ARM_AGE_MAX} and len(vals) == 2, f"list age arms held to 1..5: {vals}")
+# Same arm on screen and on the key; the attempt names it with the age it quoted on.
+for age in (0.5, 2.5, 4):
+    st = exp_state([{"name": "1s", "value": 1, "weight": 1}, {"name": "3s", "value": 3, "weight": 1}], setting="list_age")
+    for n in range(12):
+        st.exp_n.buy = n
+        arm = Core.Arm(st, 101, "buy")
+        t0 = 10 + 20 * n
+        Core.step(st, tbl({"kind": "screen", "view": "commodity", "item": 101, "t": t0}))
+        Core.step(st, tbl({"kind": "listings", "item": 101, "t": t0, "tiers": TIERS30}))
+        _, d0 = Core.step(st, tbl({"kind": "tick", "t": t0 + age}))[:2]
+        a, _, f = press(st, t0 + age)
+        d0 = py(d0)
+        if age <= arm.value:
+            att = [x for x in f if x["kind"] == "attempt"]
+            check(a["kind"] == "quote" and d0["next"].startswith("Quote") and att and att[0]["arm"] == arm.name
+                  and att[0]["exp"] == "e1" and att[0]["list_age"] == age, f"age {age} arm {arm.name}: quote {a} {att}")
+            Core.step(st, tbl({"kind": "buy_result", "item": 101, "qty": 0, "total": 0, "ok": False, "t": t0 + age + 0.1}))
+        else:
+            check(a["kind"] == "search" and d0["next"].startswith("Refresh") and st.exp_n.buy == n,
+                  f"age {age} arm {arm.name}: refresh, counter still: {a} {d0}")
+        st.inflight = None
+# Never sends while queued, with a list_age arm.
+st = exp_state([{"name": "1s", "value": 1, "weight": 1}, {"name": "3s", "value": 3, "weight": 1}], setting="list_age")
+Core.step(st, tbl({"kind": "screen", "view": "commodity", "item": 101, "t": 2}))
+Core.step(st, tbl({"kind": "listings", "item": 101, "t": 10, "tiers": TIERS30}))
+Core.step(st, tbl({"kind": "queue", "state": "queued", "t": 10}))
+for age in (0.2, 3, 6):
+    a, d, _ = press(st, 10 + age)
+    check(a["kind"] == "none" and d["tone"] == "wait", f"queued with list_age arm: {a} {d}")
+# Random play with a list_age experiment keeps every safety rule.
+AGE_EXP_PLAN = copy.deepcopy(PLAN)
+AGE_EXP_PLAN["plan_id"] = "aexp"
+AGE_EXP_PLAN["loop"] = {"exp": {"id": "wildage", "name": "Wild age", "setting": "list_age", "all": True,
+                                "arms": [{"name": "0s", "value": 0, "weight": 1}, {"name": "99s", "value": 99, "weight": 1}]}}
+total = dict(acted_without_press=0, sends_while_busy=0, over_max=0, errors=0, took_all=0, over_hold=0, under_floor=0, posts=0, facts=0)
+for seed in range(6):
+    r = random_play(300 + seed, 2000, AGE_EXP_PLAN)
+    for k in total:
+        total[k] += r[k]
+for k in ("acted_without_press", "sends_while_busy", "over_max", "errors", "took_all", "over_hold", "under_floor"):
+    check(total[k] == 0, f"random play with list_age arms: {k} = {total[k]}")
+
 for msg in failures:
     print("FAIL", msg)
 print("all passed" if not failures else f"{len(failures)} failed")

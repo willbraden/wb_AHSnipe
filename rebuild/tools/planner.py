@@ -81,7 +81,8 @@ BUY_PCT_TESTS = [
 # (one status line). The planner scores each arm from the facts, sets arm weights (more tries
 # for arms likely to be best) and puts it all in plan["loop"]. The core holds every arm to
 # hard limits of its own, so a bad file can't do more than these ranges allow.
-LOOP_SETTINGS = {"buy_pct": (0.10, 0.95), "sell_markup": (0.0, 0.10)}
+# list_age: seconds old a commodity list may be when the core quotes on it (the core clamps too).
+LOOP_SETTINGS = {"buy_pct": (0.10, 0.95), "sell_markup": (0.0, 0.10), "list_age": (1, 5)}
 ARM_FLOOR = 0.10       # every arm keeps at least this share of tries while it runs
 ARM_EQUAL_UNTIL = 10   # tries each arm needs before weights move off equal
 SURE = 0.95            # chance of being best that counts as a result
@@ -142,10 +143,10 @@ def valid_experiment(e):
 
 
 def arm_results(facts, e):
-    """Per arm: the score of each try (buy: units won; sell: 1 + markup if it didn't expire, else 0)."""
+    """Per arm: the score of each try (buy_pct, list_age: units won; sell: 1 + markup if it didn't expire, else 0)."""
     per = {a["name"]: [] for a in e["arms"]}
     value = {a["name"]: a["value"] for a in e["arms"]}
-    if e["setting"] == "buy_pct":
+    if e["setting"] in ("buy_pct", "list_age"):
         won = {}
         for f in facts:
             if f.get("kind") == "bought" and f.get("attempt"):
@@ -541,6 +542,9 @@ def build_plan(facts, tsm, tsm_as_of=None, now=None, sync_dir=None):
     for i, v in base.get("sell_markup", {}).items():
         if i in plan_items and v > 0:
             plan_items[i]["sell_markup"] = round(v, 3)
+    for i, v in base.get("list_age", {}).items():
+        if i in plan_items:
+            plan_items[i]["list_age"] = round(v, 2)
 
     for test in BUY_PCT_TESTS:
         if now < test["until"]:

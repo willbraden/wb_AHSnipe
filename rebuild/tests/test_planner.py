@@ -252,5 +252,33 @@ try:
 finally:
     shutil.rmtree(tmp)
 
+# list_age experiments: valid from 1 to 5 s, scored on units won per try, baseline clamped.
+age_exp = {"id": "e3", "name": "List age", "setting": "list_age", "items": [7], "status": "running",
+           "arms": [{"name": "1s", "value": 1}, {"name": "3s", "value": 3}]}
+ve = planner.valid_experiment(age_exp)
+check(ve and ve["setting"] == "list_age", f"list_age experiment is valid: {ve}")
+check(planner.valid_experiment({**age_exp, "arms": [{"name": "0s", "value": 0}, {"name": "3s", "value": 3}]}) is None
+      and planner.valid_experiment({**age_exp, "arms": [{"name": "9s", "value": 9}, {"name": "3s", "value": 3}]}) is None,
+      "list_age arms outside 1..5 s are refused")
+a1 = F(NOW - H, "attempt", item=7, qty_asked=5, buy_pct=0.5, exp="e3", arm="1s", list_age=0.8)
+a2 = F(NOW - H + 1, "attempt", item=7, qty_asked=5, buy_pct=0.5, exp="e3", arm="3s", list_age=2.6)
+won = F(NOW - H + 0.5, "bought", attempt=a1["id"], item=7, qty=4, total=400)
+per = planner.arm_results([a1, a2, won], ve)
+check(per == {"1s": [4], "3s": [0]}, f"list_age arms scored on units won: {per}")
+tmp = tempfile.mkdtemp()
+try:
+    sync_dir = os.path.join(tmp, "sync")
+    os.makedirs(os.path.join(sync_dir, "loop"))
+    with open(os.path.join(sync_dir, "loop", "baseline.json"), "w") as fh:
+        json.dump({"list_age": {"7": 9}}, fh)
+    check(planner.read_baseline(sync_dir) == {"list_age": {7: 5}}, f"baseline list_age clamped: {planner.read_baseline(sync_dir)}")
+    factlog.write_facts(base, sync_dir)
+    planner.main(["--sync", sync_dir, "--now", str(NOW)])
+    with open(os.path.join(sync_dir, "plans", "latest.json")) as fh:
+        p7 = planner.int_keys(json.load(fh))["items"][7]
+    check(p7.get("list_age") == 5, f"baseline list_age goes in the plan: {p7}")
+finally:
+    shutil.rmtree(tmp)
+
 print("all passed" if not failures else f"{len(failures)} failed")
 sys.exit(1 if failures else 0)
