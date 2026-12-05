@@ -363,5 +363,18 @@ for k in ("press_only", "busy_sends", "over_max", "errors"):
     check(totals[k] == 0, f"random play: {k} = {totals[k]}")
 check(totals["buys"] > 20 and totals["posts"] > 5, f"random play did enough to judge: {totals}")
 
+# ---------------------------------------------------------------- 8. mail with a stack count in the name
+L, ns = new_game(8)
+G = L.globals()
+L.execute('SIM.inbox = { { kind = "expired", name = "Runecloth (44)", qty = 44, days = 29 },'
+          ' { kind = "seller", name = "Wool Cloth", qty = 5, bid = 500, deposit = 10, consignment = 25, days = 29.5 } }')
+G.FIRE("MAIL_SHOW")
+G.FIRE("MAIL_INBOX_UPDATE")
+exp = [f for f in facts(L) if f.kind == "expired"]
+sold = [f for f in facts(L) if f.kind == "sold"]
+check(exp and exp[0].item == 302 and exp[0].mail_id.startswith("mailx:Runecloth (44)|"),
+      f"expired mail with a count gets its id, key unchanged: {exp and (exp[0].item, exp[0].mail_id)}")
+check(sold and sold[0].item == 303, f"sold mail id from its name: {sold and sold[0].item}")
+
 print("all passed" if not failures else f"{len(failures)} failed")
 sys.exit(1 if failures else 0)

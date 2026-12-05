@@ -690,6 +690,8 @@ def main(argv=None):
     ap.add_argument("--now", type=int)
     a = ap.parse_args(argv)
     facts = factlog.load_facts(a.sync)
+    names = read_names(*a.names)
+    factlog.fill_mail_items(facts, names)  # mails with only a name get their item id
     tsm, tsm_as_of = read_tsm(a.tsm or os.path.join(a.sync, "tsm", "AppData.lua"))
     if not tsm and a.snapshot:
         tsm, tsm_as_of = read_snapshot(a.snapshot)
@@ -699,7 +701,6 @@ def main(argv=None):
     for name in (f"plan-{plan['plan_id']}.json", "latest.json"):
         with open(os.path.join(d, name), "w", encoding="utf-8", newline="\n") as fh:
             json.dump(plan, fh, indent=1, sort_keys=True)
-    names = read_names(*a.names)
     with open(os.path.join(d, "report.txt"), "w", encoding="utf-8", newline="\n") as fh:
         fh.write(report_text(plan, report, names))
     if a.out_lua:

@@ -15,6 +15,7 @@ import argparse
 import datetime
 import json
 import os
+import re
 import sys
 
 import luadata
@@ -128,6 +129,57 @@ def write_facts(facts, sync_dir, file_name=None):
             for f in rows:
                 out.write(json.dumps(f, separators=(",", ":"), sort_keys=True) + "\n")
     return sum(len(r) for r in by_file.values())
+
+
+# ---------------------------------------------------------------- mail item ids
+
+
+def base_name(name):
+    """An item name without the stack count some mail subjects add ("Runecloth (44)")."""
+    return re.sub(r" \(\d+\)$", "", name or "")
+
+
+def mail_name(f):
+    """The item name of a sold or expired fact: its own name, else the one in its mail_id."""
+    if f.get("name"):
+        return base_name(f["name"])
+    mid = f.get("mail_id") or ""
+    for prefix, fields in (("mail:", 3), ("mailx:", 2)):
+        if mid.startswith(prefix):
+            parts = mid[len(prefix):].rsplit("|", fields)
+            return base_name(parts[0]) if len(parts) == fields + 1 else None
+    return None
+
+
+def fill_mail_items(facts, names):
+    """Sold and expired facts with no item id get one from the item name: the only id
+    with that name in the name cache, else (several ids share it) the one whose oldest
+    unmatched earlier post fits. Mails with an id use up their item's posts first.
+    Changes the facts in place (not the files) and returns how many it filled."""
+    ids = {}
+    for i, n in (names or {}).items():
+        ids.setdefault(base_name(n), set()).add(i)
+    posts = sorted((f for f in facts if f.get("kind") == "posted" and f.get("item")), key=lambda f: f["t"])
+    used = set()
+
+    def take(cands, t):
+        for p in posts:
+            if p["id"] not in used and p["item"] in cands and p["t"] <= t:
+                used.add(p["id"])
+                return p["item"]
+        return None
+
+    filled = 0
+    for f in sorted((f for f in facts if f.get("kind") in ("sold", "expired")), key=lambda f: f.get("t") or 0):
+        if f.get("item"):
+            take({f["item"]}, f.get("t") or 0)
+            continue
+        cands = ids.get(mail_name(f)) or set()
+        item = next(iter(cands)) if len(cands) == 1 else take(cands, f.get("t") or 0)
+        if item:
+            f["item"] = item
+            filled += 1
+    return filled
 
 
 # ---------------------------------------------------------------- the basis

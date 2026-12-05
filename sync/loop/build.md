@@ -1,3 +1,3 @@
 # Code for the Builder (best first, one short spec each)
 
-1. Item ids on sale and expired mails (idea 7). 35 sold and 19 expired mails have no item id. When the invoice has no id, match the item name to the item cache (names seen in facts), else to the oldest unmatched post with that name. Write the id into the sale/expired fact; add a test with a name-only mail. Needed so per-item profit and sell-through (used to judge sell_markup) don't undercount.
+1. Rest of idea 7: the name cache filled 15 of 54 id-less mails (data as of 12-05). The other 39 are items wb_AHSnipe/wb_Trader never saw (Arthas' Tears, Ironfeather, Small Glimmering Shard, gear). Pass TSM's names (import_v1.tsm_names on TradeSkillMaster.lua, PC only) into planner --names in sync.py so those get ids too.

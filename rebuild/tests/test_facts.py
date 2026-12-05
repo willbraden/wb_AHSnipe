@@ -235,5 +235,23 @@ try:
 finally:
     shutil.rmtree(tmp)
 
+# Mail item ids from names: unique name -> id; a shared name -> the oldest unmatched post.
+mf = [
+    {"id": "x:1", "t": 10, "kind": "posted", "item": 7, "qty": 5, "price": 1},
+    {"id": "x:2", "t": 11, "kind": "posted", "item": 8, "qty": 5, "price": 1},
+    {"id": "x:3", "t": 12, "kind": "posted", "item": 7, "qty": 5, "price": 1},
+    {"id": "x:4", "t": 20, "kind": "expired", "item": 7, "qty": 5, "mail_id": "mailx:Ring|5|0"},
+    {"id": "x:5", "t": 30, "kind": "expired", "qty": 5, "mail_id": "mailx:Ring (5)|5|0"},
+    {"id": "x:6", "t": 31, "kind": "sold", "qty": 5, "mail_id": "mail:Ring|5|50|0"},
+    {"id": "x:7", "t": 32, "kind": "sold", "qty": 2, "name": "Silk Cloth", "mail_id": "mail:Silk Cloth|2|20|0"},
+    {"id": "x:8", "t": 33, "kind": "expired", "qty": 1, "mail_id": "mailx:Mystery|1|0"},
+]
+n = factlog.fill_mail_items(mf, {7: "Ring", 8: "Ring", 9: "Silk Cloth"})
+got = {f["id"]: f.get("item") for f in mf if f["kind"] != "posted"}
+check(n == 3 and got == {"x:4": 7, "x:5": 8, "x:6": 7, "x:7": 9, "x:8": None},
+      f"mail ids from names and posts: {n} {got}")
+check(factlog.mail_name({"mail_id": "mail:A|B|1|2|3"}) == "A|B" and factlog.mail_name({"mail_id": "tsm:1|2|3"}) is None,
+      "mail names come from the mail key")
+
 print("all passed" if not failures else f"{len(failures)} failed")
 sys.exit(1 if failures else 0)

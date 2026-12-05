@@ -191,18 +191,21 @@ local function ScanMail()
     if info[1] and info[2] == "seller" and sent then
       local name, bid, deposit, consignment = info[3], info[5] or 0, info[7] or 0, info[8] or 0
       local qty = tonumber(info[12]) or 1
-      local id = IdFromName(name)
+      local base = name and name:gsub(" %(%d+%)$", "")
+      local id = IdFromName(base)
       if name and bid > 0 then
         rows[#rows + 1] = { mail_id = "mail:" .. name .. "|" .. qty .. "|" .. bid .. "|" .. math.floor(sent / 600),
-          type = "sold", item = id, qty = qty, gross = bid, cut = consignment, deposit = deposit, sent = sent }
+          type = "sold", item = id, name = base, qty = qty, gross = bid, cut = consignment, deposit = deposit, sent = sent }
       end
     elseif info[1] and not info[2] and sent then
       local subject = select(4, GetInboxHeaderInfo(i))
       local name = ExpiredName(subject)
       if name then
         local _, itemID, _, count = GetInboxItem(i, 1)
+        -- Expired subjects can carry a stack count ("Runecloth (44)"); look up the name without it.
+        local base = name:gsub(" %(%d+%)$", "")
         rows[#rows + 1] = { mail_id = "mailx:" .. name .. "|" .. (count or 0) .. "|" .. math.floor(sent / 600),
-          type = "expired", item = itemID or IdFromName(name), qty = count or 0, sent = sent }
+          type = "expired", item = itemID or IdFromName(base), name = base, qty = count or 0, sent = sent }
       end
     end
   end

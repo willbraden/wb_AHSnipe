@@ -818,6 +818,22 @@ for seed in range(6):
 for k in ("acted_without_press", "sends_while_busy", "over_max", "errors", "took_all", "over_hold", "under_floor"):
     check(total[k] == 0, f"random play with list_age arms: {k} = {total[k]}")
 
+# 26. A mail with only a name gets its item id from the name cache (stack count stripped),
+# leaves the cost basis like any sale, and keeps the name when no id is found.
+st = sell_state()
+st.names = tbl({101: "Thick Leather", 102: "Runecloth", 103: "Twin", 104: "Twin"})
+rows = [{"mail_id": "mail:Thick Leather|20|4580|1", "type": "sold", "name": "Thick Leather", "qty": 20,
+         "gross": 4580, "cut": 229, "deposit": 40, "sent": 1},
+        {"mail_id": "mailx:Runecloth (44)|44|1", "type": "expired", "name": "Runecloth (44)", "qty": 44, "sent": 1},
+        {"mail_id": "mailx:Twin|3|1", "type": "expired", "name": "Twin", "qty": 3, "sent": 1},
+        {"mail_id": "mail:Nobody|1|10|1", "type": "sold", "name": "Nobody", "qty": 1, "gross": 10, "cut": 0, "sent": 1}]
+_, _, f1 = Core.step(st, tbl({"kind": "mail", "t": 5, "rows": rows}))
+f1 = py(f1)
+check([x.get("item") for x in f1] == [101, 102, None, None], f"name-only mails get ids: {f1}")
+check(f1[2].get("name") == "Twin" and f1[3].get("name") == "Nobody" and "name" not in f1[0],
+      f"unresolved mails keep their name: {f1}")
+check(st.costs[101].units == 38, f"a name-only sale leaves the cost basis: {st.costs[101].units}")
+
 for msg in failures:
     print("FAIL", msg)
 print("all passed" if not failures else f"{len(failures)} failed")

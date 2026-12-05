@@ -713,16 +713,34 @@ end
 
 -- Mail: sales and expired auctions, each counted once by its mail_id.
 -- A sale takes its units out of the cost basis at the average cost.
+-- An item id from a mail's item name (without a "(44)" stack count), when exactly one
+-- item in the name cache has that name.
+function Core.ItemByName(st, name)
+  if type(name) ~= "string" then return nil end
+  name = name:gsub(" %(%d+%)$", "")
+  local found
+  for id, n in pairs(st.names or {}) do
+    if n == name then
+      if found and found ~= id then return nil end
+      found = id
+    end
+  end
+  return found
+end
+
 function Apply.mail(st, obs, out)
   for _, r in ipairs(obs.rows or {}) do
     if r.mail_id and not st.mail_seen[r.mail_id] then
       local f
+      local item = r.item or Core.ItemByName(st, r.name)
       if r.type == "sold" then
-        f = { kind = "sold", mail_id = r.mail_id, item = r.item, qty = r.qty, gross = r.gross, cut = r.cut,
+        f = { kind = "sold", mail_id = r.mail_id, item = item, qty = r.qty, gross = r.gross, cut = r.cut,
           deposit_back = r.deposit }
       elseif r.type == "expired" then
-        f = { kind = "expired", mail_id = r.mail_id, item = r.item, qty = r.qty }
+        f = { kind = "expired", mail_id = r.mail_id, item = item, qty = r.qty }
       end
+      -- Still no id: keep the name, so the planner can match it later.
+      if f and not item and r.name then f.name = r.name end
       if f then
         f.t = st.t
         Core.Account(st.costs, st.mail_seen, f)

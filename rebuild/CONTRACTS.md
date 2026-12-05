@@ -41,7 +41,7 @@ Every observation has `kind` and `t` (time). The core never reads the game itsel
 | `post_result` | `item`, `slot`, `qty`, `price`, `deposit`, `ok`, `reason?` | an auction post finished |
 | `bags` | `items: [{item, count, deposit_each, stacks: [{slot, count}]}]` (`deposit_each`: the 12 hour deposit per unit) | bag contents changed (only items the plan knows) |
 | `gold` | `copper` | the player's money changed |
-| `mail` | `rows: [{mail_id, type (sold, expired), item, qty, gross?, cut?, deposit?, sent}]` | the mailbox was read. The shell makes `mail_id` from sender, subject, item, qty and sent time, so the same mail always gets the same id on any machine |
+| `mail` | `rows: [{mail_id, type (sold, expired), item?, name, qty, gross?, cut?, deposit?, sent}]` | the mailbox was read. The shell makes `mail_id` from sender, subject, item, qty and sent time, so the same mail always gets the same id on any machine. `name` is the item name without a stack count; with no `item`, the core looks it up in the name cache (only when one id has that name) |
 | `tick` | (none) | about 4 times a second while the AH is open, so time-based rules can act |
 | `setting` | `name` (`max`), `item`, `value?` | the player typed their own max in the window (no value clears it) |
 | `held_back` | `action`, `item?` | the shell's edge check held an action back (nothing was sent), so the core stops waiting for its answer |
@@ -98,8 +98,8 @@ The only thing saved during play. Append-only. Every fact has:
 | `attempt` | `item`, `qty_asked`, `buy_pct`, `max`, `plan_max`, `live_cap`, `list_age` (seconds old the list was), `exp?`, `arm?` | a `quote` action |
 | `bought` / `lost` | `attempt`, `qty`, `total`, `reason?` | a `buy_result` |
 | `posted` | `item`, `qty`, `price`, `deposit`, `exp?`, `arm?` | a successful `post_result` |
-| `sold` | `mail_id`, `item`, `qty`, `gross`, `cut`, `deposit_back` | a `mail` row, once per `mail_id` |
-| `expired` | `mail_id`, `item`, `qty` | a `mail` row, once per `mail_id` |
+| `sold` | `mail_id`, `item` (or `name` when no id was found), `qty`, `gross`, `cut`, `deposit_back` | a `mail` row, once per `mail_id`. The planner fills a missing `item` in memory from the name cache (`--names`), else the oldest unmatched earlier post of the ids sharing that name (`factlog.fill_mail_items`) |
+| `expired` | `mail_id`, `item` (or `name`), `qty` | a `mail` row, once per `mail_id`; a missing `item` is filled like `sold` |
 | `press` | `key`, `action_kind`, `tone` | every press (folded: repeats of the same action within 10 s count up one fact) |
 | `setting` | `name`, `item?`, `value` | the player changes something (`max` per item, `stay`) |
 | `favorites` | `items` | the favorites list loaded and its items changed (so the planner can suggest stars) |
