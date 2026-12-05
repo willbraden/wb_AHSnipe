@@ -259,13 +259,12 @@ def run(machine, wow, remote, home, now=None, update_code=True, log=print):
     if os.path.exists(latest):
         with open(latest, encoding="utf-8") as fh:
             age_h = (now - (json.load(fh).get("built") or 0)) / 3600
-    # The agents' files (sync/loop/) newer than the plan: replan so the experiment reaches the game,
-    # even when an older copy of this script pulled them without counting them.
-    loop_dir = os.path.join(sync_dir, "loop")
-    if os.path.exists(latest) and os.path.isdir(loop_dir):
-        plan_t = os.path.getmtime(latest)
-        if any(os.path.getmtime(os.path.join(loop_dir, n)) > plan_t for n in os.listdir(loop_dir)):
-            inputs += 1
+    # The agents' files (sync/loop/) changed since the plan was built: replan so the experiment
+    # reaches the game, even when an older copy of this script pulled them without counting them.
+    if os.path.exists(latest):
+        with open(latest, encoding="utf-8") as fh:
+            if json.load(fh).get("loop_src") != planner.loop_digest(sync_dir):
+                inputs += 1
     planned = False
     if changed or inputs or age_h is None or age_h >= REPLAN_HOURS:
         planned = True

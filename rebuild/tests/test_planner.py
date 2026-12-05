@@ -237,6 +237,12 @@ try:
     with open(os.path.join(sync_dir, "plans", "latest.json")) as fh:
         p7 = planner.int_keys(json.load(fh))["items"][7]
     check(p7["buy_pct"] == 0.42 and p7["sell_markup"] == 0.1, f"baseline winners applied, clamped: {p7}")
+    with open(os.path.join(sync_dir, "plans", "latest.json")) as fh:
+        src = json.load(fh)["loop_src"]
+    check(src == planner.loop_digest(sync_dir), "plan records the loop files' fingerprint")
+    with open(os.path.join(sync_dir, "loop", "status.json"), "w") as fh:
+        json.dump({"line": "changed", "updated": NOW}, fh)
+    check(src != planner.loop_digest(sync_dir), "fingerprint changes with the loop files")
     # Out-of-range or broken experiment files are ignored.
     for bad in ({**exp, "arms": [{"name": "x", "value": 2.0}, {"name": "y", "value": 0.5}]},
                 {**exp, "setting": "max"}, {**exp, "arms": exp["arms"][:1]}, {**exp, "status": "done"}):

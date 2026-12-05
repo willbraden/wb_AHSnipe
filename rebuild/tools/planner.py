@@ -22,6 +22,7 @@ Plus the basis (what's held and its cost, across machines) and star suggestions.
 """
 import argparse
 import datetime
+import hashlib
 import json
 import math
 import os
@@ -99,6 +100,17 @@ def read_baseline(sync_dir):
             if str(item).isdigit() and isinstance(v, (int, float)):
                 out.setdefault(setting, {})[int(item)] = min(hi, max(lo, v))
     return out
+
+
+def loop_digest(sync_dir):
+    """A fingerprint of the agents' files, kept in the plan so the sync knows when they changed."""
+    d = os.path.join(sync_dir, "loop")
+    h = hashlib.sha1()
+    for name in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+        h.update(name.encode())
+        with open(os.path.join(d, name), "rb") as fh:
+            h.update(fh.read())
+    return h.hexdigest()
 
 
 def read_loop(sync_dir):
@@ -565,6 +577,7 @@ def build_plan(facts, tsm, tsm_as_of=None, now=None, sync_dir=None):
         "items": plan_items,
         "appear_hours": report_hours,  # cheap units showing up per minute watched, by hour
         "loop": loop_block(facts, sync_dir),  # the agents' status and running experiment
+        "loop_src": loop_digest(sync_dir) if sync_dir else None,
     }
     return plan, report
 
