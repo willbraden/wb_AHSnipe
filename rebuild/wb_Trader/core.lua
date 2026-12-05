@@ -35,6 +35,7 @@ local K = {
   BACKOFF_TRIES = 8,       -- session attempts before the win-rate back-off can apply
   BACKOFF_WIN = 0.15,      -- below this win rate, halve the Buy %
   SEEN_EVERY = 60,         -- seconds between "seen" facts for an item
+  LISTED_EVERY = 120,      -- seconds between "listed" facts (every favorite's lowest price and units)
   PRESS_FOLD = 10,         -- repeats of the same press outcome within this many seconds fold into one fact
   AH_CUT = 0.05,
   BAIT_UNITS = 20,         -- selling: the cheapest units of others that don't set the price
@@ -511,6 +512,16 @@ function Apply.favorites(st, obs, out)
     st.fav_key = key
     Fact(st, out, "favorites", { items = ids })
   end
+  -- Each favorite's lowest price and total units listed, every LISTED_EVERY, so units
+  -- listed and units leaving can be followed by hour and by day.
+  if #st.favorites > 0 and not (st.listed_at and st.t - st.listed_at < K.LISTED_EVERY) then
+    st.listed_at = st.t
+    local rows = {}
+    for _, r in ipairs(st.favorites) do
+      if r.item and r.qty then rows[#rows + 1] = { item = r.item, price = r.min_price, qty = r.qty } end
+    end
+    if #rows > 0 then Fact(st, out, "listed", { rows = rows }) end
+  end
 end
 
 -- The player set (or cleared, value = nil) their own max for an item.
@@ -533,7 +544,7 @@ function Apply.listings(st, obs, out)
     st.seen_at[obs.item] = st.t
     local keep = {}
     for i = 1, math.min(#tiers, 20) do keep[i] = { price = tiers[i].price, qty = tiers[i].qty } end
-    Fact(st, out, "seen", { item = obs.item, tiers = keep })
+    Fact(st, out, "seen", { item = obs.item, tiers = keep, total = obs.total })
   end
   Watch(st, obs.item, tiers, out)
   -- The answer to a 2-second check: if the qualifying units left before a quote could go

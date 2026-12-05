@@ -88,6 +88,11 @@ sel = calls(L, "SelectBrowseResult")
 # 301: max 150, cheapest 120 (20% under); 302: max 400, cheapest 450 (over); 303 is off.
 check(len(sel) == 1 and sel[0].args[1] == 301, f"press 2 jumps to 301: {[c.args[1] for c in sel]}")
 check(S.st.view == "commodity" and S.st.item == 301 and S.st.listings[301], "landed on 301 with listings")
+_seen = [f for f in G.wb_TraderFacts.rows.values() if f.kind == "seen" and f.item == 301]
+_book = sum(t.qty for t in L.eval("SIM.books[301]").values())
+check(_seen and _seen[-1].total == _book, f"seen carries every unit listed: {[f.total for f in _seen]} vs {_book}")
+_listed = [f for f in G.wb_TraderFacts.rows.values() if f.kind == "listed"]
+check(_listed and len(_listed[0].rows) >= 2, "favorites load writes a listed fact")
 win = G.wb_TraderWindow
 check(win.cardDone and win.cardDone._shown and not win.card._shown and win.ribbonDone._shown
       and not win.cardSelected._shown, "a Buy wears the completed card with its blue ribbon")
