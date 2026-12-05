@@ -1574,7 +1574,7 @@
    "v1.pc": 2619
   }
  },
- "built": 1796439300,
+ "built": 1796439313,
  "default_buy_pct": 0.5,
  "from_facts_until": 1796437447.951,
  "items": {
@@ -9894,7 +9894,7 @@
    "buy_pct": 0.5,
    "ceiling": 202960,
    "enabled": false,
-   "fair": 256372,
+   "fair": 256371,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 5.8,
@@ -12779,7 +12779,7 @@
   }
  },
  "margin": 0.2,
- "plan_id": "20261205-025500",
+ "plan_id": "20261205-025513",
  "stale_after_hours": 48,
  "suggest": {
   "star": [
