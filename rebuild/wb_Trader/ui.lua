@@ -202,6 +202,19 @@ local function Build()
   W.session = Text(W, "GameFontHighlight")
   W.stats = Text(W, "GameFontDisableSmall")
 
+  -- Details: the agent loop's status and the running experiment. Click to fold.
+  W.detailsBtn = CreateFrame("Button", nil, W)
+  W.detailsBtn:SetSize(120, 14)
+  W.detailsHead = Text(W.detailsBtn, "GameFontNormalSmall")
+  W.detailsHead:SetPoint("LEFT", 0, 0)
+  W.detailsBtn:SetScript("OnClick", function()
+    wb_TraderSettings.details = wb_TraderSettings.details == false
+    wb_Trader_Render()
+  end)
+  W.loopLine = Text(W, "GameFontDisableSmall")
+  W.testLine = Text(W, "GameFontDisableSmall")
+  W.nowLine = Text(W, "GameFontHighlightSmall")
+
   W:Hide()
   return W
 end
@@ -235,6 +248,38 @@ local function Band(w, look, state, detail)
 end
 
 local lastSell -- the last selling line that wasn't just "waiting"
+
+local function Ago(t)
+  local m = math.max(0, math.floor((time() - t) / 60))
+  if m < 60 then return m .. "m ago" end
+  if m < 48 * 60 then return math.floor(m / 60) .. "h ago" end
+  return math.floor(m / 1440) .. "d ago"
+end
+
+local function Short(s, n)
+  s = tostring(s or "")
+  return #s > n and (s:sub(1, n - 2) .. "..") or s
+end
+
+-- Three short lines: what the loop last said, the experiment and its leader, and the
+-- arm the next buy on this page will use.
+local function DetailLines(st, deal)
+  local loop = st.plan.loop
+  local e = loop and loop.exp
+  local a = "|cffffd100Loop|r  " .. Short(loop and loop.status or "no status yet", 34)
+  if loop and loop.status and loop.status_at then a = a .. ", " .. Ago(loop.status_at) end
+  local b = "|cffffd100Test|r  none running"
+  if e then
+    local names = {}
+    for _, x in ipairs(e.arms or {}) do names[#names + 1] = x.name end
+    local state = e.leader and (e.leader .. (e.decided and " won" or " leads")) or table.concat(names, " / ")
+    b = "|cffffd100Test|r  " .. Short(e.name, 22) .. ": " .. state
+  end
+  local c
+  local arm = deal and deal.view == "commodity" and Core.Arm(st, deal.item, "buy")
+  if arm then c = "|cffffd100Now|r   " .. arm.name .. " on this item" end
+  return a, b, c
+end
 
 function wb_Trader_Render()
   local w = W
@@ -285,9 +330,18 @@ function wb_Trader_Render()
   w.session:SetText("Session   " .. PlainCoins(st.session_profit))
   w.stats:SetText(tries > 0 and ("won |cffffd100%d|r of %d   %d units"):format(wins, tries, units) or "")
 
+  local open = wb_TraderSettings.details ~= false
+  w.detailsHead:SetText((open and "[-]" or "[+]") .. " Details")
+  local la, lb, lc = DetailLines(st, deal)
+  local lines = { { w.loopLine, la }, { w.testLine, lb }, { w.nowLine, lc } }
+  for _, l in ipairs(lines) do
+    l[1]:SetText(l[2] or "")
+    l[1]:SetShown(open and l[2] ~= nil)
+  end
+
   -- Width: fit the longest line, so nothing pokes out as numbers grow.
   local widest = 0
-  for _, f in ipairs({ w.state, w.detail, w.item, w.session, w.stats }) do
+  for _, f in ipairs({ w.state, w.detail, w.item, w.session, w.stats, w.loopLine, w.testLine, w.nowLine }) do
     if f:IsShown() and f.GetStringWidth then widest = math.max(widest, (f:GetStringWidth() or 0) + ((f == w.state or f == w.detail) and 36 or 0)) end
   end
   for _, pair in ipairs({ { w.maxLabel, w.max }, { w.cheapLabel, w.cheap } }) do
@@ -328,6 +382,17 @@ function wb_Trader_Render()
   w.stats:ClearAllPoints()
   w.stats:SetPoint("TOPLEFT", w.session, "BOTTOMLEFT", 0, -5)
   y = y + 14 + 1 + 10 + 14 + (tries > 0 and 5 + 12 or 0)
+  y = y + 10
+  w.detailsBtn:ClearAllPoints()
+  w.detailsBtn:SetPoint("TOPLEFT", w, "TOPLEFT", w.padL + 4, -y)
+  y = y + 14
+  for _, l in ipairs(lines) do
+    if l[1]:IsShown() then
+      l[1]:ClearAllPoints()
+      l[1]:SetPoint("TOPLEFT", w, "TOPLEFT", w.padL + 4, -(y + 4))
+      y = y + 4 + 12
+    end
+  end
   w:SetHeight(y + (w.framed and 18 or 12))
 end
 

@@ -198,5 +198,47 @@ try:
 finally:
     shutil.rmtree(tmp)
 
+# ---------------------------------------------------------------- the agent loop's experiment
+tmp = tempfile.mkdtemp()
+try:
+    sync_dir = os.path.join(tmp, "sync")
+    os.makedirs(os.path.join(sync_dir, "loop"))
+    exp = {"id": "e1", "name": "Smaller quotes", "setting": "buy_pct", "items": [7], "status": "running",
+           "min_tries": 20, "arms": [{"name": "35%", "value": 0.35}, {"name": "66%", "value": 0.66}]}
+    with open(os.path.join(sync_dir, "loop", "experiment.json"), "w") as fh:
+        json.dump(exp, fh)
+    with open(os.path.join(sync_dir, "loop", "status.json"), "w") as fh:
+        json.dump({"line": "e1 running", "updated": NOW - H}, fh)
+    tries = []
+    for k in range(60):  # 35% wins 4 units on most tries, 66% wins 6 units on few
+        arm = "35%" if k % 2 == 0 else "66%"
+        a = F(NOW - 2 * H + k, "attempt", item=7, qty_asked=5, buy_pct=0.35 if arm == "35%" else 0.66, exp="e1", arm=arm)
+        tries.append(a)
+        if (arm == "35%" and k % 6 != 0) or (arm == "66%" and k % 10 == 1):
+            tries.append(F(NOW - 2 * H + k + 0.5, "bought", attempt=a["id"], item=7, qty=4 if arm == "35%" else 6, total=400))
+    factlog.write_facts(base + tries, sync_dir)
+    lua_path = os.path.join(tmp, "Plan.lua")
+    planner.main(["--sync", sync_dir, "--out-lua", lua_path, "--now", str(NOW)])
+    with open(os.path.join(sync_dir, "plans", "latest.json")) as fh:
+        lp = planner.int_keys(json.load(fh))["loop"]
+    arms = {a["name"]: a for a in lp["exp"]["arms"]}
+    check(lp["status"] == "e1 running" and arms["35%"]["tries"] == 30 and arms["66%"]["tries"] == 30,
+          f"loop block: status and tries: {lp}")
+    check(lp["exp"]["leader"] == "35%" and lp["exp"]["decided"] and arms["35%"]["weight"] > arms["66%"]["weight"] >= 0.09,
+          f"35% leads, gets more tries, 66% keeps a floor: {arms}")
+    L, ns = factlog.lua_runtime()
+    with open(lua_path) as fh:
+        L.execute(fh.read())
+    e = L.globals().wb_TraderPlan.loop.exp
+    check(e["items"][1] == 7 and e["arms"][1]["name"] == "35%", "the game reads the experiment from Plan.lua")
+    # Out-of-range or broken experiment files are ignored.
+    for bad in ({**exp, "arms": [{"name": "x", "value": 2.0}, {"name": "y", "value": 0.5}]},
+                {**exp, "setting": "max"}, {**exp, "arms": exp["arms"][:1]}, {**exp, "status": "done"}):
+        with open(os.path.join(sync_dir, "loop", "experiment.json"), "w") as fh:
+            json.dump(bad, fh)
+        check("exp" not in (planner.loop_block([], sync_dir) or {}), f"bad experiment ignored: {bad}")
+finally:
+    shutil.rmtree(tmp)
+
 print("all passed" if not failures else f"{len(failures)} failed")
 sys.exit(1 if failures else 0)

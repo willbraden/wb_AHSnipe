@@ -25,6 +25,7 @@ import datetime
 import json
 import math
 import os
+import random
 import re
 import sys
 import time
@@ -72,6 +73,122 @@ BUY_PCT_TESTS = [
     # 2026-12-04: the other two cloths (Silk, Mageweave), through Sunday midnight Denver.
     {"items": [4306, 4338], "buy_pct": 0.95, "until": 1796626800},
 ]
+
+
+# ---------------------------------------------------------------- experiments (the agent loop)
+# Agents write sync/loop/experiment.json (one running experiment) and sync/loop/status.json
+# (one status line). The planner scores each arm from the facts, sets arm weights (more tries
+# for arms likely to be best) and puts it all in plan["loop"]. The core holds every arm to
+# hard limits of its own, so a bad file can't do more than these ranges allow.
+LOOP_SETTINGS = {"buy_pct": (0.10, 0.95), "sell_markup": (0.0, 0.10)}
+ARM_FLOOR = 0.10       # every arm keeps at least this share of tries while it runs
+ARM_EQUAL_UNTIL = 10   # tries each arm needs before weights move off equal
+SURE = 0.95            # chance of being best that counts as a result
+
+
+def read_loop(sync_dir):
+    def load(name):
+        try:
+            with open(os.path.join(sync_dir, "loop", name), encoding="utf-8") as fh:
+                return json.load(fh)
+        except (OSError, ValueError):
+            return None
+    return load("experiment.json"), load("status.json")
+
+
+def valid_experiment(e):
+    if not isinstance(e, dict) or e.get("status", "running") != "running":
+        return None
+    if e.get("setting") not in LOOP_SETTINGS or not e.get("id"):
+        return None
+    lo, hi = LOOP_SETTINGS[e["setting"]]
+    arms = [a for a in e.get("arms") or [] if isinstance(a, dict) and a.get("name")
+            and isinstance(a.get("value"), (int, float)) and lo <= a["value"] <= hi]
+    if len(arms) < 2 or len(arms) != len(e.get("arms") or []):
+        return None
+    items = [int(i) for i in e.get("items") or []]
+    if not items and e.get("items") != "all":
+        return None
+    return {"id": str(e["id"]), "name": str(e.get("name") or e["id"]), "setting": e["setting"],
+            "items": items, "all": e.get("items") == "all", "arms": arms,
+            "min_tries": int(e.get("min_tries") or 40), "started": e.get("started")}
+
+
+def arm_results(facts, e):
+    """Per arm: the score of each try (buy: units won; sell: 1 + markup if it didn't expire, else 0)."""
+    per = {a["name"]: [] for a in e["arms"]}
+    value = {a["name"]: a["value"] for a in e["arms"]}
+    if e["setting"] == "buy_pct":
+        won = {}
+        for f in facts:
+            if f.get("kind") == "bought" and f.get("attempt"):
+                won[f["attempt"]] = won.get(f["attempt"], 0) + (f.get("qty") or 0)
+        for f in facts:
+            if f.get("kind") == "attempt" and f.get("exp") == e["id"] and f.get("arm") in per:
+                per[f["arm"]].append(won.get(f["id"], 0))
+    else:
+        posts = sorted((f for f in facts if f.get("kind") == "posted" and f.get("exp") == e["id"]
+                        and f.get("arm") in per), key=lambda f: f["t"])
+        expired = sorted((f for f in facts if f.get("kind") == "expired"), key=lambda f: f["t"])
+        gone = set()
+        for x in expired:  # each expired mail takes the oldest earlier post of that item and qty
+            for p in posts:
+                if p["id"] not in gone and p.get("item") == x.get("item") and p.get("qty") == x.get("qty") \
+                        and p["t"] < x["t"]:
+                    gone.add(p["id"])
+                    break
+        for p in posts:
+            per[p["arm"]].append(0.0 if p["id"] in gone else 1 + value[p["arm"]])
+    return per
+
+
+def arm_weights(per, seed):
+    names = list(per)
+    if any(len(per[n]) < ARM_EQUAL_UNTIL for n in names):
+        return {n: 1 / len(names) for n in names}, {n: None for n in names}
+    rng = random.Random(seed)
+    stats = {}
+    for n in names:
+        v = per[n]
+        m = sum(v) / len(v)
+        sd = (sum((x - m) ** 2 for x in v) / max(1, len(v) - 1)) ** 0.5
+        stats[n] = (m, max(sd, 1e-6) / len(v) ** 0.5)
+    best = {n: 0 for n in names}
+    draws = 4000
+    for _ in range(draws):
+        pick = max(names, key=lambda n: rng.gauss(*stats[n]))
+        best[pick] += 1
+    p = {n: best[n] / draws for n in names}
+    w = {n: max(ARM_FLOOR, p[n]) for n in names}
+    tot = sum(w.values())
+    return {n: w[n] / tot for n in names}, p
+
+
+def loop_block(facts, sync_dir):
+    raw, status = read_loop(sync_dir) if sync_dir else (None, None)
+    out = {}
+    if isinstance(status, dict) and status.get("line"):
+        out["status"] = str(status["line"])[:80]
+        out["status_at"] = status.get("updated")
+    e = valid_experiment(raw)
+    if e:
+        per = arm_results(facts, e)
+        w, p = arm_weights(per, e["id"])
+        arms = []
+        for a in e["arms"]:
+            v = per[a["name"]]
+            arms.append({"name": a["name"], "value": a["value"], "weight": round(w[a["name"]], 3),
+                         "tries": len(v), "score": round(sum(v) / len(v), 2) if v else None,
+                         "p_best": None if p[a["name"]] is None else round(p[a["name"]], 2)})
+        exp = {"id": e["id"], "name": e["name"], "setting": e["setting"], "items": e["items"],
+               "all": e["all"], "arms": arms, "min_tries": e["min_tries"], "started": e["started"]}
+        scored = [a for a in arms if a["p_best"] is not None]
+        if scored:
+            lead = max(scored, key=lambda a: a["p_best"])
+            exp["leader"] = lead["name"]
+            exp["decided"] = lead["p_best"] >= SURE and all(a["tries"] >= e["min_tries"] for a in arms)
+        out["exp"] = exp
+    return out or None
 
 
 # ---------------------------------------------------------------- time on pages
@@ -317,7 +434,7 @@ def books(facts):
 
 # ---------------------------------------------------------------- the plan
 
-def build_plan(facts, tsm, tsm_as_of=None, now=None):
+def build_plan(facts, tsm, tsm_as_of=None, now=None, sync_dir=None):
     now = now or time.time()
     items, settings, favorites = collect(facts)
     for k, v in DEFAULTS.items():
@@ -423,6 +540,7 @@ def build_plan(facts, tsm, tsm_as_of=None, now=None):
                     "unstar": [{"item": i, "why": ", ".join(report[i]["reasons"])} for i in drop]},
         "items": plan_items,
         "appear_hours": report_hours,  # cheap units showing up per minute watched, by hour
+        "loop": loop_block(facts, sync_dir),  # the agents' status and running experiment
     }
     return plan, report
 
@@ -534,7 +652,7 @@ def main(argv=None):
     tsm, tsm_as_of = read_tsm(a.tsm or os.path.join(a.sync, "tsm", "AppData.lua"))
     if not tsm and a.snapshot:
         tsm, tsm_as_of = read_snapshot(a.snapshot)
-    plan, report = build_plan(facts, tsm, tsm_as_of, a.now)
+    plan, report = build_plan(facts, tsm, tsm_as_of, a.now, sync_dir=a.sync)
     d = os.path.join(a.sync, "plans")
     os.makedirs(d, exist_ok=True)
     for name in (f"plan-{plan['plan_id']}.json", "latest.json"):

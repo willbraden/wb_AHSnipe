@@ -36,6 +36,9 @@ wb_TraderPlan = {
     [302] = { fair = 500, max = 400, min_qty = 3, buy_pct = 0.5, hold_limit = 400, enabled = true },
     [303] = { fair = 50, max = 40, enabled = false },
   },
+  loop = { status = "e1 running, 41 tries", status_at = WALL + NOW - 7200,
+    exp = { id = "e1", name = "Smaller quotes", setting = "buy_pct", items = { 302 }, leader = "66%",
+      arms = { { name = "35%", value = 0.35, weight = 0.4 }, { name = "66%", value = 0.66, weight = 0.6 } } } },
 }
 '''
 
@@ -98,6 +101,15 @@ check(win.cardDone and win.cardDone._shown and not win.card._shown and win.ribbo
       and not win.cardSelected._shown, "a Buy wears the completed card with its blue ribbon")
 check(win.state._text == "Buy" and "30 under max" in win.detail._text, f"band says Buy: {win.state._text} / {win.detail._text}")
 check(win.item._text == "Thick Leather" and win.max._text, f"item and max shown: {win.item._text} {win.max._text}")
+_plain = lambda f: re.sub(r"\|c[0-9a-f]{8}|\|r", "", f._text or "")
+check(_plain(win.loopLine) == "Loop  e1 running, 41 tries, 2h ago" and win.loopLine._shown,
+      f"details: loop status: {_plain(win.loopLine)}")
+check(_plain(win.testLine) == "Test  Smaller quotes: 66% leads", f"details: experiment: {_plain(win.testLine)}")
+check(not win.nowLine._shown, "details: no arm line on an item outside the experiment")
+win.detailsBtn._scripts.OnClick(win.detailsBtn)
+check(not win.loopLine._shown and not win.testLine._shown and "[+]" in win.detailsHead._text, "details fold")
+win.detailsBtn._scripts.OnClick(win.detailsBtn)
+check(win.loopLine._shown, "details unfold")
 G.PRESS("main"); G.PUMP(1)
 q = calls(L, "StartCommoditiesPurchase")
 check(len(q) == 1 and q[0].args[2] == 19, f"quote 66% of 30 cheap units = 19: {q and q[0].args[2]}")

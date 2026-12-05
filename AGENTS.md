@@ -143,6 +143,9 @@ One script for both machines. It finds the newest `WTF/Account/*/SavedVariables/
 ### wb_Trader rebuild and the automatic sync (`rebuild/`)
 A from-scratch rebuild (pure core, fact log, offline planner, game shell) lives in `rebuild/`; `rebuild/README.md` and `rebuild/CONTRACTS.md` describe it. wb_AHSnipe stays the addon used for earning until wb_Trader clearly beats it in back-to-back sessions. The part both use today is `rebuild/tools/sync.py`: every 15 minutes (Task Scheduler on the PC, a systemd user timer on the Deck) it uploads wb_AHSnipe's saved data, re-imports it as facts into `sync/` when it changed, rebuilds the plan and report, and updates wb_Trader only where it's installed. Standard library only. The Deck updater copies the tools to `~/.config/wb_AHSnipe/trader/tools` and sets up the timer on its first run. `rebuild/tools/dashboard_data.py` makes the dashboard's data files from `sync/`.
 
+### The agent loop (`rebuild/LOOP.md`)
+Scheduled agents run one experiment at a time through the plan (`sync/loop/experiment.json`) and push code straight to `main` after `rebuild/tools/loop_guard.py` passes. wb_Trader's window shows the loop's status and the running experiment under Details. `rebuild/LOOP.md` has their rules and limits.
+
 ## How the pieces depend on each other
 
 ```

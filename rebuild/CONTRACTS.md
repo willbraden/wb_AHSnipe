@@ -95,9 +95,9 @@ The only thing saved during play. Append-only. Every fact has:
 |---|---|---|
 | `session` | `machine`, `addon_version`, `plan_id`, `start` / `end` | AH open and close (gives AH time) |
 | `seen` | `item`, `tiers` (others' only, cheapest 20), `total?` (every unit listed, all sellers) | a `listings` observation, at most once per item per 60 s |
-| `attempt` | `item`, `qty_asked`, `buy_pct`, `max`, `plan_max`, `live_cap` | a `quote` action |
+| `attempt` | `item`, `qty_asked`, `buy_pct`, `max`, `plan_max`, `live_cap`, `exp?`, `arm?` | a `quote` action |
 | `bought` / `lost` | `attempt`, `qty`, `total`, `reason?` | a `buy_result` |
-| `posted` | `item`, `qty`, `price`, `deposit` | a successful `post_result` |
+| `posted` | `item`, `qty`, `price`, `deposit`, `exp?`, `arm?` | a successful `post_result` |
 | `sold` | `mail_id`, `item`, `qty`, `gross`, `cut`, `deposit_back` | a `mail` row, once per `mail_id` |
 | `expired` | `mail_id`, `item`, `qty` | a `mail` row, once per `mail_id` |
 | `press` | `key`, `action_kind`, `tone` | every press (folded: repeats of the same action within 10 s count up one fact) |
@@ -143,6 +143,8 @@ One file, loaded at login. The same file on every machine.
 | `enabled` | false = never buy (losing items, slow sellers, no price). A max typed in game turns it back on |
 
 **Suggestions:** `suggest.star` (items you made money on in the last 30 days but don't have starred) and `suggest.unstar` (starred items the plan turned off, with why). They're listed in the plan's report; nothing stars or unstars on its own.
+
+**Loop:** `loop.status` and `loop.status_at` (the agents' latest line, from `sync/loop/status.json`) and `loop.exp`, the one running experiment from `sync/loop/experiment.json`: `id`, `name`, `setting` (`buy_pct` or `sell_markup`), `items` or `all`, `arms` (`name`, `value`, `weight`, `tries`, `score`, `p_best`), `leader`, `decided`. Each buy try or post on an item in it uses one arm, picked by weight from a hash of the machine, experiment, plan and a counter that moves only when a try or post is sent, so the window and the key agree. The core holds arms to Buy % 0.10 to 0.95 and at most 10% over the usual post price, whatever the plan says; the max never changes. The addon shows it under Details. See `LOOP.md`.
 
 ## 6. Rules the core enforces live (not in the plan)
 

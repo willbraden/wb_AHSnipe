@@ -36,6 +36,9 @@ local K = {
   BACKOFF_WIN = 0.15,      -- below this win rate, halve the Buy %
   SEEN_EVERY = 60,         -- seconds between "seen" facts for an item
   LISTED_EVERY = 120,      -- seconds between "listed" facts (every favorite's lowest price and units)
+  ARM_BUY_MIN = 0.10,      -- experiments: Buy % arms are held to this range, whatever the plan says
+  ARM_BUY_MAX = 0.95,
+  ARM_MARKUP_MAX = 0.10,   -- experiments: a post can go at most 10% over the usual price
   PRESS_FOLD = 10,         -- repeats of the same press outcome within this many seconds fold into one fact
   AH_CUT = 0.05,
   BAIT_UNITS = 20,         -- selling: the cheapest units of others that don't set the price
@@ -143,12 +146,60 @@ end
 
 local function Holding(st, item) return (st.bags[item] and st.bags[item].count) or 0 end
 
+-- Experiments ------------------------------------------------------------------
+-- The plan may carry one running experiment (plan.loop.exp): a setting, its items and
+-- 2+ arms with weights. Each buy try (or post) on an item in it uses one arm, picked from a
+-- hash of the machine, the experiment, the plan and a counter that only moves when a try or
+-- post is sent. So the window and the key always agree on the arm. Arms can only change
+-- the Buy % or raise a post price, inside the K limits above; never the max.
+local SETTING_KIND = { buy_pct = "buy", sell_markup = "sell" }
+
+local function Hash(s, n)
+  local h = 2166136261
+  for i = 1, #s do h = (h * 31 + s:byte(i)) % 4294967296 end
+  h = (h + n * 2654435761) % 4294967296
+  h = (h * 40503 + 12345) % 4294967296
+  h = (h * 40503 + 54321) % 4294967296
+  return h / 4294967296
+end
+
+local function TestOn(st, item)
+  local pi = PlanItem(st, item)
+  return pi and pi.test_buy_pct and pi.test_until and (st.t or 0) < pi.test_until
+end
+
+function Core.Arm(st, item, kind)
+  local e = st.plan.loop and st.plan.loop.exp
+  if not (item and e and e.id and e.arms and #e.arms >= 2 and SETTING_KIND[e.setting] == kind) then return nil end
+  local inExp = e.all
+  for _, i in ipairs(e.items or {}) do if i == item then inExp = true end end
+  if not inExp or TestOn(st, item) then return nil end
+  local total = 0
+  for _, a in ipairs(e.arms) do total = total + math.max(0, tonumber(a.weight) or 1) end
+  if total <= 0 then return nil end
+  local u = Hash(st.machine .. ":" .. e.id .. ":" .. tostring(st.plan.plan_id), st.exp_n[kind] or 0) * total
+  for _, a in ipairs(e.arms) do
+    u = u - math.max(0, tonumber(a.weight) or 1)
+    if u < 0 then return a end
+  end
+  return e.arms[#e.arms]
+end
+
+function Core.ArmValue(a, kind)
+  local v = tonumber(a and a.value) or 0
+  if kind == "buy" then return math.max(K.ARM_BUY_MIN, math.min(K.ARM_BUY_MAX, v)) end
+  return math.max(0, math.min(K.ARM_MARKUP_MAX, v))
+end
+
+-- Returns the Buy % and, when an experiment set it, the arm.
 local function BuyPct(st, item)
   local pi = PlanItem(st, item)
   -- A time-limited test from the plan: its % until then, with no back-off.
-  if pi and pi.test_buy_pct and pi.test_until and (st.t or 0) < pi.test_until then
+  if TestOn(st, item) then
     return math.min(pi.test_buy_pct, 0.95)
   end
+  local arm = Core.Arm(st, item, "buy")
+  if arm then return Core.ArmValue(arm, "buy"), arm end
   local pct = (pi and pi.buy_pct) or st.plan.default_buy_pct or 0.5
   local s = st.session[item]
   if s and s.tries >= K.BACKOFF_TRIES and s.wins / s.tries < K.BACKOFF_WIN then pct = pct / 2 end
@@ -328,7 +379,13 @@ function Core.SellPrice(st, item, tiers)
     end
     ahead = ahead + tr.qty
   end
-  return tiers[pick].price - 1
+  local price = tiers[pick].price - 1
+  local arm = Core.Arm(st, item, "sell")
+  if arm then
+    local up = Core.ArmValue(arm, "sell")
+    if up > 0 then return math.floor(price * (1 + up)), "test: +" .. math.floor(up * 100 + 0.5) .. "%", arm end
+  end
+  return price, nil, arm
 end
 
 -- Sniped items in the bags (ones with a cost), in the order the player sees them.
@@ -372,7 +429,7 @@ local function DecideSell(st)
   if not L or st.t - L.t > ttl then
     return { kind = "search", item = item }, D("Search " .. Name(st, item), "idle", st.bags[item].count .. " in your bags")
   end
-  local price, why = Core.SellPrice(st, item, L.tiers)
+  local price, why, arm = Core.SellPrice(st, item, L.tiers)
   local floor = Core.Floor(st, item)
   if not price or (floor and price < floor) then
     return { kind = "hold", item = item }, D("Skip " .. Name(st, item), "stop",
@@ -383,7 +440,7 @@ local function DecideSell(st)
   -- Everything you hold goes up in one auction from the first stack's slot: in this client
   -- the AH counts the item across all your bags. If it ever takes less, the next press posts the rest.
   local qty = st.bags[item].count
-  return { kind = "post", item = item, slot = sk.slot, qty = qty, price = price, hours = K.AUCTION_HOURS },
+  return { kind = "post", item = item, slot = sk.slot, qty = qty, price = price, hours = K.AUCTION_HOURS, arm = arm and arm.name },
     D("Post " .. qty .. " " .. Name(st, item) .. " at " .. C(price), "go", why)
 end
 
@@ -614,7 +671,11 @@ function Apply.post_result(st, obs, out, disp)
     disp.chat = { kind = "failed", item = obs.item, reason = obs.reason or "post_failed" }
     return
   end
-  Fact(st, out, "posted", { item = obs.item, qty = obs.qty, price = obs.price, deposit = obs.deposit or 0 })
+  local pa = st.post_arm
+  st.post_arm = nil
+  pa = pa and pa.item == obs.item and pa or nil
+  Fact(st, out, "posted", { item = obs.item, qty = obs.qty, price = obs.price, deposit = obs.deposit or 0,
+    exp = pa and pa.exp, arm = pa and pa.arm })
   local b = st.bags[obs.item]
   if b then
     b.count = math.max(0, b.count - obs.qty)
@@ -716,9 +777,12 @@ local function Press(st, obs, out)
     st.saw_under, st.empty_presses, st.bait_presses = true, 0, 0
     local pi = PlanItem(st, action.item)
     local _, live = Core.EffectiveMax(st, action.item, st.listings[action.item].tiers)
-    st.attempt = Fact(st, out, "attempt", { item = action.item, qty_asked = action.qty, buy_pct = BuyPct(st, action.item),
+    local pct, arm = BuyPct(st, action.item)
+    st.attempt = Fact(st, out, "attempt", { item = action.item, qty_asked = action.qty, buy_pct = pct,
       max = action.max, plan_max = pi and pi.max, live_cap = live,
-      list_age = math.floor((st.t - st.listings[action.item].t) * 100 + 0.5) / 100 })
+      list_age = math.floor((st.t - st.listings[action.item].t) * 100 + 0.5) / 100,
+      exp = arm and st.plan.loop.exp.id, arm = arm and arm.name })
+    if arm then st.exp_n.buy = (st.exp_n.buy or 0) + 1 end
   elseif action.kind == "back_to_favorites" then
     if st.item then st.left[st.item] = st.t end
     st.empty_presses, st.bait_presses = 0, 0
@@ -737,6 +801,10 @@ local function Press(st, obs, out)
     st.selling.done[action.item] = "held"
   elseif action.kind == "post" and st.selling.item ~= action.item then
     st.selling.item, st.selling.posted = action.item, 0
+  end
+  if action.kind == "post" then
+    st.post_arm = action.arm and { item = action.item, exp = st.plan.loop.exp.id, arm = action.arm } or nil
+    if action.arm then st.exp_n.sell = (st.exp_n.sell or 0) + 1 end
   end
 
   if SENDS[action.kind] then
@@ -770,6 +838,7 @@ function Core.new(plan, opts)
     selling = { done = {}, posted_slots = {}, item = nil, posted = 0 },
     empty_presses = 0, bait_presses = 0, saw_under = false, stay = nil,
     left = {},                          -- [item] = when we went back from it (no jump back until favorites refresh)
+    exp_n = {},                         -- experiment tries and posts sent this session, by "buy" / "sell"
   }
 end
 

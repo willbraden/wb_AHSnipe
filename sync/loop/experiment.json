@@ -1,0 +1,15 @@
+{
+ "id": "e1",
+ "name": "Quote size",
+ "setting": "buy_pct",
+ "items": [14047, 4304, 2592, 8170],
+ "arms": [
+  {"name": "35%", "value": 0.35},
+  {"name": "50%", "value": 0.50},
+  {"name": "66%", "value": 0.66}
+ ],
+ "min_tries": 40,
+ "started": 1796506234,
+ "status": "running",
+ "hypothesis": "Asking for a smaller share of the cheap units loses fewer races; scored on units won per try."
+}

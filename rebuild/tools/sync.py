@@ -218,8 +218,8 @@ def run(machine, wow, remote, home, now=None, update_code=True, log=print):
             continue
         write_if_changed(local, remote.get(path))
         pulled += 1
-        if path.startswith(("sync/facts/", "sync/tsm/")):
-            inputs += 1  # the other machine's new facts or prices: worth a new plan
+        if path.startswith(("sync/facts/", "sync/tsm/", "sync/loop/")):
+            inputs += 1  # new facts, prices or an agent's experiment: worth a new plan
     if pulled:
         notes.append(f"pulled {pulled} files")
 

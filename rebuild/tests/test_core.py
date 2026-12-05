@@ -150,10 +150,10 @@ class AH:
         return ready
 
 
-def random_play(seed, presses):
+def random_play(seed, presses, plan=None):
     rng = random.Random(seed)
     ah = AH(rng)
-    st = Core.new(tbl(PLAN), tbl({"machine": "sim"}))
+    st = Core.new(tbl(plan or PLAN), tbl({"machine": "sim"}))
     t = 1000.0
     busy_queue = False
     last_quote_total = None
@@ -240,6 +240,24 @@ for k in ("acted_without_press", "sends_while_busy", "over_max", "errors", "took
     check(total[k] == 0, f"random play: {k} = {total[k]}")
 check(set(py(Core.NEEDS_PRESS)) >= {"quote", "confirm", "post"}, f"press-only actions: {py(Core.NEEDS_PRESS)}")
 check(total["posts"] > 50, f"random play posted too little to judge selling: {total['posts']}")
+
+# The same safety rules with an experiment running whose arms push past the hard limits.
+import copy  # noqa: E402
+EXP_PLAN = copy.deepcopy(PLAN)
+EXP_PLAN["plan_id"] = "exp"
+EXP_PLAN["loop"] = {"exp": {"id": "wild", "name": "Wild", "setting": "buy_pct", "items": [101, 102, 103],
+                            "arms": [{"name": "all", "value": 5.0, "weight": 1}, {"name": "none", "value": -1, "weight": 1}]}}
+SELL_EXP_PLAN = copy.deepcopy(PLAN)
+SELL_EXP_PLAN["plan_id"] = "sexp"
+SELL_EXP_PLAN["loop"] = {"exp": {"id": "wilds", "name": "Wild sell", "setting": "sell_markup", "all": True,
+                                 "arms": [{"name": "+90%", "value": 0.9, "weight": 1}, {"name": "-50%", "value": -0.5, "weight": 1}]}}
+total = dict(acted_without_press=0, sends_while_busy=0, over_max=0, errors=0, took_all=0, over_hold=0, under_floor=0, posts=0, facts=0)
+for seed in range(10):
+    r = random_play(100 + seed, 2000, EXP_PLAN if seed % 2 == 0 else SELL_EXP_PLAN)
+    for k in total:
+        total[k] += r[k]
+for k in ("acted_without_press", "sends_while_busy", "over_max", "errors", "took_all", "over_hold", "under_floor"):
+    check(total[k] == 0, f"random play with experiments: {k} = {total[k]}")
 
 
 # ---------------------------------------------------------------- scenarios
@@ -641,6 +659,68 @@ check(after and after[0] == "refresh_favorites" and "open_item" not in after, f"
 Core.step(st, tbl({"kind": "favorites", "t": t, "rows": favs}))
 a, _, _ = press(st, t + 1)
 check(a["kind"] == "open_item", f"a fresh list allows the jump again: {a}")
+
+# 22. Experiments: the window and the key agree on the arm, the arm goes in the fact, the
+# counter moves only on a try, both arms get used, and arms stay inside the hard limits.
+def exp_state(arms, items=(101,), setting="buy_pct", plan_id="p1"):
+    st = fresh()
+    st.plan.plan_id = plan_id
+    st.plan.loop = tbl({"exp": {"id": "e1", "name": "Smaller quotes", "setting": setting, "items": list(items),
+                                "arms": arms}})
+    return st
+
+TIERS30 = [{"price": 100, "qty": 30, "mine": 0}]
+st = exp_state([{"name": "35%", "value": 0.35, "weight": 1}, {"name": "66%", "value": 0.66, "weight": 1}])
+Core.step(st, tbl({"kind": "screen", "view": "commodity", "item": 101, "t": 2}))
+seen_arms = set()
+t = 2.0
+for k in range(24):
+    Core.step(st, tbl({"kind": "listings", "item": 101, "t": t, "tiers": TIERS30}))
+    shown = Core.Arm(st, 101, "buy")
+    _, d0 = Core.step(st, tbl({"kind": "tick", "t": t + 0.1}))[:2]
+    a, _, out = press(st, t + 0.2)
+    att = [f for f in out if f["kind"] == "attempt"]
+    ok = a["kind"] == "quote" and att and att[0]["arm"] == shown.name and att[0]["exp"] == "e1"
+    want = max(1, min(int(30 * shown.value), 29))
+    check(ok and a["qty"] == want and str(a["qty"]) in (py(d0)["next"] or ""),
+          f"try {k}: window and key agree on arm {shown.name}: {a} {att} {py(d0)}")
+    seen_arms.add(shown.name)
+    Core.step(st, tbl({"kind": "quote", "item": 101, "qty": a["qty"], "total": a["qty"] * 100, "t": t + 0.3}))
+    a2, _, _ = press(st, t + 0.4)
+    Core.step(st, tbl({"kind": "buy_result", "item": 101, "qty": a["qty"], "total": a["qty"] * 100, "ok": True, "t": t + 0.5}))
+    t += 1
+check(seen_arms == {"35%", "66%"} and st.exp_n.buy == 24, f"both arms used, counter = tries: {seen_arms} {st.exp_n.buy}")
+before = st.exp_n.buy
+Core.step(st, tbl({"kind": "listings", "item": 101, "t": t, "tiers": TIERS30}))
+for _ in range(3):
+    Core.Decide(st)
+    Core.step(st, tbl({"kind": "tick", "t": t}))
+check(st.exp_n.buy == before, "looking never moves the arm counter")
+check(Core.Arm(st, 102, "buy") is None and Core.Arm(st, 101, "sell") is None, "no arm outside the experiment")
+
+st = exp_state([{"name": "big", "value": 3.0, "weight": 1}, {"name": "neg", "value": -2, "weight": 1}])
+vals = set()
+for n in range(12):
+    st.exp_n.buy = n
+    r = Core.BuyPct(st, 101)
+    vals.add(round(r[0] if isinstance(r, tuple) else r, 2))
+check(vals <= {K.ARM_BUY_MIN, K.ARM_BUY_MAX} and len(vals) == 2, f"buy arms held to {K.ARM_BUY_MIN}..{K.ARM_BUY_MAX}: {vals}")
+st = exp_state([{"name": "a", "value": 0.35, "weight": 0}, {"name": "b", "value": 0.66, "weight": 1}])
+check(all((setattr(st.exp_n, "buy", n) or Core.Arm(st, 101, "buy").name == "b") for n in range(10)), "weight 0 arm never picked")
+
+# 23. A sell arm raises the post price (at most 10%), and the posted fact carries it.
+st = sell_state()
+st.plan.plan_id = "p1"
+st.plan.loop = tbl({"exp": {"id": "s1", "name": "Price higher", "setting": "sell_markup", "items": [101],
+                            "arms": [{"name": "+50%", "value": 0.5, "weight": 1}, {"name": "+0%", "value": 0, "weight": 0}]}})
+press(st, 2)
+Core.step(st, tbl({"kind": "listings", "item": 101, "t": 2.5, "tiers": SELL_TIERS}))
+a, d, _ = press(st, 3)
+check(a["kind"] == "post" and a["price"] == int(229 * 1.10) and a["arm"] == "+50%", f"markup capped at 10%: {a}")
+_, _, f = Core.step(st, tbl({"kind": "post_result", "item": 101, "slot": a["slot"], "qty": a["qty"], "price": a["price"],
+                             "ok": True, "t": 3.5}))
+pf = [x for x in py(f) if x["kind"] == "posted"]
+check(pf and pf[0]["exp"] == "s1" and pf[0]["arm"] == "+50%" and st.exp_n.sell == 1, f"posted fact carries the arm: {pf}")
 
 for msg in failures:
     print("FAIL", msg)
