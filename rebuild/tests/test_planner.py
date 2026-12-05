@@ -231,6 +231,12 @@ try:
         L.execute(fh.read())
     e = L.globals().wb_TraderPlan.loop.exp
     check(e["items"][1] == 7 and e["arms"][1]["name"] == "35%", "the game reads the experiment from Plan.lua")
+    with open(os.path.join(sync_dir, "loop", "baseline.json"), "w") as fh:
+        json.dump({"buy_pct": {"7": 0.42}, "sell_markup": {"7": 0.5}}, fh)
+    planner.main(["--sync", sync_dir, "--now", str(NOW)])
+    with open(os.path.join(sync_dir, "plans", "latest.json")) as fh:
+        p7 = planner.int_keys(json.load(fh))["items"][7]
+    check(p7["buy_pct"] == 0.42 and p7["sell_markup"] == 0.1, f"baseline winners applied, clamped: {p7}")
     # Out-of-range or broken experiment files are ignored.
     for bad in ({**exp, "arms": [{"name": "x", "value": 2.0}, {"name": "y", "value": 0.5}]},
                 {**exp, "setting": "max"}, {**exp, "arms": exp["arms"][:1]}, {**exp, "status": "done"}):

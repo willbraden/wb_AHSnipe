@@ -12,6 +12,8 @@ the next one's input. This file is locked: agents read it, never edit it.
 | `sync/loop/status.json` | every agent | `line` (under 40 characters, shown in the addon's Details) and `updated` (epoch) |
 | `sync/loop/ledger.jsonl` | every agent | One JSON line per action: `t`, `agent`, `what`, `why`, `commit` |
 | `sync/loop/ideas.md` | Analyst, Scientist | Ideas not yet tried, best first |
+| `sync/loop/baseline.json` | Judge | Proven winners, the new normal: `{"buy_pct": {"<item>": v}, "sell_markup": {"<item>": v}}`, held to the same limits as arms |
+| `sync/loop/build.md` | Scientist, Builder | Code the Builder should write next, one short spec each, best first |
 | `sync/plans/report.txt`, `sync/facts/` | the machines | Read only |
 
 The planner scores each arm from the facts on every sync and puts the experiment, the leader
@@ -21,7 +23,7 @@ and arm weights in the plan. The addon shows it under Details.
 
 - **Analyst** (daily): reads facts and the plan report, appends findings to `ideas.md`.
 - **Scientist** (weekly, or when nothing is running): turns the best idea into `experiment.json`. One experiment at a time. Mutate winners (a won Buy % 0.50 leads to testing 0.45 and 0.55).
-- **Judge** (daily): reads the plan's `loop.exp`. When `decided` is true, makes the winner the new baseline (in `rebuild/tools/planner.py`, for example the default Buy % for those items), sets the experiment's `status` to `done`, and logs it. Rolls back (below) when needed. Never reads the Scientist's reasoning, only the spec and the data.
+- **Judge** (daily): reads the plan's `loop.exp`. When `decided` is true, writes the winner into `baseline.json` for the experiment's items, sets the experiment's `status` to `done`, and logs it. Rolls back (below) when needed. Never reads the Scientist's reasoning, only the spec and the data.
 - **Builder** (when an idea needs code): writes it in `rebuild/` with tests, then pushes.
 - **Reporter** (weekly): updates the "Current status" section of the design doc and sends one push notification.
 

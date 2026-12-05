@@ -722,6 +722,14 @@ _, _, f = Core.step(st, tbl({"kind": "post_result", "item": 101, "slot": a["slot
 pf = [x for x in py(f) if x["kind"] == "posted"]
 check(pf and pf[0]["exp"] == "s1" and pf[0]["arm"] == "+50%" and st.exp_n.sell == 1, f"posted fact carries the arm: {pf}")
 
+# 24. A markup the loop made the normal (plan sell_markup) raises the price, capped at 10%.
+st = sell_state()
+st.plan["items"][101]["sell_markup"] = 0.5
+press(st, 2)
+Core.step(st, tbl({"kind": "listings", "item": 101, "t": 2.5, "tiers": SELL_TIERS}))
+a, _, _ = press(st, 3)
+check(a["kind"] == "post" and a["price"] == int(229 * 1.10), f"baseline markup capped: {a}")
+
 for msg in failures:
     print("FAIL", msg)
 print("all passed" if not failures else f"{len(failures)} failed")

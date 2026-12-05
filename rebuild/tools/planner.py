@@ -86,6 +86,21 @@ ARM_EQUAL_UNTIL = 10   # tries each arm needs before weights move off equal
 SURE = 0.95            # chance of being best that counts as a result
 
 
+def read_baseline(sync_dir):
+    """Winners the Judge made the new normal: {"buy_pct": {item: v}, "sell_markup": {item: v}}."""
+    try:
+        with open(os.path.join(sync_dir, "loop", "baseline.json"), encoding="utf-8") as fh:
+            raw = json.load(fh)
+    except (OSError, ValueError):
+        return {}
+    out = {}
+    for setting, (lo, hi) in LOOP_SETTINGS.items():
+        for item, v in ((raw or {}).get(setting) or {}).items():
+            if str(item).isdigit() and isinstance(v, (int, float)):
+                out.setdefault(setting, {})[int(item)] = min(hi, max(lo, v))
+    return out
+
+
 def read_loop(sync_dir):
     def load(name):
         try:
@@ -505,6 +520,15 @@ def build_plan(facts, tsm, tsm_as_of=None, now=None, sync_dir=None):
         report[item] = {"why": why, "evidence": round(evidence), "hand_max": hand, "model_max": model_max,
                         "tsm_cap": tsm_cap, "pct_why": pct_why, "profit14": round(profit14), "sold14": sold14,
                         "profit30": round(profit30), "reasons": reasons, "starred": item in starred}
+
+    base = read_baseline(sync_dir) if sync_dir else {}
+    for i, v in base.get("buy_pct", {}).items():
+        if i in plan_items:
+            plan_items[i]["buy_pct"] = round(v, 2)
+            report[i]["pct_why"] = "loop"
+    for i, v in base.get("sell_markup", {}).items():
+        if i in plan_items and v > 0:
+            plan_items[i]["sell_markup"] = round(v, 3)
 
     for test in BUY_PCT_TESTS:
         if now < test["until"]:

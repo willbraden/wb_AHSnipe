@@ -384,8 +384,12 @@ function Core.SellPrice(st, item, tiers)
   if arm then
     local up = Core.ArmValue(arm, "sell")
     if up > 0 then return math.floor(price * (1 + up)), "test: +" .. math.floor(up * 100 + 0.5) .. "%", arm end
+    return price, nil, arm
   end
-  return price, nil, arm
+  -- A markup the loop proved and made the item's normal (plan field), held to the same limit.
+  local up = Core.ArmValue({ value = pi.sell_markup }, "sell")
+  if up > 0 then return math.floor(price * (1 + up)), nil end
+  return price
 end
 
 -- Sniped items in the bags (ones with a cost), in the order the player sees them.
