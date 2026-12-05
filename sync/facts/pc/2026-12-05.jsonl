@@ -2581,3 +2581,28 @@
 {"id":"pc:49665","item":18945,"kind":"seen","t":1796480804.671,"tiers":[{"price":100,"qty":2165},{"price":119,"qty":429},{"price":120,"qty":1088},{"price":122,"qty":224},{"price":124,"qty":1076},{"price":125,"qty":225},{"price":126,"qty":132},{"price":127,"qty":2801},{"price":128,"qty":202},{"price":131,"qty":1899},{"price":150,"qty":66},{"price":199,"qty":127},{"price":200,"qty":132},{"price":1658,"qty":17}]}
 {"char":"Send Funds-","copper":1083613,"id":"pc:49666","kind":"gold","t":1796480812.208}
 {"event":"end","id":"pc:49667","kind":"session","machine":"pc","t":1796480812.208}
+{"char":"Send Funds-","copper":1015772,"id":"pc:49668","kind":"gold","t":1796507394.027}
+{"cut":958,"deposit_back":800,"gross":19160,"id":"pc:49669","item":14047,"kind":"sold","mail_id":"mail:Runecloth|40|19160|2994178","qty":40,"t":1796507399.228}
+{"event":"start","id":"pc:49670","kind":"session","machine":"pc","plan_id":"20261205-165501","t":1796507402.129}
+{"id":"pc:49671","items":[2772,2838,3356,3575,3577,3858,3860,4232,4234,4304,4305,4306,4338,4339,7068,8170,10620,11176,12359,12365,13463,14047],"kind":"favorites","t":1796507402.37}
+{"char":"Send Funds-","copper":1034774,"id":"pc:49672","kind":"gold","t":1796507407.118}
+{"event":"end","id":"pc:49673","kind":"session","machine":"pc","t":1796507407.118}
+{"event":"end","id":"pc:49674","kind":"session","machine":"pc","t":1796507407.118}
+{"char":"Send Funds-","copper":1034774,"id":"pc:49675","kind":"gold","t":1796507404}
+{"event":"start","id":"pc:49676","kind":"session","machine":"pc","plan_id":"20261205-165501","t":1796507408.454}
+{"id":"pc:49677","items":[2772,2838,3356,3575,3577,3858,3860,4232,4234,4304,4305,4306,4338,4339,7068,8170,10620,11176,12359,12365,13463,14047],"kind":"favorites","t":1796507408.558}
+{"event":"end","id":"pc:49678","kind":"session","machine":"pc","t":1796507564.091}
+{"event":"end","id":"pc:49679","kind":"session","machine":"pc","t":1796507564.091}
+{"char":"Send Funds-","copper":1034774,"id":"pc:49680","kind":"gold","t":1796507567}
+{"event":"start","id":"pc:49681","kind":"session","machine":"pc","plan_id":"20261205-165501","t":1796507571.25}
+{"id":"pc:49682","items":[2772,2838,3356,3575,3577,3858,3860,4232,4234,4304,4305,4306,4338,4339,7068,8170,10620,11176,12359,12365,13463,14047],"kind":"favorites","t":1796507571.354}
+{"action_kind":"none","id":"pc:49683","key":"main","kind":"press","rep":12,"t":1796507572.925,"tone":"wait"}
+{"action_kind":"refresh_favorites","id":"pc:49684","key":"main","kind":"press","t":1796507573.123,"tone":"idle"}
+{"action_kind":"none","id":"pc:49685","key":"main","kind":"press","rep":41,"t":1796507573.123,"tone":"wait"}
+{"action_kind":"refresh_favorites","id":"pc:49686","key":"main","kind":"press","t":1796507573.769,"tone":"idle"}
+{"action_kind":"none","id":"pc:49687","key":"main","kind":"press","rep":45,"t":1796507573.769,"tone":"wait"}
+{"action_kind":"refresh_favorites","id":"pc:49688","key":"main","kind":"press","t":1796507574.438,"tone":"idle"}
+{"action_kind":"none","id":"pc:49689","key":"main","kind":"press","rep":43,"t":1796507574.456,"tone":"wait"}
+{"action_kind":"refresh_favorites","id":"pc:49690","key":"main","kind":"press","t":1796507575.059,"tone":"idle"}
+{"action_kind":"none","id":"pc:49691","key":"main","kind":"press","t":1796507575.077,"tone":"wait"}
+{"event":"end","id":"pc:49692","kind":"session","machine":"pc","t":1796507575.877}
