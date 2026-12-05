@@ -1,3 +1,4 @@
 {"t": 1796506234, "agent": "setup", "what": "started e1 quote size (35/50/66%) on Runecloth, Thick Leather, Wool, Rugged Leather", "why": "21% of buy tries win", "commit": null}
 {"t": 1796507609, "agent": "analyst", "what": "ideas.md: added Runecloth 85/95%, Silk small quote, losers, slow sellers, mail ids, star Wool; merged moved losses into list age", "why": "7d facts: moved 52% of losses, win 18% today vs 27%, 95% Buy % best on Runecloth", "commit": null}
 {"t": 1796507863, "agent": "judge", "what": "e1 still running: 0 tries on all arms, not decided; no rollback", "why": "started 1796506234, no attempts tagged e1 yet; e1 items made more realized profit than other items on 12-04 and 12-05; only loop commit in 2 days was analyst ideas.md", "commit": null}
+{"t": 1796508098, "agent": "scientist", "what": "left e1 running; build.md: list_age setting, mail item ids", "why": "e1 started 31 min ago, 0 tries; ideas 3 and 7 need code", "commit": null}
