@@ -96,11 +96,14 @@ def main(argv=None):
                 tr_item[it]["wins"] += 1
             else:
                 tr["lost_" + (f.get("reason") or "other")] += 1
+        elif f["kind"] == "gone":
+            tr["gone"] += 1  # qualifying units that left before a quote could go out
     buying = []
     for label, c in (("wb_AHSnipe (all time)", tune), ("wb_Trader (so far)", tr)):
         buying.append({"addon": label, "tries": c["tries"], "wins": c["wins"], "units_won": c["units"],
                        "win_rate_pct": round(100 * c["wins"] / c["tries"], 1) if c["tries"] else None,
-                       "lost_price_moved": c.get("lost_moved"), "lost_beaten": c.get("lost_beaten")})
+                       "lost_price_moved": c.get("lost_moved"), "lost_beaten": c.get("lost_beaten"),
+                       "gone_before_quote": c.get("gone")})
 
     # ---- items
     held = plan["basis"]["costs"]

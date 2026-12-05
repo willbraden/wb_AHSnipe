@@ -216,6 +216,7 @@ local function Update()
   elseif deal then
     item = Name(st.item)
     if deal.state == "deal" then note = "Under budget: " .. deal.units .. " units"
+    elseif deal.state == "checking" then note = "Pending review"
     elseif deal.state == "bait" then note = "Partial: " .. deal.units .. " of " .. deal.min_qty
     elseif deal.state == "off" then note = "Out of scope"
     else note = "On budget" end

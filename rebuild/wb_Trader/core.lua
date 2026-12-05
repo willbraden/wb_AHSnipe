@@ -411,6 +411,9 @@ function Core.Deal(st)
     if tr.price <= m then d.units = d.units + tr.qty else break end
   end
   d.state = d.units == 0 and "none" or (d.units < d.min_qty and "bait" or "deal")
+  -- A list older than QUOTE_FRESH (or marked stale after a buy result) gets re-checked
+  -- before any quote, so it isn't a buy yet.
+  if d.state == "deal" and st.t - (L.t or 0) > K.QUOTE_FRESH then d.state = "checking" end
   return d
 end
 
@@ -533,6 +536,19 @@ function Apply.listings(st, obs, out)
     Fact(st, out, "seen", { item = obs.item, tiers = keep })
   end
   Watch(st, obs.item, tiers, out)
+  -- The answer to a 2-second check: if the qualifying units left before a quote could go
+  -- out, that's a missed chance that never reached a try, so record it ("gone").
+  local fc = st.fresh_check
+  if fc and fc.item == obs.item then
+    st.fresh_check = nil
+    local m = Core.EffectiveMax(st, obs.item, tiers)
+    local units = 0
+    for _, tr in ipairs(tiers) do if m and tr.price <= m then units = units + tr.qty else break end end
+    local pi = PlanItem(st, obs.item)
+    if units < ((pi and pi.min_qty) or 1) then
+      Fact(st, out, "gone", { item = obs.item, units_before = fc.units, units_now = units })
+    end
+  end
 end
 
 function Apply.quote(st, obs)
@@ -649,6 +665,7 @@ end
 -- core heard). Nothing was sent, so stop waiting for an answer to it.
 function Apply.held_back(st, obs)
   ClearInflight(st, obs.action, obs.item)
+  st.fresh_check = nil -- that check never went out
 end
 
 function Apply.tick(st, out, disp)
@@ -683,6 +700,7 @@ local function Press(st, obs, out)
       st.saw_under, st.empty_presses = true, 0
       if not action.fresh_check then st.bait_presses = st.bait_presses + 1 end
     end
+    if action.fresh_check then st.fresh_check = { item = st.item, units = units } end
   elseif action.kind == "quote" then
     st.saw_under, st.empty_presses, st.bait_presses = true, 0, 0
     local pi = PlanItem(st, action.item)

@@ -257,6 +257,8 @@ function wb_Trader_Render()
     end
   elseif deal.state == "deal" then
     Band(w, "done", "Buy", deal.units .. " under max")
+  elseif deal.state == "checking" then
+    Band(w, "off", "Checking", deal.units .. " under max on an older list")
   elseif deal.state == "bait" then
     Band(w, "selected", "Bait", deal.units .. " under max, need " .. deal.min_qty)
   elseif deal.state == "none" then

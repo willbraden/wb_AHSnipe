@@ -360,6 +360,27 @@ check(Core.BuyPct(st, 101) == 0.95, f"test Buy %: {Core.BuyPct(st, 101)}")
 st.t = 150
 check(Core.BuyPct(st, 101) != 0.95, f"test over: {Core.BuyPct(st, 101)}")
 
+# A 2-second check: the window says Checking, not Buy, and if the units are gone when the
+# check comes back, a "gone" fact records the missed chance.
+st = fresh()
+Core.step(st, tbl({"kind": "screen", "view": "commodity", "item": 101, "t": 2}))
+Core.step(st, tbl({"kind": "listings", "item": 101, "t": 2, "tiers": [{"price": 100, "qty": 30, "mine": 0}]}))
+st.t = 3
+check(Core.Deal(st)["state"] == "deal", "fresh list: Buy")
+st.t = 5
+check(Core.Deal(st)["state"] == "checking", "older list: Checking")
+a, _, _ = press(st, 5)
+check(a["kind"] == "search" and a["fresh_check"], f"re-checks: {a}")
+_, _, f = Core.step(st, tbl({"kind": "listings", "item": 101, "t": 5.7, "tiers": [{"price": 500, "qty": 30, "mine": 0}]}))
+gone = [x for x in py(f) if x["kind"] == "gone"]
+check(len(gone) == 1 and gone[0]["units_before"] == 30 and gone[0]["units_now"] == 0, f"gone fact: {gone}")
+st = fresh()
+Core.step(st, tbl({"kind": "screen", "view": "commodity", "item": 101, "t": 2}))
+Core.step(st, tbl({"kind": "listings", "item": 101, "t": 2, "tiers": [{"price": 100, "qty": 30, "mine": 0}]}))
+press(st, 5)
+_, _, f = Core.step(st, tbl({"kind": "listings", "item": 101, "t": 5.7, "tiers": [{"price": 100, "qty": 30, "mine": 0}]}))
+check(not [x for x in py(f) if x["kind"] == "gone"], "still there: no gone fact")
+
 # Gold per character: first value at once, then at most one per 5 minutes, last at AH close.
 st = fresh()
 gf = []
