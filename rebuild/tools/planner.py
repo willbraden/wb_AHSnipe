@@ -69,6 +69,8 @@ STAY_MAX = 20
 BUY_PCT_TESTS = [
     # 2026-12-01: all-but-one of the cheap units on two busy items, until midnight Denver.
     {"items": [14047, 4304], "buy_pct": 0.95, "until": 1796194800},
+    # 2026-12-04: the other two cloths (Silk, Mageweave), through Sunday midnight Denver.
+    {"items": [4306, 4338], "buy_pct": 0.95, "until": 1796626800},
 ]
 
 
