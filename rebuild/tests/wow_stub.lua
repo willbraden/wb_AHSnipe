@@ -261,6 +261,11 @@ C_AuctionHouse = {
   SendSearchQuery = function(key) Send("SendSearchQuery", { key.itemID }, SearchAnswer(key.itemID)) end,
   GetNumCommoditySearchResults = function(item) return #(SIM.books[item] or {}) end,
   HasFullCommoditySearchResults = function() return true end,
+  GetCommoditySearchResultsQuantity = function(item)
+    local n = 0
+    for _, t in ipairs(SIM.books[item] or {}) do n = n + t.qty end
+    return n
+  end,
   GetCommoditySearchResultInfo = function(item, i)
     local t = (SIM.books[item] or {})[i]
     return t and { unitPrice = t.price, quantity = t.qty, numOwnerItems = t.mine or 0 }

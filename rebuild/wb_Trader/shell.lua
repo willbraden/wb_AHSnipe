@@ -219,7 +219,10 @@ local function Listings(item)
     local ok, r = pcall(C_AuctionHouse.GetCommoditySearchResultInfo, item, i)
     if ok and r then tiers[#tiers + 1] = { price = r.unitPrice, qty = r.quantity, mine = r.numOwnerItems or 0 } end
   end
-  return { kind = "listings", item = item, tiers = tiers, full = okf and full or false }
+  -- Every unit listed, all sellers and all tiers (the tiers above stop at 40).
+  local okq, total = pcall(C_AuctionHouse.GetCommoditySearchResultsQuantity, item)
+  return { kind = "listings", item = item, tiers = tiers, full = okf and full or false,
+    total = okq and type(total) == "number" and total or nil }
 end
 
 local function Favorites()

@@ -34,7 +34,7 @@ Every observation has `kind` and `t` (time). The core never reads the game itsel
 | `ah_open` / `ah_close` | `tab` (`buy`, `sell`) | the auction house opens, closes or switches tab |
 | `screen` | `view` (`favorites`, `commodity`, `sell`, `none`), `item?` | what the AH is showing changed |
 | `favorites` | `rows: [{item, min_price, qty}]` | the favorites list loaded |
-| `listings` | `item`, `tiers: [{price, qty, mine}]` (cheapest first, up to 40), `full` | a commodity search returned |
+| `listings` | `item`, `tiers: [{price, qty, mine}]` (cheapest first, up to 40), `full`, `total?` (every unit listed) | a commodity search returned |
 | `quote` | `item`, `qty`, `total` | the server confirmed a commodity price |
 | `buy_result` | `item`, `qty`, `total`, `ok`, `reason?` | a purchase finished (`reason`: `beaten`, `moved`, `sold_out`, `no_answer`, `error`) |
 | `queue` | `state` (`queued`, `sent`, `ready`, `busy`) | the AH message queue changed |
@@ -94,7 +94,7 @@ The only thing saved during play. Append-only. Every fact has:
 | kind | fields | from |
 |---|---|---|
 | `session` | `machine`, `addon_version`, `plan_id`, `start` / `end` | AH open and close (gives AH time) |
-| `seen` | `item`, `tiers` (others' only, cheapest 20) | a `listings` observation, at most once per item per 60 s |
+| `seen` | `item`, `tiers` (others' only, cheapest 20), `total?` (every unit listed, all sellers) | a `listings` observation, at most once per item per 60 s |
 | `attempt` | `item`, `qty_asked`, `buy_pct`, `max`, `plan_max`, `live_cap` | a `quote` action |
 | `bought` / `lost` | `attempt`, `qty`, `total`, `reason?` | a `buy_result` |
 | `posted` | `item`, `qty`, `price`, `deposit` | a successful `post_result` |
@@ -103,6 +103,7 @@ The only thing saved during play. Append-only. Every fact has:
 | `press` | `key`, `action_kind`, `tone` | every press (folded: repeats of the same action within 10 s count up one fact) |
 | `setting` | `name`, `item?`, `value` | the player changes something (`max` per item, `stay`) |
 | `favorites` | `items` | the favorites list loaded and its items changed (so the planner can suggest stars) |
+| `listed` | `rows: [{item, price, qty}]` (each favorite's lowest price and total units listed, yours included) | the favorites list loaded, at most once per 120 s |
 
 What is **not** saved: win rates, Buy % learning, market by hour, missed deals, dips, profit. All are calculated from facts, by the core at login and by the planner offline, with the same code.
 

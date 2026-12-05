@@ -566,6 +566,26 @@ _, _, f3 = Core.step(st, tbl({"kind": "favorites", "t": 4, "rows": rows[:1]}))
 f1, f2, f3 = py(f1), py(f2), py(f3)
 check(f1 and f1[0]["items"] == [101, 102] and not f2 and f3[0]["items"] == [102], f"favorites facts: {f1} {f2} {f3}")
 
+# 18b. Each favorite's lowest price and units go in a "listed" fact, at most every 120 s.
+st = fresh()
+rows = [{"item": 102, "min_price": 400, "qty": 5}, {"item": 101, "min_price": 140, "qty": 7}]
+def listed(out):
+    return [f for f in py(out) or [] if f["kind"] == "listed"]
+_, _, o1 = Core.step(st, tbl({"kind": "favorites", "t": 2, "rows": rows}))
+_, _, o2 = Core.step(st, tbl({"kind": "favorites", "t": 60, "rows": rows}))
+_, _, o3 = Core.step(st, tbl({"kind": "favorites", "t": 125, "rows": rows}))
+l1, l2, l3 = listed(o1), listed(o2), listed(o3)
+check(len(l1) == 1 and l1[0]["rows"] == [{"item": 102, "price": 400, "qty": 5}, {"item": 101, "price": 140, "qty": 7}],
+      f"listed rows: {l1}")
+check(not l2 and len(l3) == 1, f"listed at most every 120 s: {l2} {l3}")
+
+# 18c. A "seen" fact carries every unit listed when the shell knows it.
+st = fresh()
+_, _, o = Core.step(st, tbl({"kind": "listings", "item": 101, "t": 2, "total": 5432,
+                             "tiers": [{"price": 100, "qty": 30, "mine": 0}]}))
+seen = [f for f in py(o) or [] if f["kind"] == "seen"]
+check(seen and seen[0]["total"] == 5432, f"seen total: {seen}")
+
 # 20. After a buy result, win or lose, refresh before quoting again.
 for ok in (True, False):
     st = fresh()
