@@ -8,7 +8,7 @@
 6. Cut max on Runecloth as the wall falls: cheapest 20+ unit tier went 500c (11-30) to 478c (12-06), -4%; realized 95% of fair on 3204 units sold.
 7. Price above the tier: post at +3% / +6% on Runecloth (3204 sold, 40 expired, realized 95% of fair). Wait for idea 2 so sell-through is real.
 8. Cut max or unstar losers: item 273050 sells at 46% of fair (-1g 11s), item 249274 -3g 31s, Sungrass -35s, Expert Fabric crate -1g 57s, Strange Dust -15s (14d).
-9. Check posts over fair: Mageweave posted at 714c vs fair 566c (126%), Sungrass 2497c vs 1864c (134%). If "usual" runs high, posts may sit; Mageweave sell-through 92%.
+9. Done (be5a6ed, Will): posts now price from this realm's sales (`sell_rate`), 1 hour ahead, skipping tiers under 85% of fair. Was: Check posts over fair: Mageweave posted at 714c vs fair 566c (126%), Sungrass 2497c vs 1864c (134%). If "usual" runs high, posts may sit; Mageweave sell-through 92%.
 10. Undercut harder on slow sellers: Dark Iron Ale Mug 33% sell-through (10 sold, 20 expired, 71% of fair), Zesty Clam Meat 52%, Dream Dust 50%, Heart of the Wild 50%.
 11. Star Wool Cloth: 25% win, 6.0 units/try (65 tries), 434 sold, 0 expired this week, 36g in 30 days, still unstarred.
 12. Stay longer where cheap units keep reappearing: 25 per minute watched at 12:00 vs 4 to 10 in other hours.
