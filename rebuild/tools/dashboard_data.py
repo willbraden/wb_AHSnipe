@@ -2,13 +2,15 @@
 
   python dashboard_data.py [--sync DIR] [--out DIR] [--names wb_AHSnipe.lua wb_Trader.lua] [--tz-hours -7]
 
-Writes five JSON files (rows of plain values):
+Writes six JSON files (rows of plain values):
   daily.json    per day: realized profit, sales after the cut, spent buying, AH hours, profit per AH hour
   items.json    per item: profit and units sold (7 / 30 days), held units and cost, plan max, fair,
                 Buy %, win rate, on or off and why
   buying.json   per addon (wb_AHSnipe all-time, wb_Trader so far): tries, wins, win rate, units won
   missed.json   per item: cheap units others sold under your max vs between your max and the model's
   gold.json     per day: total gold across characters at day's end (TSM's gold log + wb_Trader)
+  experiments.json  per arm of every loop experiment: tries, score, chance it's best, leader or winner
+                    (past experiments come from git history, so clone without --depth for them)
 Profit is matched the way the core's Core.Account does it: each sale against the average
 cost of what was held, after the 5% cut. Standard library only.
 """
@@ -17,6 +19,7 @@ import collections
 import datetime
 import json
 import os
+import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -156,16 +159,85 @@ def main(argv=None):
     missed.sort(key=lambda x: -(x["under_max_profit_g"] + x["max_to_model_profit_g"]))
 
     gold = gold_rows(facts, a.tsm_db, day)
+    experiments = experiment_rows(facts, a.sync, nm, day)
 
     os.makedirs(a.out, exist_ok=True)
     meta = {"plan": plan["plan_id"], "built": datetime.datetime.now(tz).strftime("%Y-%m-%d %H:%M")}
     for name, data in (("daily", rows), ("items", items), ("buying", buying), ("missed", missed),
-                       ("gold", gold)):
+                       ("gold", gold), ("experiments", experiments)):
         with open(os.path.join(a.out, name + ".json"), "w", encoding="utf-8") as fh:
             json.dump({"rows": data, "meta": [{"label": "Built", "value": meta["built"]},
                                               {"label": "Plan", "value": meta["plan"]}]}, fh)
         print(name, len(data), "rows")
     return 0
+
+
+def experiment_specs(sync_dir):
+    """Every experiment the loop has run, newest version of each id. Past ones come from git
+    history of sync/loop/experiment.json (the file holds one at a time); a clone without that
+    history still gives the current one."""
+    path = os.path.join(sync_dir, "loop", "experiment.json")
+    versions = []
+    try:
+        top = subprocess.run(["git", "-C", sync_dir, "rev-parse", "--show-toplevel"],
+                             capture_output=True, text=True, check=True).stdout.strip()
+        rel = os.path.relpath(os.path.abspath(path), top).replace(os.sep, "/")
+        log = subprocess.run(["git", "-C", top, "log", "--format=%H", "--", rel],
+                             capture_output=True, text=True, check=True).stdout.split()
+        for h in reversed(log):  # oldest first, so later versions win
+            r = subprocess.run(["git", "-C", top, "show", f"{h}:{rel}"], capture_output=True, text=True)
+            if r.returncode == 0:
+                try:
+                    versions.append(json.loads(r.stdout))
+                except ValueError:
+                    pass
+    except (OSError, subprocess.CalledProcessError):
+        pass
+    try:
+        with open(path, encoding="utf-8") as fh:
+            versions.append(json.load(fh))  # the working copy is the newest
+    except (OSError, ValueError):
+        pass
+    specs = {}
+    for v in versions:
+        if isinstance(v, dict) and v.get("id"):
+            specs[str(v["id"])] = v
+    return list(specs.values())
+
+
+def experiment_rows(facts, sync_dir, nm, day):
+    """One row per arm of every experiment, scored with the planner's own math."""
+    out = []
+    specs = sorted(experiment_specs(sync_dir), key=lambda r: (r.get("status", "running") != "running",
+                                                               -(r.get("started") or 0)))
+    for raw in specs:
+        status = raw.get("status", "running")
+        e = planner.valid_experiment(dict(raw, status="running"))
+        if not e:
+            continue
+        per = planner.arm_results(facts, e)
+        _, p = planner.arm_weights(per, e["id"])
+        scored = {n: p[n] for n in p if p[n] is not None}
+        lead = max(scored, key=scored.get) if scored else None
+        decided = bool(lead) and scored[lead] >= planner.SURE and all(len(per[a["name"]]) >= e["min_tries"]
+                                                                       for a in e["arms"])
+        items = "all" if e["all"] else ", ".join(nm(i) for i in e["items"])
+        for arm in e["arms"]:
+            v = per[arm["name"]]
+            if arm["name"] == lead:
+                result = "winner" if decided or status == "done" else "leading"
+            else:
+                result = ""
+            out.append({
+                "experiment": f'{e["id"]}: {e["name"]}', "status": status,
+                "started": day(e["started"]) if e.get("started") else None,
+                "setting": e["setting"], "items": items, "arm": arm["name"],
+                "tries": len(v), "min_tries": e["min_tries"],
+                "score": round(sum(v) / len(v), 2) if v else None,
+                "chance_best_pct": None if p[arm["name"]] is None else round(100 * p[arm["name"]]),
+                "result": result,
+            })
+    return out
 
 
 def char_name(key):
