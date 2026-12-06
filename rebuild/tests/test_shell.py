@@ -205,7 +205,7 @@ for _ in range(6):
 posts = calls(L, "PostCommodity")
 check(len(posts) == 1 and posts[0].args[2] == 250, f"one post of all 250 (two stacks): {[p.args[2] for p in posts]}")
 check(all(p.args[3] == 189 for p in posts),
-      f"1c under the tier with under 3h of sales ahead: {[p.args[3] for p in posts]}")
+      f"skips the 120 deal (sniped soon), 1c under the 190 wall: {[p.args[3] for p in posts]}")
 check(sum(p.args[2] for p in posts) == 250 and all(p.args[6] == 1 for p in posts), "every unit, 12h")
 check(all(p.pressing for p in posts), "posts only on a press")
 pf = [f for f in facts(L) if f.kind == "posted"]

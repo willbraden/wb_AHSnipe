@@ -46,7 +46,8 @@ local K = {
   BAIT_UNITS = 20,         -- selling: the cheapest units of others that don't set the price
   SELL_TTL = 10,           -- selling: seconds a searched list is trusted for the first post
   FOLLOW_TTL = 30,         -- selling: seconds later stacks of the same item reuse that price
-  SELL_HOURS = 3,          -- selling: default hours of others' units allowed ahead of you
+  SNIPED_BELOW = 0.85,     -- selling: tiers under this share of fair get sniped soon, so they don't set the price
+  SELL_HOURS = 1,          -- selling: hours of sales allowed ahead of you (auctions last 2 hours)
   FLOOR_MARGIN = 0.05,     -- selling: default least profit, if the plan gives none
   AUCTION_HOURS = 12,
 }
@@ -376,21 +377,28 @@ function Core.Floor(st, item)
 end
 
 -- The price to post at, from a fresh list of other sellers' tiers:
--- skip the first BAIT_UNITS units, then go 1c under the highest tier that
--- still has at most sell_hours of others' units ahead of it.
+-- skip tiers cheap enough to be sniped soon (under SNIPED_BELOW of fair) and the
+-- first BAIT_UNITS units, then go 1c under the highest tier that
+-- still has at most sell_hours of this realm's sales ahead of it.
 function Core.SellPrice(st, item, tiers)
   local pi = PlanItem(st, item) or {}
   if #tiers == 0 then return pi.fair and math.floor(pi.fair), "no one else is selling" end
-  local rate = pi.market_per_day
+  -- This realm's sales, not the region's: TSM's sold per day is region-wide, which let
+  -- posts sit behind hundreds of units on a 2-hour auction and expire.
+  local rate = pi.sell_rate or (pi.market_per_day and pi.market_per_day * 0.01)
   local room = rate and rate * (pi.sell_hours or K.SELL_HOURS) / 24 or 0
   local ahead, pick = 0, nil
+  local cheap = pi.fair and pi.fair * K.SNIPED_BELOW
   for k, tr in ipairs(tiers) do
-    if ahead + tr.qty >= K.BAIT_UNITS or k == #tiers then
-      if not pick then pick = k
-      elseif rate and ahead <= room then pick = k
-      else break end
+    -- A tier cheap enough to be sniped soon won't block us: skip it and don't count it.
+    if not (cheap and tr.price < cheap and k < #tiers) then
+      if ahead + tr.qty >= K.BAIT_UNITS or k == #tiers then
+        if not pick then pick = k
+        elseif rate and ahead <= room then pick = k
+        else break end
+      end
+      ahead = ahead + tr.qty
     end
-    ahead = ahead + tr.qty
   end
   local price = tiers[pick].price - 1
   local arm = Core.Arm(st, item, "sell")

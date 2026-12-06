@@ -39,7 +39,7 @@ Every observation has `kind` and `t` (time). The core never reads the game itsel
 | `buy_result` | `item`, `qty`, `total`, `ok`, `reason?` | a purchase finished (`reason`: `beaten`, `moved`, `sold_out`, `no_answer`, `error`) |
 | `queue` | `state` (`queued`, `sent`, `ready`, `busy`) | the AH message queue changed |
 | `post_result` | `item`, `slot`, `qty`, `price`, `deposit`, `ok`, `reason?` | an auction post finished |
-| `bags` | `items: [{item, count, deposit_each, stacks: [{slot, count}]}]` (`deposit_each`: the 12 hour deposit per unit) | bag contents changed (only items the plan knows) |
+| `bags` | `items: [{item, count, deposit_each, stacks: [{slot, count}]}]` (`deposit_each`: the deposit per unit for the shortest auction, 2 hours in this client) | bag contents changed (only items the plan knows) |
 | `gold` | `copper` | the player's money changed |
 | `mail` | `rows: [{mail_id, type (sold, expired), item?, name, qty, gross?, cut?, deposit?, sent}]` | the mailbox was read. The shell makes `mail_id` from sender, subject, item, qty and sent time, so the same mail always gets the same id on any machine. `name` is the item name without a stack count; with no `item`, the core looks it up in the name cache (only when one id has that name) |
 | `tick` | (none) | about 4 times a second while the AH is open, so time-based rules can act |
@@ -136,10 +136,11 @@ One file, loaded at login. The same file on every machine.
 | `buy_pct` | share of cheap units to ask for |
 | `list_age` | optional: most seconds old a list may be when quoted, held to 1 to 5 (default 2); older lists are refreshed first |
 | `sell_per_day` | units the player sells per day (own data, else region share) |
-| `market_per_day` | units the whole market sells per day (TSM region sold/day); sets how deep a tier the sell price can sit behind |
+| `market_per_day` | units the whole region sells per day (TSM region sold/day). Not this realm's pace: don't price posts from it |
+| `sell_rate` | this realm's sales per day for pricing posts: the player's own, else 1% of the region's |
 | `hold_limit` | most units to hold (about one day of sales); above it, don't buy |
 | `priority` | how worth a refresh this item is right now, by hour of day (24 numbers) |
-| `sell_hours` | target hours to sell within (sets how far to undercut) |
+| `sell_hours` | hours of `sell_rate` sales allowed ahead of a post (1: auctions last 2 hours) |
 | `floor_margin` | least profit to accept when selling |
 | `enabled` | false = never buy (losing items, slow sellers, no price). A max typed in game turns it back on |
 

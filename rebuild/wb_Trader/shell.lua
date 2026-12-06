@@ -12,7 +12,7 @@
 local ADDON, ns = ...
 local Core, Facts = ns.Core, ns.Facts
 
-local DURATION = 1          -- 12 hour auctions
+local DURATION = 1          -- the shortest auction: 2 hours in this client, and the cheapest deposit
 local TICK = 0.25           -- seconds between ticks while the AH is open
 local BAG_IDS = { 0, 1, 2, 3, 4, 5 } -- backpack, bags, reagent bag
 local POST_ERROR_WINDOW = 3 -- seconds a UI error counts against the post in flight

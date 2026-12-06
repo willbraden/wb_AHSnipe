@@ -53,7 +53,7 @@ HOLD_DAYS = 2
 MARKET_SHARE = 0.01
 LOSING_MIN_SOLD = 5
 DEFAULTS = {"min_qty": 10, "buy_pct": 50, "tsm_pct": 90, "min_sold": 200}
-SELL_HOURS = 3
+SELL_HOURS = 1  # hours of sales allowed ahead of a post: auctions here last 2 hours
 FLOOR_MARGIN = 0.05
 STALE_AFTER_HOURS = 48
 # How long to stay on an item's page with nothing to buy, from what time there earns.
@@ -527,6 +527,7 @@ def build_plan(facts, tsm, tsm_as_of=None, now=None, sync_dir=None):
             "min_qty": settings["min_qty"], "buy_pct": round(min(pct, 0.95), 2),
             "sell_per_day": round(sell_per_day, 1), "market_per_day": ts.get("sold"),
             "hold_limit": hold_limit, "priority": priority, "sell_hours": SELL_HOURS,
+            "sell_rate": round(rate, 1),  # this realm's sales per day: your own, or 1% of the region's
             "floor_margin": FLOOR_MARGIN, "enabled": not reasons,
         }
         report[item] = {"why": why, "evidence": round(evidence), "hand_max": hand, "model_max": model_max,

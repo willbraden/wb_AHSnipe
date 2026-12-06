@@ -494,7 +494,24 @@ for i in range(6):
     pd = py(pd)
     if pd.get("chat"):
         last_chat = pd["chat"]
-check(posted == [(1, 58, 229)], f"all 58 in one post at 229: {posted}")
+check(posted == [(1, 58, 189)], f"all 58 in one post, 1c under the first real tier (realm sales leave no room deeper): {posted}")
+
+# Tiers cheap enough to be sniped soon don't set the price (Mageweave, Dec 5 22:34).
+st = sell_state()
+st.plan["items"][101]["fair"] = 566
+st.plan["items"][101]["sell_rate"] = 85
+mw = [{"price": 477, "qty": 39, "mine": 0}, {"price": 590, "qty": 179, "mine": 0},
+      {"price": 597, "qty": 46, "mine": 0}, {"price": 598, "qty": 14, "mine": 0}]
+check(Core.SellPrice(st, 101, tbl(mw)) == 589, f"skips the 477 deal, 1c under 590: {Core.SellPrice(st, 101, tbl(mw))}")
+
+# With a known realm sales rate, an hour of sales can sit ahead of the post.
+st = sell_state()
+st.plan["items"][101]["sell_rate"] = 9000  # 375 an hour
+st.plan["items"][101]["sell_hours"] = 1
+check(Core.SellPrice(st, 101, tbl(SELL_TIERS)) == 189, "375 an hour: the 190 tier's 400 ahead is over, so 189")
+st.plan["items"][101]["sell_rate"] = 12000  # 500 an hour
+check(Core.SellPrice(st, 101, tbl(SELL_TIERS)) == 198, "500 an hour: one tier deeper, 198")
+
 
 # If the AH takes only part (say just the slot's stack), the next press posts the rest.
 st2 = sell_state()
@@ -716,7 +733,7 @@ st.plan.loop = tbl({"exp": {"id": "s1", "name": "Price higher", "setting": "sell
 press(st, 2)
 Core.step(st, tbl({"kind": "listings", "item": 101, "t": 2.5, "tiers": SELL_TIERS}))
 a, d, _ = press(st, 3)
-check(a["kind"] == "post" and a["price"] == int(229 * 1.10) and a["arm"] == "+50%", f"markup capped at 10%: {a}")
+check(a["kind"] == "post" and a["price"] == int(189 * 1.10) and a["arm"] == "+50%", f"markup capped at 10% (base 189, the realm-rate price): {a}")
 _, _, f = Core.step(st, tbl({"kind": "post_result", "item": 101, "slot": a["slot"], "qty": a["qty"], "price": a["price"],
                              "ok": True, "t": 3.5}))
 pf = [x for x in py(f) if x["kind"] == "posted"]
@@ -728,7 +745,7 @@ st.plan["items"][101]["sell_markup"] = 0.5
 press(st, 2)
 Core.step(st, tbl({"kind": "listings", "item": 101, "t": 2.5, "tiers": SELL_TIERS}))
 a, _, _ = press(st, 3)
-check(a["kind"] == "post" and a["price"] == int(229 * 1.10), f"baseline markup capped: {a}")
+check(a["kind"] == "post" and a["price"] == int(189 * 1.10), f"baseline markup capped (base 189): {a}")
 
 # 25. List age (list_age): a list older than the item's limit is refreshed before a quote,
 # a fresh one is quoted, the window agrees, nothing goes out while queued, arms and plan

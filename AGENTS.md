@@ -42,6 +42,16 @@ Will prefers concise, plain language and no em dashes, in code comments, chat te
 - A plan change reaches the game once a sync builds the plan and Will reloads.
 - The repo is public, and so is everything in it.
 
+## Facts about this game client (learned the hard way)
+
+These differ from what retail WoW docs and addon code online say. Check here before assuming.
+
+- **Auctions last 2 hours at the shortest.** `PostCommodity` duration 1 is the shortest option, 2 hours here (then 8, then 24), not retail's 12. Always post the shortest: longer ones only cost a bigger deposit. Anything a post's price relies on has to happen well inside 2 hours.
+- **TSM's sold per day is region-wide.** `DBRegionSoldPerDay` (the plan's `market_per_day`) counts every realm, not this realm's pace. Pricing posts from it put Mageweave behind hundreds of cheaper units (714c against a 590c wall) and it expired. Price from the plan's `sell_rate` (the player's own sales, else 1% of the region's).
+- **Cheap tiers get sniped within minutes.** Listings under 85% of fair are deals other snipers take fast, so a sell price doesn't undercut them (`SNIPED_BELOW`).
+- **Character names can be two words** ("Send Funds"), and `UnitName` may give only the first.
+- **`GetCoinTextureString` doesn't exist.** Build coin icons from `Interface\MoneyFrame\UI-GoldIcon` and its silver and copper siblings.
+
 ## Data you should know about
 
 - Sale times come from mail and mark when the mailbox was opened, not when the sale happened.
