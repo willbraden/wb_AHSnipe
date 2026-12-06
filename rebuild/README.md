@@ -41,14 +41,15 @@ The tools use only Python's standard library, so nothing needs installing on the
 - `/trader` shows the machine, the plan's age, items on and facts waiting to sync. `/trader window` and `/trader ping` turn the window and the jump sound on or off.
 - **Old plan:** after 48 hours without a sync, maxes are cut 10% and the window says so.
 
-## Switching over
+## Setting up a machine
 
-1. Push this to `main` (the sync and the Deck's updater read `rebuild/` from `main`).
-2. **PC:** copy `rebuild/tools/*.py` to `%APPDATA%\wb_AHSnipe\trader\tools\` and run
+1. **PC:** copy `rebuild/tools/*.py` to `%APPDATA%\wb_AHSnipe\trader\tools\` and run
    `py "%APPDATA%\wb_AHSnipe\trader\tools\sync.py" --machine pc --wow "C:\Program Files (x86)\World of Warcraft\_forever_" --install-schedule`.
-   It installs the addon, imports your history, builds the first plan and sets up the 15-minute schedule. The Upload icon runs it too.
-3. **Deck:** run the updater (the Steam button). It installs wb_Trader beside wb_AHSnipe, imports the Deck's history, builds a plan and sets up the 15-minute timer. Until the PC syncs its TSM prices to GitHub, the Deck's plan takes TSM numbers from wb_AHSnipe's `Snapshot.lua`.
-4. In game: AddOns menu, turn **wb_AHSnipe off** and **wb_Trader on**, fully restart, bind the Trade key. To go back, flip them.
+   It installs the addon, imports your history, builds the first plan and sets up the 15-minute schedule. `tools/upload-ah-data.bat` runs an upload and a sync by hand.
+2. **Deck:** run the updater (the "Update AH Snipe" icon, `tools/install-steamdeck.sh`). It installs wb_Trader, uploads the Deck's data, runs a sync and sets up the 15-minute timer.
+3. In game: turn **wb_Trader on** in the AddOns menu (and the old wb_AHSnipe off, if it's still installed), fully restart, bind the Trade key.
+
+The old addon's code is in `archive/wb_AHSnipe/`.
 
 ## Tests
 

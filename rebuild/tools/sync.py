@@ -269,6 +269,7 @@ def run(machine, wow, remote, home, now=None, update_code=True, log=print):
     if changed or inputs or age_h is None or age_h >= REPLAN_HOURS:
         planned = True
         names = [os.path.join(svdir, n) for n in ("wb_AHSnipe.lua", "wb_Trader.lua")] if svdir else []
+        # A backup source of TSM numbers: the old addon's Snapshot.lua, if it's still installed.
         snap = os.path.join(wow, "Interface", "AddOns", "wb_AHSnipe", "Snapshot.lua")
         planner.main(["--sync", sync_dir, "--now", str(int(now)), "--snapshot", snap,
                       "--names", *[p for p in names if os.path.exists(p)]])

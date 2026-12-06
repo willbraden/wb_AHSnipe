@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Install or update wb_AHSnipe in WoW Forever on a Steam Deck (or any Linux
-# setup running Battle.net under Proton/Wine).
+# Install or update wb_Trader in WoW Forever on a Steam Deck (or any Linux setup running
+# Battle.net under Proton/Wine), upload the Deck's data and run the 15-minute sync.
+# (The file keeps its old name and place: the Deck's "Update AH Snipe" icon downloads it.)
 #
 # Run from Desktop Mode (Konsole):
 #   curl -fsSL https://raw.githubusercontent.com/willbraden/wb_AHSnipe/main/tools/install-steamdeck.sh | bash
 #
-# Run it again any time to update. Your settings and max prices live in WTF/,
-# so they are kept.
+# Run it again any time to update. Your saved data lives in WTF/, so it is kept.
 #
 # The first run also:
 #   - remembers your WoW folder (~/.config/wb_AHSnipe/wow_dir), so later runs
@@ -22,7 +22,6 @@ set -euo pipefail
 
 REPO="willbraden/wb_AHSnipe"
 BRANCH="main"
-NAME="wb_AHSnipe"
 FLAVOR="_forever_"
 
 CONF_DIR="$HOME/.config/wb_AHSnipe"
@@ -30,7 +29,7 @@ mkdir -p "$CONF_DIR"
 # Keep a copy of this run's output (handy when it runs from Game Mode, where
 # there's no window): ~/.config/wb_AHSnipe/last-update.log
 exec > >(tee "$CONF_DIR/last-update.log") 2>&1
-echo "wb_AHSnipe update: $(date '+%Y-%m-%d %H:%M:%S')"
+echo "wb_Trader update: $(date '+%Y-%m-%d %H:%M:%S')"
 
 bold=$'\e[1m'; green=$'\e[32m'; yellow=$'\e[33m'; red=$'\e[31m'; rst=$'\e[0m'
 info() { printf '%s\n' "  $*"; }
@@ -110,35 +109,14 @@ else
 fi
 tar -xzf "$tmp/src.tar.gz" -C "$tmp"
 src="$(find "$tmp" -mindepth 1 -maxdepth 1 -type d | head -n1)"
-[[ -f "$src/$NAME.toc" ]] || die "Download doesn't look like $NAME (no $NAME.toc)."
-
-# --- Install ----------------------------------------------------------------
-dest="$ADDONS/$NAME"
-if [[ -d "$dest" ]]; then
-  backup="$tmp/previous-$NAME"
-  mv "$dest" "$backup"
-  info "Replacing the installed version."
-fi
-mkdir -p "$dest"
-# Only what the game needs: Lua/TOC/XML, the spacer texture, and the font.
-cp "$src/$NAME.toc" "$src"/*.lua "$src"/*.xml "$dest"/
-[[ -f "$src/spacer.tga" ]] && cp "$src/spacer.tga" "$dest"/
-[[ -d "$src/fonts" ]] && cp -r "$src/fonts" "$dest"/
-# The addon shows this in its chat tab at login, so you can confirm the update.
+[[ -d "$src/rebuild/wb_Trader" ]] || die "Download doesn't look like wb_Trader (no rebuild/wb_Trader)."
 STAMP="$(date '+%Y-%m-%d %H:%M')"
-printf -- '-- Written by the installer.\nwb_AHSnipe_Build = "%s"\n' "$STAMP" > "$dest/Build.lua"
 
-ver="$(grep -m1 '^## Version:' "$dest/$NAME.toc" | cut -d: -f2- | xargs || true)"
-ok "Installed $NAME${ver:+ $ver} ($STAMP) to:"
-info "$dest"
-echo
-info "${bold}Fully restart WoW${rst} (not just /reload) so it picks up new files."
-info "Your max prices and settings are kept."
-info "In game, the AH Snipe chat tab will say: Installed: $STAMP"
+# wb_AHSnipe itself is archived (archive/wb_AHSnipe in the repo) and no longer installed or
+# updated. A copy already in AddOns is left as it is; keep it turned off.
 
-# --- wb_Trader (the rebuild) ----------------------------------------------------
-# Installed beside wb_AHSnipe. Its Plan.lua and Machine.lua come from the sync below,
-# so existing ones are kept. Turn one addon on and the other off in the AddOns menu.
+# --- wb_Trader ----------------------------------------------------------------------
+# Its Plan.lua and Machine.lua come from the sync below, so existing ones are kept.
 if [[ -d "$src/rebuild/wb_Trader" ]]; then
   tdest="$ADDONS/wb_Trader"
   mkdir -p "$tdest"
@@ -148,7 +126,8 @@ if [[ -d "$src/rebuild/wb_Trader" ]]; then
     cp "$f" "$tdest/"
   done
   printf -- '-- Which machine this is. Written by the installer.\nwb_Trader_Machine = "deck"\n' > "$tdest/Machine.lua"
-  ok "Installed wb_Trader to: $tdest"
+  ok "Installed wb_Trader ($STAMP) to: $tdest"
+  info "In game, type /reload (fully restart WoW if this is the first install)."
 fi
 
 # --- Upload the Deck's data to GitHub ----------------------------------------
@@ -211,7 +190,7 @@ cat > "$APP" <<DESKTOP
 [Desktop Entry]
 Type=Application
 Name=Update AH Snipe
-Comment=Download and install the latest wb_AHSnipe for WoW Forever
+Comment=Download and install the latest wb_Trader for WoW Forever
 Exec=$BIN
 Icon=system-software-update
 Terminal=false

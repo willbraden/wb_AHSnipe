@@ -96,7 +96,7 @@ def tsm_names(db):
 
 
 def sale_key(name, qty, gross, ts):
-    # Same key as tools/profit_report.py uses to merge the two machines' ledgers.
+    # Same key as wb_AHSnipe's profit report (archive/wb_AHSnipe/tools/profit_report.py) used to merge the two machines' ledgers.
     return f"mail:{name or ''}|{qty}|{gross}|{int(ts) // 600}"
 
 
