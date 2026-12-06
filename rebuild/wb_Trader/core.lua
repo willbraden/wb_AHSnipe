@@ -120,7 +120,6 @@ local function PlanItem(st, item)
   copy.enabled = true
   return copy
 end
-Core.PlanItem = PlanItem
 
 function Core.PlanStale(st)
   local p = st.plan
@@ -153,7 +152,8 @@ local function Holding(st, item) return (st.bags[item] and st.bags[item].count) 
 -- 2+ arms with weights. Each buy try (or post) on an item in it uses one arm, picked from a
 -- hash of the machine, the experiment, the plan and a counter that only moves when a try or
 -- post is sent. So the window and the key always agree on the arm. Arms can only change
--- the Buy % or raise a post price, inside the K limits above; never the max.
+-- the Buy %, how fresh a list must be to quote on, or raise a post price, inside the K
+-- limits above; never the max.
 -- list_age arms count as buy tries (the same counter), so a try is one quote either way.
 local SETTING_KIND = { buy_pct = "buy", sell_markup = "sell", list_age = "buy" }
 
@@ -244,7 +244,6 @@ local function C(c)
   if g > 0 then parts[3] = nil end
   return (neg and "-" or "") .. table.concat(parts, " ")
 end
-Core.Coins = C
 
 local function Name(st, item) return (st.names and st.names[item]) or ("item " .. tostring(item)) end
 
@@ -365,7 +364,6 @@ local function CostEach(st, item)
   local c = st.costs[item]
   if c and c.units > 0 then return c.total / c.units end
 end
-Core.CostEach = CostEach
 
 -- The floor: never sell under cost plus the plan's margin, plus the deposit, after the cut.
 function Core.Floor(st, item)
@@ -422,7 +420,6 @@ local function SellList(st)
   end)
   return out
 end
-Core.SellList = SellList
 
 local function NextToSell(st)
   local s = st.selling

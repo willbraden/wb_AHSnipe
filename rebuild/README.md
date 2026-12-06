@@ -1,6 +1,6 @@
 # wb_Trader (rebuild)
 
-A from-scratch rebuild of wb_AHSnipe around one idea: facts in, one pure function deciding, a plan made outside the game. `CONTRACTS.md` is the spec. wb_AHSnipe stays installed and earning; you switch between them by turning one off and the other on.
+A from-scratch rebuild of wb_AHSnipe around one idea: facts in, one pure function deciding, a plan made outside the game. `CONTRACTS.md` is the spec. Both machines trade with wb_Trader since 2026-11-29/30; wb_AHSnipe's saved data stopped changing then. Scheduled agents improve it through experiments and pushes (`LOOP.md`).
 
 | Step | What | Status |
 |---|---|---|
@@ -10,7 +10,9 @@ A from-scratch rebuild of wb_AHSnipe around one idea: facts in, one pure functio
 | 4 | The planner: facts + TSM in, plan out | Done: `tools/planner.py` |
 | 5 | The thin game shell | Done: `wb_Trader/shell.lua`, `wb_Trader/ui.lua` |
 | 6 | Automatic sync | Done: `tools/sync.py` |
-| 7 | Side-by-side trial in game | Next |
+| 7 | Switch over in game | Done: both machines, 2026-11-29/30 |
+| 8 | Market tracking (`listed` facts, full unit totals) | Done |
+| 9 | Agent loop: experiments in the plan, Details in the window, push guard | Done: `LOOP.md`, `tools/loop_guard.py` |
 
 ## What's where
 
@@ -25,6 +27,8 @@ A from-scratch rebuild of wb_AHSnipe around one idea: facts in, one pure functio
 | Plan from facts + TSM | `tools/planner.py` | inside the sync |
 | Fact files, the basis | `tools/factlog.py` | inside the sync |
 | wb_AHSnipe history to facts (one time) | `tools/import_v1.py` | inside the sync |
+| Dashboard data files from `sync/` | `tools/dashboard_data.py` | scheduled dashboard refresh |
+| The check agents pass before pushing | `tools/loop_guard.py` | the agent loop |
 | Reads the game's saved files | `tools/luadata.py` | inside the sync |
 
 The tools use only Python's standard library, so nothing needs installing on the PC or the Deck.
@@ -32,7 +36,7 @@ The tools use only Python's standard library, so nothing needs installing on the
 ## In game
 
 - **Keys** (Key Bindings > AddOns > wb_Trader): **Trade** (the one button: refresh favorites, jump to a deal, quote, buy; sells when the AH's Sell tab is open), **Sell next stack** (from any AH tab), **Stay on the open item**.
-- **Window** next to the AH: what the next press does (green buy or jump, yellow waiting, gray refresh, red blocked), and the open item's max and this visit's wins. Maxes come from the plan only. The plan's star suggestions are in `sync/plans/report.txt`, not the window. With wb_AHSnipe also on, the window waits for your first wb_Trader key press so the two don't overlap.
+- **Window** next to the AH: what the next press does (green buy or jump, yellow waiting, gray refresh, red blocked), the open item's max, this visit's wins, and **Details** (click to fold): the agent loop's last status, the running experiment and the variant this item uses. Maxes come from the plan only. The plan's star suggestions are in `sync/plans/report.txt`, not the window. With wb_AHSnipe also on, the window waits for your first wb_Trader key press so the two don't overlap.
 - **Your favorites** decide what gets checked; **the plan** decides what to pay. An item is bought only if it's starred and the plan has a max for it (or you typed one).
 - `/trader` shows the machine, the plan's age, items on and facts waiting to sync. `/trader window` and `/trader ping` turn the window and the jump sound on or off.
 - **Old plan:** after 48 hours without a sync, maxes are cut 10% and the window says so.

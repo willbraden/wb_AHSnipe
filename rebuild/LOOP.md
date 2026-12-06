@@ -8,11 +8,11 @@ the next one's input. This file is locked: agents read it, never edit it.
 
 | File | Written by | What |
 |---|---|---|
-| `sync/loop/experiment.json` | Scientist, Judge | The one running experiment: `id`, `name`, `setting` (`buy_pct` or `sell_markup`), `items` (ids, or `"all"`), `arms` (`name`, `value`), `min_tries`, `started`, `status` (`running` or `done`) |
+| `sync/loop/experiment.json` | Scientist, Judge | The one running experiment: `id`, `name`, `setting` (`buy_pct`, `list_age` or `sell_markup`), `items` (ids, or `"all"`), `arms` (`name`, `value`), `min_tries`, `started`, `status` (`running` or `done`) |
 | `sync/loop/status.json` | every agent | `line` (under 40 characters, shown in the addon's Details) and `updated` (epoch) |
 | `sync/loop/ledger.jsonl` | every agent | One JSON line per action: `t`, `agent`, `what`, `why`, `commit` |
 | `sync/loop/ideas.md` | Analyst, Scientist | Ideas not yet tried, best first |
-| `sync/loop/baseline.json` | Judge | Proven winners, the new normal: `{"buy_pct": {"<item>": v}, "sell_markup": {"<item>": v}}`, held to the same limits as arms |
+| `sync/loop/baseline.json` | Judge | Proven winners, the new normal: `{"buy_pct": {"<item>": v}, "list_age": {...}, "sell_markup": {...}}`, held to the same limits as arms |
 | `sync/loop/build.md` | Scientist, Builder | Code the Builder should write next, one short spec each, best first |
 | `sync/plans/report.txt`, `sync/facts/` | the machines | Read only |
 
@@ -41,7 +41,7 @@ the next login or `/reload`. Before every push:
 
 - Code changes stay in `rebuild/` and `sync/loop/`. wb_AHSnipe, `data/` and everything else are off limits.
 - Never weaken the safety rules: one AH request at a time, gold spent only on a key press, never over the max. Existing tests in `test_core.py` and `test_shell.py` can't be changed or removed; add new ones.
-- Arms are clamped by the core: Buy % 0.10 to 0.95, post price at most 10% over the usual. These limits can't change.
+- Arms are clamped by the core: Buy % 0.10 to 0.95, list age 1 to 5 seconds, post price at most 10% over the usual. These limits can't change.
 - At most 400 changed lines per push.
 
 ## Rollback

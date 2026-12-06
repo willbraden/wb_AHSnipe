@@ -106,7 +106,31 @@ def load_facts(sync_dir):
                         seen.add(fact["id"])
                         out.append(fact)
     out.sort(key=lambda f: (f.get("t") or 0, split_id(f["id"])[0], split_id(f["id"])[1] or 0))
-    return out
+    return drop_tsm_doubles(out)
+
+
+HAND_WINDOW = 180  # seconds between TSM's record of a buy and wb_Trader's
+
+
+def drop_tsm_doubles(facts):
+    """TSM records every AH buy on the PC, and the import calls those it can't match to
+    wb_AHSnipe "hand" buys. Buys wb_Trader made are already facts, so a hand buy whose item
+    and quantity match wb_Trader buys within HAND_WINDOW (one buy, or several TSM rolled
+    into one row) is the same purchase and is dropped."""
+    live = [f for f in facts if f.get("kind") == "bought" and f.get("item") and not f["id"].startswith("v1.")]
+    used = set()
+    drop = set()
+    for h in facts:
+        if not (h.get("kind") == "bought" and h.get("src") == "hand" and h["id"].startswith("v1.")):
+            continue
+        near = [b for b in live if b["id"] not in used and b["item"] == h.get("item")
+                and abs((b.get("t") or 0) - (h.get("t") or 0)) <= HAND_WINDOW]
+        same = next((b for b in near if b.get("qty") == h.get("qty")), None)
+        group = [same] if same else (near if near and sum(b.get("qty") or 0 for b in near) == h.get("qty") else [])
+        if group:
+            used.update(b["id"] for b in group)
+            drop.add(h["id"])
+    return [f for f in facts if f["id"] not in drop]
 
 
 def write_facts(facts, sync_dir, file_name=None):

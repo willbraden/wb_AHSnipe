@@ -15,7 +15,8 @@ Per item it works out (see CONTRACTS.md, section 5):
   ceiling      the most any max may be: fair after the 5% cut, less the 20% margin, and
                never over 90% of TSM's sale average.
   max          your own max if you set one, capped by the ceiling; else the ceiling.
-  buy_pct      the Buy % that won the most units per try (4+ tries), else yours.
+  buy_pct      a winner the agent loop proved (sync/loop/baseline.json), else the Buy % that
+               won the most units per try (4+ tries), else yours.
   hold_limit   about 2 days of your own sales (else 1% of the market's), at least 2 x min qty.
   enabled      false when losing money over the last 14 days, a slow seller, or no price.
 Plus the basis (what's held and its cost, across machines) and star suggestions.
@@ -65,13 +66,11 @@ STAY_STEPS = ((3.0, 10), (1.5, 5))  # (page rate / overall rate at least, refres
 GAP_MIN = 8            # "appeared" gaps an item needs before they set its stay
 GAP_SHARE = 0.75       # stay long enough to cover this share of the gaps
 STAY_MAX = 20
-# Short Buy % tests: these items ask for this share until the time given (epoch), then
-# go back to their usual Buy % on their own, even mid-session. The win-rate back-off
-# doesn't apply during a test. Attempts record the % used, so results can be compared.
+# Hand-set Buy % tests from before the agent loop: these items ask for this share until the
+# time given (epoch), then go back on their own. New tests go through the loop's
+# experiments (rebuild/LOOP.md) instead; an item in one of these is left out of experiments.
 BUY_PCT_TESTS = [
-    # 2026-12-01: all-but-one of the cheap units on two busy items, until midnight Denver.
-    {"items": [14047, 4304], "buy_pct": 0.95, "until": 1796194800},
-    # 2026-12-04: the other two cloths (Silk, Mageweave), through Sunday midnight Denver.
+    # 2026-12-04: Silk and Mageweave, through Sunday 2026-12-06 midnight Denver. Delete after.
     {"items": [4306, 4338], "buy_pct": 0.95, "until": 1796626800},
 ]
 

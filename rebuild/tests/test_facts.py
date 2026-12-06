@@ -253,5 +253,19 @@ check(n == 3 and got == {"x:4": 7, "x:5": 8, "x:6": 7, "x:7": 9, "x:8": None},
 check(factlog.mail_name({"mail_id": "mail:A|B|1|2|3"}) == "A|B" and factlog.mail_name({"mail_id": "tsm:1|2|3"}) is None,
       "mail names come from the mail key")
 
+# A TSM "hand" buy that is really a wb_Trader buy (same item and qty, close in time, or
+# several wb_Trader buys rolled into one TSM row) is dropped; a real hand buy stays.
+_fx = [
+    {"id": "pc:1", "t": 1000, "kind": "bought", "item": 5, "qty": 9, "total": 90},
+    {"id": "v1.pc:1", "t": 1030, "kind": "bought", "item": 5, "qty": 9, "total": 90, "src": "hand"},
+    {"id": "pc:2", "t": 2000, "kind": "bought", "item": 6, "qty": 19, "total": 190},
+    {"id": "pc:3", "t": 2010, "kind": "bought", "item": 6, "qty": 19, "total": 190},
+    {"id": "v1.pc:2", "t": 2005, "kind": "bought", "item": 6, "qty": 38, "total": 380, "src": "hand"},
+    {"id": "v1.pc:3", "t": 5000, "kind": "bought", "item": 5, "qty": 9, "total": 90, "src": "hand"},
+    {"id": "v1.pc:4", "t": 1040, "kind": "bought", "item": 5, "qty": 9, "total": 90, "src": "tsm"},
+]
+_kept = [f["id"] for f in factlog.drop_tsm_doubles(_fx)]
+check(_kept == ["pc:1", "pc:2", "pc:3", "v1.pc:3", "v1.pc:4"], f"TSM doubles of wb_Trader buys dropped: {_kept}")
+
 print("all passed" if not failures else f"{len(failures)} failed")
 sys.exit(1 if failures else 0)

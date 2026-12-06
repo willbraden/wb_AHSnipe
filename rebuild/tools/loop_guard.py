@@ -23,7 +23,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 ALLOWED = ("rebuild/", "sync/loop/")
 LOCKED = ("rebuild/tools/loop_guard.py", "rebuild/LOOP.md")
 APPEND_ONLY = ("rebuild/tests/test_core.py", "rebuild/tests/test_shell.py")
-HARD_LIMITS = re.compile(r"^\s*(LEAVE|LIVE_CAP|ARM_BUY_MIN|ARM_BUY_MAX|ARM_MARKUP_MAX)\s*=")
+HARD_LIMITS = re.compile(r"^\s*(LEAVE|LIVE_CAP|ARM_BUY_MIN|ARM_BUY_MAX|ARM_MARKUP_MAX|ARM_AGE_MIN|ARM_AGE_MAX)\s*=")
 CORE = "rebuild/wb_Trader/core.lua"
 MAX_LINES = 400
 
