@@ -37,8 +37,8 @@
    "per_min": 7.77
   },
   "20": {
-   "appeared": 906,
-   "per_min": 7.27
+   "appeared": 917,
+   "per_min": 7.29
   },
   "21": {
    "appeared": 584,
@@ -292,8 +292,8 @@
     "units": 30
    },
    "14047": {
-    "total": 347085.76,
-    "units": 1827
+    "total": 348945.76,
+    "units": 1837
    },
    "20744": {
     "total": 300,
@@ -1621,15 +1621,15 @@
    "tsm:929|4|1794527747": 1794527747
   },
   "synced": {
-   "deck": 87385,
+   "deck": 87641,
    "pc": 49692,
    "v1.deck": 1541,
    "v1.pc": 2619
   }
  },
- "built": 1796614995,
+ "built": 1796615074,
  "default_buy_pct": 0.5,
- "from_facts_until": 1796614888.831,
+ "from_facts_until": 1796615028.407,
  "items": {
   "765": {
    "buy_pct": 0.5,
@@ -4876,7 +4876,7 @@
    "buy_pct": 0.5,
    "ceiling": 311,
    "enabled": true,
-   "fair": 565,
+   "fair": 564,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 478.6,
@@ -10242,13 +10242,13 @@
   },
   "13511": {
    "buy_pct": 0.5,
-   "ceiling": 252788,
+   "ceiling": 252787,
    "enabled": false,
-   "fair": 319312,
+   "fair": 319311,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 7.0,
-   "max": 252788,
+   "max": 252787,
    "min_qty": 10,
    "priority": [
     1.0,
@@ -10524,7 +10524,7 @@
    "buy_pct": 0.5,
    "ceiling": 9897,
    "enabled": false,
-   "fair": 12502,
+   "fair": 12501,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 99.7,
@@ -11005,7 +11005,7 @@
    "buy_pct": 0.5,
    "ceiling": 4048,
    "enabled": false,
-   "fair": 5962,
+   "fair": 5961,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 131.4,
@@ -12963,13 +12963,13 @@
   },
   "273050": {
    "buy_pct": 0.5,
-   "ceiling": 3990,
+   "ceiling": 3991,
    "enabled": true,
    "fair": 5041,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 385.8,
-   "max": 3990,
+   "max": 3991,
    "min_qty": 10,
    "priority": [
     1.0,
@@ -13252,23 +13252,23 @@
      "score": 1.54,
      "tries": 133,
      "value": 0.35,
-     "weight": 0.089
+     "weight": 0.09
     },
     {
      "name": "50%",
      "p_best": 0.92,
-     "score": 3.68,
-     "tries": 343,
+     "score": 3.61,
+     "tries": 353,
      "value": 0.5,
-     "weight": 0.822
+     "weight": 0.821
     },
     {
      "name": "66%",
      "p_best": 0.08,
-     "score": 2.31,
-     "tries": 189,
+     "score": 2.3,
+     "tries": 190,
      "value": 0.66,
-     "weight": 0.089
+     "weight": 0.09
     }
    ],
    "decided": false,
@@ -13290,7 +13290,7 @@
  },
  "loop_src": "c25bfd257b0b2f0446e786f1d0949f320e184192",
  "margin": 0.2,
- "plan_id": "20261207-034315",
+ "plan_id": "20261207-034434",
  "stale_after_hours": 48,
  "suggest": {
   "star": [

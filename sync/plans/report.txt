@@ -1,6 +1,6 @@
-Plan 20261207-034315  (290 items, TSM from 2026-12-05)
+Plan 20261207-034434  (290 items, TSM from 2026-12-05)
 
-Holding 4887 units that cost 408g 45s
+Holding 4897 units that cost 408g 63s
 
 item                         star      max    yours    model  tsm cap     fair  pct  hold  14d profit  notes
 Runecloth                    *      3s 37c   3s 37c   3s 96c   4s 41c    5s 1c  95%   618    107g 80s  
@@ -22,7 +22,7 @@ Mithril Bar                  *      7s 26c   7s 26c   8s 21c   9s 21c  10s 38c  
 Iron Bar                     *       2s 7c    2s 7c   2s 41c   2s 72c    3s 5c  50%    20     54s 33c  
 Dense Stone                  *       2s 7c    2s 7c   3s 49c    3s 3c   4s 42c  50%    59      8s 29c  
 Gold Bar                     *      6s 63c   6s 63c   7s 90c   8s 98c   9s 98c  50%    20          0c  
-Medium Hide                  *      3s 11c        -   4s 46c   3s 11c   5s 65c  50%    20          0c  
+Medium Hide                  *      3s 11c        -   4s 46c   3s 11c   5s 64c  50%    20          0c  
 Bolt of Silk Cloth           *      6s 57c   6s 57c   6s 80c   7s 42c   8s 60c  50%    20          0c  
 Elemental Fire               *     28s 68c  28s 68c  36s 92c  36s 76c  46s 64c  50%    20          0c  
 Dark Iron Ore                *     12s 16c        -  15s 64c  12s 16c  19s 76c  50%    29          0c  
@@ -63,7 +63,7 @@ Khadgar's Whisker                   3s 44c   3s 89c   3s 44c   3s 77c   4s 35c  
 Strange Dust                           84c      84c      92c      95c   1s 17c  50%    20     -15s 7c  losing
 Waylaid Crate: Expert Fabric       10s 59c  10s 59c  48s 32c  54s 72c   61s 5c  50%    20          0c  slow
 Sungrass                               13s      13s  14s 43c  13s 68c  18s 23c  50%    20    -35s 24c  losing
-item 273050                        39s 90c        -  39s 90c  47s 59c  50s 41c  50%    20     -1g 11s  
+item 273050                        39s 91c        -  39s 91c  47s 59c  50s 41c  50%    20     -1g 11s  
 Golden Pearl                       98s 97c   2g 45s  98s 97c    1g 6s   1g 25s  50%    20     -2g 35s  slow
 Stranglevine                       11s 25c        -  11s 25c  12s 60c  14s 22c  50%    20     -3g 31s  losing
 
@@ -72,10 +72,10 @@ Time on item pages (last 14 days): earnings per minute, and refreshes to stay wi
   Wool Cloth                      78s 19c/min  stay 10
   Thorium Ore                     68s 51c/min  stay 11
   Mageweave Cloth                 60s 68c/min  stay 15
-  Runecloth                       47s 42c/min  stay 18
+  Runecloth                       47s 30c/min  stay 18
   Silk Cloth                      43s 74c/min  stay 11
   Thick Leather                   33s 19c/min  stay default
 
-Cheap units showing up, per minute watched, by hour: 9:00 6.38, 10:00 4.01, 11:00 5.96, 12:00 30.77, 13:00 7.58, 14:00 9.0, 16:00 6.12, 17:00 7.67, 19:00 7.77, 20:00 7.27, 21:00 7.34, 22:00 7.69
+Cheap units showing up, per minute watched, by hour: 9:00 6.38, 10:00 4.01, 11:00 5.96, 12:00 30.77, 13:00 7.58, 14:00 9.0, 16:00 6.12, 17:00 7.67, 19:00 7.77, 20:00 7.29, 21:00 7.34, 22:00 7.69
 
 Worth starring: Wool Cloth (made 36g 97s in 30 days), Solid Stone (made 10g 25s in 30 days), Copper Ore (made 5g 44s in 30 days), Bronze Bar (made 3g 94s in 30 days), Copper Bar (made 3g 3s in 30 days), Frilled Lichen (made 2g 84s in 30 days), Tin Ore (made 2g 65s in 30 days), Medium Leather (made 1g 24s in 30 days), item 3355 (made 1g 8s in 30 days), item 8839 (made 51s 13c in 30 days)
