@@ -71,6 +71,31 @@ end
 -- A buy adds units at what was paid; a sale takes units out at the average cost.
 -- A sale is counted once per mail_id, even if two machines saw the same mail.
 -- Returns true if the fact changed anything.
+-- Recent sniped buys per item, oldest first, for the stock list's average.
+local LOTS_MAX = 30
+function Core.AddLot(lots, item, qty, total)
+  if not (item and qty and qty > 0) then return end
+  local l = lots[item] or {}
+  l[#l + 1] = { qty = qty, total = total or 0 }
+  if #l > LOTS_MAX then table.remove(l, 1) end
+  lots[item] = l
+end
+
+-- Average paid for the newest `qty` units bought (what you hold, since the oldest sell first).
+-- nil when there are no buys on record for it.
+function Core.RecentAvg(lots, item, qty)
+  local l = lots and lots[item]
+  if not l or #l == 0 or not qty or qty <= 0 then return nil end
+  local need, units, total = qty, 0, 0
+  for i = #l, 1, -1 do
+    local take = math.min(need, l[i].qty)
+    units, total = units + take, total + take * (l[i].total / l[i].qty)
+    need = need - take
+    if need <= 0 then break end
+  end
+  return total / units
+end
+
 function Core.Account(costs, mail_seen, f)
   if f.kind == "bought" then
     local c = costs[f.item] or { units = 0, total = 0 }
@@ -679,6 +704,7 @@ function Apply.buy_result(st, obs, out, disp)
     Core.Account(st.costs, st.mail_seen,
       Fact(st, out, "bought", { attempt = ref, item = obs.item, qty = obs.qty, total = obs.total }))
     st.flips[obs.item] = true
+    Core.AddLot(st.lots, obs.item, obs.qty, obs.total)
     disp.chat = { kind = "bought", item = obs.item, qty = obs.qty, total = obs.total, profit = profit,
       session_total = st.session_profit }
   else
@@ -896,6 +922,7 @@ function Core.new(plan, opts)
     costs = opts.costs or {},           -- [item] = { units, total }: cost basis of what's held (from the fact log at login)
     mail_seen = opts.mail_seen or {},   -- mail_ids already counted
     flips = opts.flips or {},           -- [item] = true: bought by sniping at some point (not by hand)
+    lots = opts.lots or {},             -- [item] = recent sniped buys { qty, total }, oldest first
     overrides = opts.overrides or {},   -- [item] = the player's own max (from setting facts)
     selling = { done = {}, posted_slots = {}, item = nil, posted = 0 },
     empty_presses = 0, bait_presses = 0, saw_under = false, stay = nil,

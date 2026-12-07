@@ -267,5 +267,12 @@ _fx = [
 _kept = [f["id"] for f in factlog.drop_tsm_doubles(_fx)]
 check(_kept == ["pc:1", "pc:2", "pc:3", "v1.pc:3", "v1.pc:4"], f"TSM doubles of wb_Trader buys dropped: {_kept}")
 
+# The basis keeps the newest sniped buys for each held item, oldest first; hand buys aren't lots.
+_lf = [{"id": "pc:1", "kind": "bought", "item": 7, "qty": 10, "total": 100, "t": 1},
+       {"id": "pc:2", "kind": "bought", "item": 7, "qty": 10, "total": 300, "t": 2},
+       {"id": "pc:3", "kind": "bought", "item": 7, "qty": 5, "total": 999, "src": "hand", "t": 3}]
+_lb = factlog.basis(_lf, now=10)
+check(_lb["lots"].get("7") == [[10, 100], [10, 300]], f"lots in the basis: {_lb['lots']}")
+
 print("all passed" if not failures else f"{len(failures)} failed")
 sys.exit(1 if failures else 0)

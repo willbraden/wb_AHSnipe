@@ -861,6 +861,14 @@ check(f1[2].get("name") == "Twin" and f1[3].get("name") == "Nobody" and "name" n
       f"unresolved mails keep their name: {f1}")
 check(st.costs[101].units == 38, f"a name-only sale leaves the cost basis: {st.costs[101].units}")
 
+# The stock list's average: only the newest buys that cover what you hold.
+TL = L.table()
+Core.AddLot(TL, 9, 10, 1000); Core.AddLot(TL, 9, 10, 3000)
+check(Core.RecentAvg(TL, 9, 10) == 300, "holding 10: the newest batch's price")
+check(Core.RecentAvg(TL, 9, 20) == 200, "holding 20: both batches")
+check(Core.RecentAvg(TL, 9, 15) == (3000 + 500) / 15, "holding 15: newest 10 plus 5 older")
+check(Core.RecentAvg(TL, 8, 5) is None, "no buys on record: nothing")
+
 for msg in failures:
     print("FAIL", msg)
 print("all passed" if not failures else f"{len(failures)} failed")

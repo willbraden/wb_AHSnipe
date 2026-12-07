@@ -233,6 +233,9 @@ def account(costs, mail_seen, f):
     return False
 
 
+LOTS_MAX = 30
+
+
 def basis(facts, now=None):
     """What the next plan carries so every machine starts from the same books:
     the last fact counted per machine, the cost basis of what's held, recent mail ids."""
@@ -240,12 +243,15 @@ def basis(facts, now=None):
     costs, mail_seen = {}, {}
     synced = {}
     flips = set()  # items ever bought by sniping (wb_Trader, or wb_AHSnipe's snipes), not by hand
+    lots = {}  # [item] = recent sniped buys, oldest first: [qty, total]
     for f in facts:
         m, n = split_id(f["id"])
         if n is not None and n > synced.get(m, 0):
             synced[m] = n
         if f.get("kind") == "bought" and f.get("item") and f.get("src") in (None, "snipe"):
             flips.add(f["item"])
+            if f.get("qty"):
+                lots.setdefault(f["item"], []).append([f["qty"], round(f.get("total") or 0, 2)])
         if f.get("kind") in ("bought", "sold", "expired") and (f.get("item") or f.get("kind") != "bought"):
             account(costs, mail_seen, f)
     cutoff = now - MAIL_KEEP_DAYS * 86400
@@ -257,8 +263,19 @@ def basis(facts, now=None):
     for mid, t in mail_seen.items():
         if not isinstance(t, (int, float)) or t >= cutoff:
             mail[mid] = t
+    # Keep just the newest buys that cover what's held (plus a little), for the stock list's average.
+    recent = {}
+    for item, c in held.items():
+        keep, n = [], 0
+        for lot in reversed(lots.get(item, [])):
+            if n >= c["units"] * 2 or len(keep) >= LOTS_MAX:
+                break
+            keep.append(lot)
+            n += lot[0]
+        if keep:
+            recent[str(item)] = list(reversed(keep))
     return {"synced": synced, "costs": held, "mail_seen": mail,
-            "flips": sorted(i for i in flips if i in held)}
+            "flips": sorted(i for i in flips if i in held), "lots": recent}
 
 
 # ---------------------------------------------------------------- command line

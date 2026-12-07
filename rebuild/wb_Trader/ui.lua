@@ -381,7 +381,9 @@ function wb_Trader_Render()
       -- listed). Before that, the purchase records' count.
       local qty = c.units
       if st.owned then qty = ((st.bags[item] and st.bags[item].count) or 0) + (st.owned[item] or 0) end
-      if qty > 0 then stock[#stock + 1] = { item = item, units = qty, total = c.total, avg = c.total / c.units } end
+      -- Average of your newest buys covering what you hold, not every buy ever.
+      local avg = Core.RecentAvg(st.lots, item, qty) or c.total / c.units
+      if qty > 0 then stock[#stock + 1] = { item = item, units = qty, total = qty * avg, avg = avg } end
     end
   end
   table.sort(stock, function(a, b) if a.total ~= b.total then return a.total > b.total end return a.item < b.item end)
