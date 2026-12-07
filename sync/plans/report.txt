@@ -1,54 +1,55 @@
-Plan 20261207-022910  (289 items, TSM from 2026-12-05)
+Plan 20261207-031741  (290 items, TSM from 2026-12-05)
 
-Holding 3464 units that cost 384g 19s
+Holding 4434 units that cost 402g 0s
 
 item                         star      max    yours    model  tsm cap     fair  pct  hold  14d profit  notes
-Frilled Lichen               *     27s 77c  27s 77c  28s 23c  27s 81c  35s 67c  50%    20      2g 84s  
-Thorium Bar                  *     11s 14c  11s 14c  12s 75c  16s 58c  16s 12c  50%    20     93s 89c  
-Pyrite                       *      1s 69c        -   1s 69c   1s 92c   2s 14c  50%    26      1s 65c  
-Cerulean Dye                 *     58s 50c  59s 99c  71s 93c  58s 50c  90s 87c  50%    20          0c  slow
-Sulfuric Acid                *       5s 6c        -    5s 6c   5s 77c   6s 40c  50%    20          0c  
-Arcanite Bar                 *     27g 46s        -  27g 46s  31g 22s  34g 69s  50%    20          0c  slow
-Arcane Crystal               *      6g 59s   6g 59s   9g 48s  10g 84s  11g 98s  50%    20          0c  slow
-Runecloth                           3s 37c   3s 37c   3s 97c   4s 41c    5s 2c  95%   636    110g 16s  
-Thick Leather                       4s 78c   4s 87c   4s 78c   5s 34c    6s 5c  50%   234     45g 28s  
+Runecloth                    *      3s 37c   3s 37c   3s 96c   4s 41c    5s 1c  95%   618    107g 80s  
+Thick Leather                *      4s 78c   4s 87c   4s 78c   5s 34c    6s 5c  50%   234     45g 28s  
+Mageweave Cloth              *       4s 9c    4s 9c   4s 51c   4s 14c   5s 70c  95%   198      29g 3s  
+Rugged Leather               *     10s 48c  10s 48c  11s 11c  15s 21c   14s 4c  50%    54     21g 79s  falling
+Dreamfoil                    *         16s      16s  17s 89c  22s 60c  22s 60c  66%    26     10g 87s  
+Heavy Stone                  *      2s 41c   2s 41c   2s 85c   2s 97c   3s 61c  85%   157     19g 42s  
+Kingsblood                   *      1s 34c   1s 70c   1s 59c   1s 34c    2s 1c  66%    66      5g 66s  
+Dream Dust                   *      9s 83c   9s 83c  13s 72c  15s 79c  17s 34c  35%    31     12g 99s  
+Silk Cloth                   *      1s 34c   1s 34c   1s 59c   1s 70c    2s 2c  95%   252     12g 60s  
+Heavy Leather                *      1s 99c   2s 57c   2s 24c   1s 99c   2s 84c  85%    79      4g 36s  
+Iron Ore                     *      1s 81c   1s 81c   2s 15c   2s 40c   2s 72c  85%   103       6g 2s  
+Thorium Ore                  *      9s 89c   9s 89c  10s 13c  14s 83c  12s 80c  50%    20      2g 85s  
+Mithril Ore                  *      6s 67c   6s 67c   7s 29c   8s 35c   9s 22c  50%    20      1g 11s  
+Thorium Bar                  *     11s 14c  11s 14c  12s 76c  16s 58c  16s 12c  50%    20     93s 89c  
+Bolt of Mageweave            *     19s 14c  19s 14c  20s 41c  22s 23c  25s 79c  50%    20          0c  
+Mithril Bar                  *      7s 26c   7s 26c   8s 21c   9s 21c  10s 38c  50%    20     57s 63c  
+Iron Bar                     *       2s 7c    2s 7c   2s 41c   2s 72c    3s 5c  50%    20     54s 33c  
+Dense Stone                  *       2s 7c    2s 7c   3s 49c    3s 3c   4s 42c  50%    59      8s 29c  
+Gold Bar                     *      6s 63c   6s 63c   7s 90c   8s 98c   9s 98c  50%    20       8s 2c  
+Medium Hide                  *      3s 11c        -   4s 47c   3s 11c   5s 65c  50%    20          0c  
+Bolt of Silk Cloth           *      6s 57c   6s 57c   6s 80c   7s 42c   8s 60c  50%    20          0c  
+Elemental Fire               *     28s 68c  28s 68c  36s 93c  36s 76c  46s 66c  50%    20          0c  
+Dark Iron Ore                *     12s 16c        -  15s 65c  12s 16c  19s 78c  50%    29          0c  
+Greater Eternal Essence      *      2g 71s        -   2g 71s    3g 8s   3g 43s  50%    20          0c  tsm only
 Wool Cloth                          1s 15c   1s 15c   1s 38c   1s 44c   1s 75c  85%   577     26g 63s  
-Mageweave Cloth                      4s 9c    4s 9c   4s 51c   4s 14c   5s 70c  95%   198      29g 3s  
-Rugged Leather                     10s 48c  10s 48c  11s 11c  15s 21c   14s 4c  50%    54     21g 79s  falling
-Dreamfoil                              16s      16s  17s 88c  22s 60c  22s 59c  66%    26     10g 87s  
-Heavy Stone                         2s 41c   2s 41c   2s 85c   2s 97c   3s 61c  85%   157     19g 42s  
-Waylaid Crate: Journeyman He       10s 55c  10s 55c  15s 37c  16s 20c  19s 42c  50%    20          0c  slow
-Kingsblood                          1s 34c   1s 70c   1s 59c   1s 34c    2s 1c  66%    66      5g 66s  
-Dream Dust                          9s 83c   9s 83c  13s 72c  15s 79c  17s 34c  35%    31     12g 99s  
-Silk Cloth                          1s 34c   1s 34c   1s 59c   1s 70c    2s 2c  95%   252     12g 60s  
-Solid Stone                         1s 21c   1s 21c   1s 51c   1s 51c   1s 92c  50%   250      6g 42s  
-Heavy Leather                       1s 99c   2s 57c   2s 15c   1s 99c   2s 72c  85%    79      4g 36s  
-Iron Ore                            1s 81c   1s 81c   2s 15c   2s 40c   2s 72c  85%   103       6g 2s  
+Waylaid Crate: Journeyman He       10s 55c  10s 55c  15s 36c  16s 20c  19s 41c  50%    20          0c  slow
+Solid Stone                         1s 21c   1s 21c   1s 51c   1s 51c   1s 92c  50%   238      5g 99s  
 Copper Ore                           1s 8c    1s 8c   1s 21c   1s 23c   1s 53c  66%   126      4g 86s  
 Bronze Bar                          1s 28c   1s 28c   1s 48c   1s 69c   1s 87c  66%   109      3g 80s  
 Copper Bar                          1s 11c   1s 11c   1s 22c   1s 29c   1s 54c  66%    47      1g 45s  
-Thorium Ore                         9s 89c   9s 89c  10s 15c  14s 83c  12s 82c  50%    20      2g 85s  
+Frilled Lichen                     27s 77c  27s 77c  28s 21c  27s 81c  35s 64c  50%    20      2g 84s  
 Tin Ore                              1s 6c    1s 6c   1s 39c   1s 51c   1s 76c  85%    86      1g 85s  
-Waylaid Crate: Artisan Fabri       75s 17c  75s 17c  88s 66c    1g 1s   1g 11s  50%    20          0c  slow
+Waylaid Crate: Artisan Fabri       75s 17c  75s 17c  88s 66c    1g 1s   1g 12s  50%    20          0c  slow
 Medium Leather                         67c      67c      74c      85c      94c  50%    92      1s 52c  
-Mithril Ore                         6s 67c   6s 67c   7s 34c   8s 35c   9s 28c  50%    20      1g 11s  
 item 3355                              86c        -      86c      90c    1s 9c  50%    20          0c  
-Bolt of Mageweave                  19s 14c  19s 14c  20s 41c  22s 23c  25s 79c  50%    20          0c  
-Mithril Bar                         7s 26c   7s 26c   8s 21c   9s 21c  10s 38c  50%    20     57s 63c  
-Iron Bar                             2s 7c    2s 7c   2s 41c   2s 72c    3s 5c  50%    20     54s 33c  
-item 8839                          13s 99c        -  13s 99c  16s 17c  17s 67c  50%    20     51s 13c  
+item 8839                          13s 99c        -  13s 99c  16s 17c  17s 68c  50%    20     51s 13c  
 Tin Bar                              1s 7c    1s 7c   1s 35c   1s 57c   1s 71c  50%    20      8s 21c  
 item 11135                         18s 80c        -  18s 80c  21s 37c  23s 75c  50%    20          0c  slow
-Heart of Fire                      56s 84c  72s 93c  56s 84c  66s 67c  71s 80c  50%    41          0c  
+Heart of Fire                      56s 84c  72s 93c  56s 84c  66s 67c  71s 81c  50%    41          0c  
 item 16202                         91s 41c        -  91s 41c    1g 3s   1g 15s  50%    20          0c  slow
 item 3827                           1s 59c        -   1s 59c   1s 80c    2s 1c  50%    20          0c  
 Soul Dust                           3s 32c   3s 34c   3s 32c   3s 78c   4s 21c  50%    20         51c  
-Dense Stone                          2s 7c    2s 7c   3s 50c    3s 3c   4s 42c  50%    59      8s 29c  
-Gold Bar                            6s 63c   6s 63c   7s 90c   8s 98c   9s 98c  50%    20       8s 2c  
 item 3357                           2s 45c        -   2s 45c   2s 59c   3s 10c  50%    20      3s 67c  
 item 6359                              19c        -      19c      19c      24c  50%    20      4s 11c  
 item 8831                           4s 70c        -   4s 70c   5s 35c   5s 95c  50%    20      2s 93c  
 item 13422                          1s 24c        -   1s 24c   1s 41c   1s 57c  50%    20      2s 78c  
+Pyrite                              1s 69c        -   1s 69c   1s 92c   2s 14c  50%    26      1s 65c  
 item 2836                              60c        -      60c      69c      77c  50%    24          0c  
 item 2589                              19c        -      19c      21c      24c  50%   121          0c  
 item 253664                         3s 76c        -   3s 76c   4s 27c   4s 75c  50%    20          0c  slow
@@ -56,27 +57,25 @@ item 785                               68c        -      68c      77c      86c  
 item 3820                           1s 70c   1s 70c    2s 1c   2s 21c   2s 54c  50%    20        -97c  losing
 Goldthorn                           4s 12c   4s 12c   4s 22c   4s 71c   5s 34c  50%    20     -1s 82c  
 item 4625                           9s 11c        -   9s 11c  10s 43c  11s 51c  50%    20          0c  
-item 5764                          46s 86c        -  46s 86c  51s 96c  59s 19c  50%    20      -2s 2c  
+item 5764                          46s 85c        -  46s 85c  51s 96c  59s 18c  50%    20      -2s 2c  
 item 4245                          16s 65c        -  16s 65c  18s 81c   21s 4c  50%    20     -4s 46c  slow
 Khadgar's Whisker                   3s 44c   3s 89c   3s 44c   3s 77c   4s 35c  50%    20        -18c  
 Strange Dust                           84c      84c      92c      95c   1s 17c  50%    20     -15s 7c  losing
-Waylaid Crate: Expert Fabric       10s 59c  10s 59c  48s 33c  54s 72c   61s 5c  50%    20          0c  slow
-Sungrass                               13s      13s  14s 45c  13s 68c  18s 25c  50%    20    -35s 24c  losing
-item 273050                        39s 89c        -  39s 89c  47s 59c  50s 39c  50%    20     -1g 11s  
-Golden Pearl                       98s 98c   2g 45s  98s 98c    1g 6s   1g 25s  50%    20     -2g 35s  slow
-Stranglevine                       11s 26c        -  11s 26c  12s 60c  14s 22c  50%    20     -3g 31s  losing
+Waylaid Crate: Expert Fabric       10s 59c  10s 59c  48s 32c  54s 72c   61s 5c  50%    20          0c  slow
+Sungrass                               13s      13s  14s 43c  13s 68c  18s 24c  50%    20    -35s 24c  losing
+item 273050                        39s 90c        -  39s 90c  47s 59c  50s 40c  50%    20     -1g 11s  
+Golden Pearl                       98s 97c   2g 45s  98s 97c    1g 6s   1g 25s  50%    20     -2g 35s  slow
+Stranglevine                       11s 25c        -  11s 25c  12s 60c  14s 22c  50%    20     -3g 31s  losing
 
 Time on item pages (last 14 days): earnings per minute, and refreshes to stay with nothing to buy
   Rugged Leather                    1g 2s/min  stay 9
   Wool Cloth                      78s 19c/min  stay 10
-  Thorium Ore                     68s 80c/min  stay 11
-  Mageweave Cloth                 58s 30c/min  stay 15
-  Runecloth                       45s 31c/min  stay 18
-  Silk Cloth                      33s 19c/min  stay 11
-  Thick Leather                   33s 19c/min  stay 15
+  Thorium Ore                     68s 51c/min  stay 11
+  Mageweave Cloth                 60s 68c/min  stay 15
+  Runecloth                       46s 13c/min  stay 17
+  Silk Cloth                      36s 14c/min  stay 11
+  Thick Leather                   33s 19c/min  stay default
 
-Cheap units showing up, per minute watched, by hour: 9:00 6.38, 10:00 4.01, 11:00 5.96, 12:00 30.77, 13:00 7.58, 14:00 9.0, 16:00 6.12, 17:00 7.67, 19:00 10.16, 20:00 7.27, 21:00 7.34, 22:00 7.69
+Cheap units showing up, per minute watched, by hour: 9:00 6.38, 10:00 4.01, 11:00 5.96, 12:00 30.77, 13:00 7.58, 14:00 9.0, 16:00 6.12, 17:00 7.67, 19:00 7.77, 20:00 7.32, 21:00 7.34, 22:00 7.69
 
-Worth starring: Runecloth (made 125g 50s in 30 days), Thick Leather (made 56g 97s in 30 days), Wool Cloth (made 36g 97s in 30 days), Mageweave Cloth (made 33g 41s in 30 days), Rugged Leather (made 32g 19s in 30 days), Dreamfoil (made 20g 81s in 30 days), Heavy Stone (made 19g 42s in 30 days), Kingsblood (made 15g 1s in 30 days), Dream Dust (made 12g 99s in 30 days), Silk Cloth (made 12g 60s in 30 days)
-
-Worth unstarring: Arcanite Bar (slow), Arcane Crystal (slow), Cerulean Dye (slow)
+Worth starring: Wool Cloth (made 36g 97s in 30 days), Solid Stone (made 10g 25s in 30 days), Copper Ore (made 5g 44s in 30 days), Bronze Bar (made 3g 94s in 30 days), Copper Bar (made 3g 3s in 30 days), Frilled Lichen (made 2g 84s in 30 days), Tin Ore (made 2g 65s in 30 days), Medium Leather (made 1g 24s in 30 days), item 3355 (made 1g 8s in 30 days), item 8839 (made 51s 13c in 30 days)
