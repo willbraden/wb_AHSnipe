@@ -1,4 +1,4 @@
-Plan 20261207-020434  (289 items, TSM from 2026-12-05)
+Plan 20261207-021409  (289 items, TSM from 2026-12-05)
 
 Holding 3464 units that cost 384g 19s
 
@@ -6,7 +6,7 @@ item                         star      max    yours    model  tsm cap     fair  
 Frilled Lichen               *     27s 77c  27s 77c  28s 24c  27s 81c  35s 68c  50%    20      2g 84s  
 Thorium Bar                  *     11s 14c  11s 14c  12s 75c  16s 58c  16s 11c  50%    20     93s 89c  
 Pyrite                       *      1s 69c        -   1s 69c   1s 92c   2s 14c  50%    26      1s 65c  
-Cerulean Dye                 *     58s 50c  59s 99c  71s 98c  58s 50c  90s 93c  50%    20          0c  slow
+Cerulean Dye                 *     58s 50c  59s 99c  71s 96c  58s 50c  90s 91c  50%    20          0c  slow
 Sulfuric Acid                *       5s 6c        -    5s 6c   5s 77c   6s 40c  50%    20          0c  
 Arcanite Bar                 *     27g 46s        -  27g 46s  31g 22s  34g 69s  50%    20          0c  slow
 Arcane Crystal               *      6g 59s   6g 59s   9g 48s  10g 84s  11g 98s  50%    20          0c  slow
@@ -17,7 +17,7 @@ Mageweave Cloth                      4s 9c    4s 9c   4s 51c   4s 14c   5s 70c  
 Rugged Leather                     10s 48c  10s 48c  11s 11c  15s 21c   14s 4c  50%    54     21g 79s  falling
 Dreamfoil                              16s      16s  17s 88c  22s 60c  22s 59c  66%    26     10g 87s  
 Heavy Stone                         2s 41c   2s 41c   2s 85c   2s 97c   3s 61c  85%   157     19g 42s  
-Waylaid Crate: Journeyman He       10s 55c  10s 55c  15s 37c  16s 20c  19s 43c  50%    20          0c  slow
+Waylaid Crate: Journeyman He       10s 55c  10s 55c  15s 37c  16s 20c  19s 42c  50%    20          0c  slow
 Kingsblood                          1s 34c   1s 70c   1s 59c   1s 34c    2s 1c  66%    66      5g 66s  
 Dream Dust                          9s 83c   9s 83c  13s 72c  15s 79c  17s 34c  35%    31     12g 99s  
 Silk Cloth                          1s 34c   1s 34c   1s 59c   1s 70c    2s 2c  95%   252     12g 60s  
@@ -29,7 +29,7 @@ Bronze Bar                          1s 28c   1s 28c   1s 48c   1s 69c   1s 87c  
 Copper Bar                          1s 11c   1s 11c   1s 22c   1s 29c   1s 54c  66%    47      1g 45s  
 Thorium Ore                         9s 89c   9s 89c  10s 15c  14s 83c  12s 82c  50%    20      2g 85s  
 Tin Ore                              1s 6c    1s 6c   1s 39c   1s 51c   1s 76c  85%    86      1g 85s  
-Waylaid Crate: Artisan Fabri       75s 17c  75s 17c  88s 65c    1g 1s   1g 11s  50%    20          0c  slow
+Waylaid Crate: Artisan Fabri       75s 17c  75s 17c  88s 66c    1g 1s   1g 11s  50%    20          0c  slow
 Medium Leather                         67c      67c      74c      85c      94c  50%    92      1s 52c  
 Mithril Ore                         6s 67c   6s 67c   7s 34c   8s 35c   9s 28c  50%    20      1g 11s  
 item 3355                              86c        -      86c      90c    1s 9c  50%    20          0c  
@@ -43,7 +43,7 @@ Heart of Fire                      56s 83c  72s 93c  56s 83c  66s 67c  71s 80c  
 item 16202                         91s 41c        -  91s 41c    1g 3s   1g 15s  50%    20          0c  slow
 item 3827                           1s 59c        -   1s 59c   1s 80c    2s 1c  50%    20          0c  
 Soul Dust                           3s 32c   3s 34c   3s 32c   3s 78c   4s 21c  50%    20         51c  
-Dense Stone                          2s 7c    2s 7c   3s 50c    3s 3c   4s 43c  50%    59      8s 29c  
+Dense Stone                          2s 7c    2s 7c   3s 50c    3s 3c   4s 42c  50%    59      8s 29c  
 Gold Bar                            6s 63c   6s 63c   7s 90c   8s 98c   9s 98c  50%    20       8s 2c  
 item 3357                           2s 45c        -   2s 45c   2s 59c   3s 10c  50%    20      3s 67c  
 item 6359                              19c        -      19c      19c      24c  50%    20      4s 11c  
