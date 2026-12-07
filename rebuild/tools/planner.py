@@ -692,6 +692,7 @@ def main(argv=None):
     facts = factlog.load_facts(a.sync)
     names = read_names(*a.names)
     factlog.fill_mail_items(facts, names)  # mails with only a name get their item id
+    factlog.fill_expired_qty(facts)  # expired mails logged with qty 0 get the subject's count
     tsm, tsm_as_of = read_tsm(a.tsm or os.path.join(a.sync, "tsm", "AppData.lua"))
     if not tsm and a.snapshot:
         tsm, tsm_as_of = read_snapshot(a.snapshot)

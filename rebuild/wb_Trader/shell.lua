@@ -232,8 +232,11 @@ local function ScanMail()
         local _, itemID, _, count = GetInboxItem(i, 1)
         -- Expired subjects can carry a stack count ("Runecloth (44)"); look up the name without it.
         local base = name:gsub(" %(%d+%)$", "")
+        -- No count from the item: use the subject's "(44)", else 1. The mail_id keeps
+        -- count or 0 so mails already logged are not counted twice.
+        local qty = count or tonumber(name:match(" %((%d+)%)$")) or 1
         rows[#rows + 1] = { mail_id = "mailx:" .. name .. "|" .. (count or 0) .. "|" .. math.floor(sent / 600),
-          type = "expired", item = itemID or IdFromName(base), name = base, qty = count or 0, sent = sent }
+          type = "expired", item = itemID or IdFromName(base), name = base, qty = qty, sent = sent }
       end
     end
   end

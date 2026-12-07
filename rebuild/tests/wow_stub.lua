@@ -372,7 +372,8 @@ GetInboxHeaderInfo = function(i)
 end
 GetInboxItem = function(i)
   local m = SIM.inbox[i]
-  return m.name, m.item, nil, m.qty
+  -- no_count: the client gave no count (item info not loaded yet)
+  return m.name, m.item, nil, (not m.no_count) and m.qty or nil
 end
 
 function OPEN_AH()

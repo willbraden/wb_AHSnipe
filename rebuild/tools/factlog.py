@@ -175,6 +175,26 @@ def mail_name(f):
     return None
 
 
+def fill_expired_qty(facts):
+    """Expired facts logged with qty 0 (the client gave no count) get the count in their
+    subject ("Runecloth (44)" in the name or mail_id), else 1. Changes the facts in
+    place (not the files) and returns how many it filled."""
+    filled = 0
+    for f in facts:
+        if f.get("kind") != "expired" or f.get("qty"):
+            continue
+        name = f.get("name") or ""
+        mid = f.get("mail_id") or ""
+        if mid.startswith("mailx:"):
+            parts = mid[len("mailx:"):].rsplit("|", 2)
+            if len(parts) == 3:
+                name = parts[0]
+        m = re.search(r" \((\d+)\)$", name)
+        f["qty"] = int(m.group(1)) if m and int(m.group(1)) > 0 else 1
+        filled += 1
+    return filled
+
+
 def fill_mail_items(facts, names):
     """Sold and expired facts with no item id get one from the item name: the only id
     with that name in the name cache, else (several ids share it) the one whose oldest

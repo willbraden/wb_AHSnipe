@@ -402,5 +402,22 @@ check(exp and exp[0].item == 302 and exp[0].mail_id.startswith("mailx:Runecloth 
       f"expired mail with a count gets its id, key unchanged: {exp and (exp[0].item, exp[0].mail_id)}")
 check(sold and sold[0].item == 303, f"sold mail id from its name: {sold and sold[0].item}")
 
+# ---------------------------------------------------------------- 9. expired mail with no count from the item
+L, ns = new_game(9)
+G = L.globals()
+L.execute('SIM.inbox = { { kind = "expired", name = "Runecloth (44)", qty = 44, no_count = true, days = 29 },'
+          ' { kind = "expired", name = "Thick Leather", qty = 5, no_count = true, days = 28 },'
+          ' { kind = "expired", name = "Silk Cloth (29)", qty = 20, days = 27 } }')
+G.FIRE("MAIL_SHOW")
+G.FIRE("MAIL_INBOX_UPDATE")
+exp = {f.mail_id.split("|")[0]: f for f in facts(L) if f.kind == "expired"}
+rc, tl, sc = exp.get("mailx:Runecloth (44)"), exp.get("mailx:Thick Leather"), exp.get("mailx:Silk Cloth (29)")
+check(rc and rc.qty == 44 and rc.mail_id.startswith("mailx:Runecloth (44)|0|"),
+      f"no count: qty from the subject, mail_id keeps 0: {rc and (rc.qty, rc.mail_id)}")
+check(tl and tl.qty == 1 and tl.mail_id.startswith("mailx:Thick Leather|0|"),
+      f"no count and none in the subject: qty 1: {tl and (tl.qty, tl.mail_id)}")
+check(sc and sc.qty == 20 and sc.mail_id.startswith("mailx:Silk Cloth (29)|20|"),
+      f"a count from the item wins over the subject: {sc and (sc.qty, sc.mail_id)}")
+
 print("all passed" if not failures else f"{len(failures)} failed")
 sys.exit(1 if failures else 0)

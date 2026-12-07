@@ -280,5 +280,24 @@ try:
 finally:
     shutil.rmtree(tmp)
 
+# ---------------------------------------------------------------- expired mails logged with qty 0
+x1 = F(NOW - H, "expired", item=7, qty=0, mail_id="mailx:Runecloth (44)|0|3000000")
+x2 = F(NOW - H, "expired", qty=0, name="Thick Leather", mail_id="mailx:Thick Leather|0|3000000")
+x3 = F(NOW - H, "expired", item=7, qty=20, mail_id="mailx:Silk Cloth (29)|20|3000000")
+x4 = F(NOW - H, "expired", item=7, mail_id="mailx:Wool Cloth (0)|0|3000000")
+filled = factlog.fill_expired_qty([x1, x2, x3, x4])
+check(filled == 3 and (x1["qty"], x2["qty"], x3["qty"], x4["qty"]) == (44, 1, 20, 1),
+      f"expired qty 0 filled from the subject, else 1: {filled} {(x1['qty'], x2['qty'], x3['qty'], x4['qty'])}")
+check(x1["mail_id"] == "mailx:Runecloth (44)|0|3000000", "expired mail_id is left as it was")
+# A filled expired mail now takes its post in a sell_markup experiment.
+sell_exp = planner.valid_experiment({"id": "e4", "name": "Markup", "setting": "sell_markup", "items": [7],
+                                     "status": "running", "arms": [{"name": "0", "value": 0}, {"name": "3", "value": 0.03}]})
+p1 = F(NOW - 3 * H, "posted", item=7, qty=44, exp="e4", arm="3")
+p2 = F(NOW - 3 * H, "posted", item=7, qty=10, exp="e4", arm="0")
+xe = F(NOW - H, "expired", item=7, qty=0, mail_id="mailx:Runecloth (44)|0|3000001")
+factlog.fill_expired_qty([xe])
+per = planner.arm_results([p1, p2, xe], sell_exp)
+check(per == {"0": [1.0], "3": [0.0]}, f"filled expired mail scores its post as expired: {per}")
+
 print("all passed" if not failures else f"{len(failures)} failed")
 sys.exit(1 if failures else 0)
