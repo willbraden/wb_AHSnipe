@@ -37,11 +37,11 @@
    "per_min": 7.77
   },
   "20": {
-   "appeared": 944,
+   "appeared": 971,
    "per_min": 7.31
   },
   "21": {
-   "appeared": 584,
+   "appeared": 751,
    "per_min": 7.34
   },
   "22": {
@@ -132,24 +132,24 @@
     "units": 10
    },
    "4234": {
-    "total": 60130.0,
-    "units": 180
+    "total": 17036.83,
+    "units": 51
    },
    "4304": {
-    "total": 35698.59,
-    "units": 120
+    "total": 153429.59,
+    "units": 376
    },
    "4306": {
-    "total": 34701.96,
-    "units": 358
+    "total": 21034.43,
+    "units": 217
    },
    "4337": {
     "total": 4500,
     "units": 6
    },
    "4338": {
-    "total": 76867.39,
-    "units": 272
+    "total": 62172.15,
+    "units": 220
    },
    "4352": {
     "total": 390,
@@ -292,8 +292,8 @@
     "units": 30
    },
    "14047": {
-    "total": 357855.76,
-    "units": 1879
+    "total": 285628.93,
+    "units": 1476
    },
    "20744": {
     "total": 300,
@@ -570,7 +570,9 @@
    "mail:Heavy Leather|26|6968|2993265": 1795959077,
    "mail:Heavy Leather|28|7308|2992909": 1795745752,
    "mail:Heavy Leather|4|1124|2993449": 1796069679.866,
+   "mail:Heavy Leather|50|17450|2994361": 1796617190.267,
    "mail:Heavy Leather|56|15624|2992830": 1795698196,
+   "mail:Heavy Leather|79|24885|2994361": 1796617190.267,
    "mail:Heavy Leather|7|1715|2992611": 1795566938,
    "mail:Heavy Leather|84|25116|2992972": 1795783289,
    "mail:Heavy Leather|8|1632|2992395": 1795437235,
@@ -679,6 +681,7 @@
    "mail:Mageweave Cloth|45|22455|2993449": 1796069679.866,
    "mail:Mageweave Cloth|46|23322|2993329": 1795997461.918,
    "mail:Mageweave Cloth|50|26850|2993440": 1796064078.454,
+   "mail:Mageweave Cloth|52|25948|2994361": 1796617190.267,
    "mail:Mageweave Cloth|55|28985|2992395": 1795437235,
    "mail:Mageweave Cloth|5|2530|2992563": 1795538348,
    "mail:Mageweave Cloth|6|3162|2992909": 1795745752,
@@ -768,6 +771,7 @@
    "mail:Rugged Leather|8|13560|2992972": 1795783290,
    "mail:Rugged Leather|9|17595|2992611": 1795566938,
    "mail:Runecloth|125|62250|2992830": 1795698196,
+   "mail:Runecloth|127|62103|2994362": 1796617483.386,
    "mail:Runecloth|129|66564|2993591": 1796154852.122,
    "mail:Runecloth|136|69768|2993704": 1796222626.786,
    "mail:Runecloth|139|70056|2992337": 1795402536,
@@ -804,6 +808,7 @@
    "mail:Runecloth|4|2020|2992757": 1795654483,
    "mail:Runecloth|4|2340|2992598": 1795559382,
    "mail:Runecloth|51|25194|2992830": 1795698196,
+   "mail:Runecloth|536|240664|2994361": 1796617190.267,
    "mail:Runecloth|560|279440|2994134": 1796480753.944,
    "mail:Runecloth|58|29000|2993414": 1796048675.105,
    "mail:Runecloth|58|30392|2993449": 1796069679.866,
@@ -842,6 +847,7 @@
    "mail:Silk Cloth|12|2376|2994323": 1796593858.348,
    "mail:Silk Cloth|135|27540|2992972": 1795783289,
    "mail:Silk Cloth|13|2639|2993339": 1796003850.361,
+   "mail:Silk Cloth|141|27354|2994361": 1796617190.267,
    "mail:Silk Cloth|14|2730|2992830": 1795698196,
    "mail:Silk Cloth|161|32039|2993122": 1795873340,
    "mail:Silk Cloth|16|3184|2992772": 1795663264,
@@ -1638,15 +1644,15 @@
    "tsm:929|4|1794527747": 1794527747
   },
   "synced": {
-   "deck": 89346,
+   "deck": 94308,
    "pc": 49692,
    "v1.deck": 1541,
    "v1.pc": 2619
   }
  },
- "built": 1796615982,
+ "built": 1796617720,
  "default_buy_pct": 0.5,
- "from_facts_until": 1796615746.061,
+ "from_facts_until": 1796617684.532,
  "items": {
   "765": {
    "buy_pct": 0.5,
@@ -2412,7 +2418,7 @@
    "buy_pct": 0.5,
    "ceiling": 331,
    "enabled": true,
-   "fair": 434,
+   "fair": 433,
    "floor_margin": 0.05,
    "hold_limit": 23,
    "market_per_day": 1129.7,
@@ -4491,7 +4497,7 @@
   },
   "3820": {
    "buy_pct": 0.5,
-   "ceiling": 201,
+   "ceiling": 200,
    "enabled": false,
    "fair": 254,
    "floor_margin": 0.05,
@@ -4693,7 +4699,7 @@
    "buy_pct": 0.5,
    "ceiling": 821,
    "enabled": true,
-   "fair": 1038,
+   "fair": 1037,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 2368.7,
@@ -4893,7 +4899,7 @@
    "buy_pct": 0.5,
    "ceiling": 311,
    "enabled": true,
-   "fair": 564,
+   "fair": 563,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 478.6,
@@ -4973,9 +4979,9 @@
    "buy_pct": 0.85,
    "ceiling": 199,
    "enabled": true,
-   "fair": 284,
+   "fair": 304,
    "floor_margin": 0.05,
-   "hold_limit": 79,
+   "hold_limit": 97,
    "market_per_day": 5680.5,
    "max": 199,
    "min_qty": 10,
@@ -5006,8 +5012,8 @@
     1.0
    ],
    "sell_hours": 1,
-   "sell_per_day": 39.2,
-   "sell_rate": 39.2
+   "sell_per_day": 48.4,
+   "sell_rate": 48.4
   },
   "4235": {
    "buy_pct": 0.5,
@@ -5093,7 +5099,7 @@
    "buy_pct": 0.5,
    "ceiling": 477,
    "enabled": true,
-   "fair": 604,
+   "fair": 603,
    "floor_margin": 0.05,
    "hold_limit": 227,
    "market_per_day": 5209.3,
@@ -5127,7 +5133,8 @@
    ],
    "sell_hours": 1,
    "sell_per_day": 113.1,
-   "sell_rate": 113.1
+   "sell_rate": 113.1,
+   "stay": 15
   },
   "4305": {
    "buy_pct": 0.5,
@@ -5171,11 +5178,11 @@
   },
   "4306": {
    "buy_pct": 0.95,
-   "ceiling": 159,
+   "ceiling": 158,
    "enabled": true,
-   "fair": 202,
+   "fair": 201,
    "floor_margin": 0.05,
-   "hold_limit": 252,
+   "hold_limit": 272,
    "market_per_day": 10408.1,
    "max": 134,
    "min_qty": 10,
@@ -5206,8 +5213,8 @@
     1.0
    ],
    "sell_hours": 1,
-   "sell_per_day": 125.9,
-   "sell_rate": 125.9,
+   "sell_per_day": 135.9,
+   "sell_rate": 135.9,
    "stay": 11,
    "test_buy_pct": 0.95,
    "test_until": 1796626800
@@ -5256,9 +5263,9 @@
    "buy_pct": 0.95,
    "ceiling": 414,
    "enabled": true,
-   "fair": 569,
+   "fair": 564,
    "floor_margin": 0.05,
-   "hold_limit": 181,
+   "hold_limit": 188,
    "market_per_day": 7187.6,
    "max": 409,
    "min_qty": 10,
@@ -5289,15 +5296,15 @@
     1.0
    ],
    "sell_hours": 1,
-   "sell_per_day": 90.3,
-   "sell_rate": 90.3,
+   "sell_per_day": 94.0,
+   "sell_rate": 94.0,
    "stay": 15,
    "test_buy_pct": 0.95,
    "test_until": 1796626800
   },
   "4339": {
    "buy_pct": 0.5,
-   "ceiling": 2041,
+   "ceiling": 2040,
    "enabled": true,
    "fair": 2578,
    "floor_margin": 0.05,
@@ -6379,7 +6386,7 @@
    "buy_pct": 0.5,
    "ceiling": 4684,
    "enabled": true,
-   "fair": 5918,
+   "fair": 5917,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 208.5,
@@ -6417,13 +6424,13 @@
   },
   "5774": {
    "buy_pct": 0.5,
-   "ceiling": 9175,
+   "ceiling": 9178,
    "enabled": false,
-   "fair": 11590,
+   "fair": 11594,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 8.2,
-   "max": 9175,
+   "max": 9178,
    "min_qty": 10,
    "priority": [
     1.0,
@@ -7137,13 +7144,13 @@
   },
   "7067": {
    "buy_pct": 0.5,
-   "ceiling": 1886,
+   "ceiling": 1885,
    "enabled": true,
    "fair": 2382,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 508.9,
-   "max": 1886,
+   "max": 1885,
    "min_qty": 10,
    "priority": [
     1.0,
@@ -7179,7 +7186,7 @@
    "buy_pct": 0.5,
    "ceiling": 3676,
    "enabled": true,
-   "fair": 4663,
+   "fair": 4661,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 430.4,
@@ -7257,13 +7264,13 @@
   },
   "7071": {
    "buy_pct": 0.5,
-   "ceiling": 129,
+   "ceiling": 130,
    "enabled": false,
    "fair": 164,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 196.3,
-   "max": 129,
+   "max": 130,
    "min_qty": 10,
    "priority": [
     1.0,
@@ -7339,7 +7346,7 @@
    "buy_pct": 0.5,
    "ceiling": 5685,
    "enabled": true,
-   "fair": 7181,
+   "fair": 7182,
    "floor_margin": 0.05,
    "hold_limit": 41,
    "market_per_day": 288.9,
@@ -7417,13 +7424,13 @@
   },
   "7080": {
    "buy_pct": 0.5,
-   "ceiling": 47553,
+   "ceiling": 47550,
    "enabled": false,
-   "fair": 60068,
+   "fair": 60064,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 179.5,
-   "max": 47553,
+   "max": 47550,
    "min_qty": 10,
    "priority": [
     1.0,
@@ -7737,13 +7744,13 @@
   },
   "8150": {
    "buy_pct": 0.5,
-   "ceiling": 266,
+   "ceiling": 265,
    "enabled": true,
    "fair": 336,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 401.5,
-   "max": 266,
+   "max": 265,
    "min_qty": 10,
    "priority": [
     1.0,
@@ -8020,7 +8027,7 @@
    "buy_pct": 0.5,
    "ceiling": 1368,
    "enabled": false,
-   "fair": 1823,
+   "fair": 1822,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 966.0,
@@ -8580,7 +8587,7 @@
    "buy_pct": 0.5,
    "ceiling": 745,
    "enabled": false,
-   "fair": 942,
+   "fair": 941,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 73.4,
@@ -8618,7 +8625,7 @@
   },
   "10620": {
    "buy_pct": 0.5,
-   "ceiling": 1020,
+   "ceiling": 1021,
    "enabled": true,
    "fair": 1290,
    "floor_margin": 0.05,
@@ -9261,7 +9268,7 @@
    "buy_pct": 0.5,
    "ceiling": 1216,
    "enabled": true,
-   "fair": 1975,
+   "fair": 1972,
    "floor_margin": 0.05,
    "hold_limit": 29,
    "market_per_day": 1403.8,
@@ -9301,7 +9308,7 @@
    "buy_pct": 0.5,
    "ceiling": 1937,
    "enabled": false,
-   "fair": 2448,
+   "fair": 2447,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 108.5,
@@ -9501,7 +9508,7 @@
    "buy_pct": 0.5,
    "ceiling": 236,
    "enabled": true,
-   "fair": 299,
+   "fair": 298,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 1124.6,
@@ -9701,7 +9708,7 @@
    "buy_pct": 0.5,
    "ceiling": 1277,
    "enabled": true,
-   "fair": 1613,
+   "fair": 1614,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 1751.2,
@@ -9741,7 +9748,7 @@
    "buy_pct": 0.5,
    "ceiling": 274664,
    "enabled": false,
-   "fair": 346945,
+   "fair": 346944,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 61.6,
@@ -9779,9 +9786,9 @@
   },
   "12363": {
    "buy_pct": 0.5,
-   "ceiling": 94858,
+   "ceiling": 94860,
    "enabled": false,
-   "fair": 119821,
+   "fair": 119824,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 160.2,
@@ -9821,7 +9828,7 @@
    "buy_pct": 0.5,
    "ceiling": 303,
    "enabled": true,
-   "fair": 442,
+   "fair": 441,
    "floor_margin": 0.05,
    "hold_limit": 59,
    "market_per_day": 2910.5,
@@ -9861,7 +9868,7 @@
    "buy_pct": 0.5,
    "ceiling": 5498,
    "enabled": false,
-   "fair": 7354,
+   "fair": 7349,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 111.8,
@@ -9981,7 +9988,7 @@
    "buy_pct": 0.5,
    "ceiling": 2320,
    "enabled": true,
-   "fair": 2932,
+   "fair": 2931,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 522.4,
@@ -10021,7 +10028,7 @@
    "buy_pct": 0.66,
    "ceiling": 1790,
    "enabled": true,
-   "fair": 2261,
+   "fair": 2262,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 1885.1,
@@ -10259,13 +10266,13 @@
   },
   "13511": {
    "buy_pct": 0.5,
-   "ceiling": 252778,
+   "ceiling": 252760,
    "enabled": false,
-   "fair": 319299,
+   "fair": 319276,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 7.0,
-   "max": 252778,
+   "max": 252760,
    "min_qty": 10,
    "priority": [
     1.0,
@@ -10579,11 +10586,11 @@
   },
   "14047": {
    "buy_pct": 0.95,
-   "ceiling": 396,
+   "ceiling": 387,
    "enabled": true,
-   "fair": 501,
+   "fair": 490,
    "floor_margin": 0.05,
-   "hold_limit": 618,
+   "hold_limit": 713,
    "market_per_day": 9721.8,
    "max": 337,
    "min_qty": 10,
@@ -10614,8 +10621,8 @@
     1.0
    ],
    "sell_hours": 1,
-   "sell_per_day": 308.7,
-   "sell_rate": 308.7,
+   "sell_per_day": 356.1,
+   "sell_rate": 356.1,
    "stay": 18
   },
   "14048": {
@@ -11022,7 +11029,7 @@
    "buy_pct": 0.5,
    "ceiling": 4048,
    "enabled": false,
-   "fair": 5959,
+   "fair": 5955,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 131.4,
@@ -11580,9 +11587,9 @@
   },
   "248686": {
    "buy_pct": 0.5,
-   "ceiling": 1536,
+   "ceiling": 1535,
    "enabled": false,
-   "fair": 1941,
+   "fair": 1940,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 173.9,
@@ -11942,7 +11949,7 @@
    "buy_pct": 0.5,
    "ceiling": 4832,
    "enabled": false,
-   "fair": 6105,
+   "fair": 6104,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 105.6,
@@ -12182,7 +12189,7 @@
    "buy_pct": 0.5,
    "ceiling": 2781,
    "enabled": true,
-   "fair": 3561,
+   "fair": 3559,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 344.8,
@@ -12222,7 +12229,7 @@
    "buy_pct": 0.5,
    "ceiling": 5850,
    "enabled": false,
-   "fair": 9061,
+   "fair": 9053,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 140.4,
@@ -12502,7 +12509,7 @@
    "buy_pct": 0.5,
    "ceiling": 1197,
    "enabled": true,
-   "fair": 1526,
+   "fair": 1525,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 273.3,
@@ -12740,13 +12747,13 @@
   },
   "262890": {
    "buy_pct": 0.5,
-   "ceiling": 1949,
+   "ceiling": 1950,
    "enabled": true,
-   "fair": 2463,
+   "fair": 2464,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 248.7,
-   "max": 1949,
+   "max": 1950,
    "min_qty": 10,
    "priority": [
     1.0,
@@ -12980,13 +12987,13 @@
   },
   "273050": {
    "buy_pct": 0.5,
-   "ceiling": 3991,
+   "ceiling": 3992,
    "enabled": true,
-   "fair": 5042,
+   "fair": 5043,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 385.8,
-   "max": 3991,
+   "max": 3992,
    "min_qty": 10,
    "priority": [
     1.0,
@@ -13180,13 +13187,13 @@
   },
   "287024": {
    "buy_pct": 0.5,
-   "ceiling": 127056,
+   "ceiling": 127054,
    "enabled": false,
-   "fair": 160493,
+   "fair": 160490,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 1.1,
-   "max": 127056,
+   "max": 127054,
    "min_qty": 10,
    "priority": [
     1.0,
@@ -13266,26 +13273,26 @@
     {
      "name": "35%",
      "p_best": 0.0,
-     "score": 1.53,
-     "tries": 134,
+     "score": 1.45,
+     "tries": 148,
      "value": 0.35,
-     "weight": 0.089
+     "weight": 0.088
     },
     {
      "name": "50%",
-     "p_best": 0.92,
-     "score": 3.54,
-     "tries": 371,
+     "p_best": 0.93,
+     "score": 3.56,
+     "tries": 504,
      "value": 0.5,
-     "weight": 0.821
+     "weight": 0.823
     },
     {
      "name": "66%",
-     "p_best": 0.08,
-     "score": 2.28,
-     "tries": 192,
+     "p_best": 0.07,
+     "score": 2.24,
+     "tries": 208,
      "value": 0.66,
-     "weight": 0.089
+     "weight": 0.088
     }
    ],
    "decided": false,
@@ -13307,7 +13314,7 @@
  },
  "loop_src": "c25bfd257b0b2f0446e786f1d0949f320e184192",
  "margin": 0.2,
- "plan_id": "20261207-035942",
+ "plan_id": "20261207-042840",
  "stale_after_hours": 48,
  "suggest": {
   "star": [
