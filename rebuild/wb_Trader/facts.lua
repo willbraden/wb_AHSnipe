@@ -74,6 +74,8 @@ end
 function Facts.Login(log, plan)
   local b = plan and plan.basis or {}
   local costs, mail_seen = Copy(b.costs), Copy(b.mail_seen)
+  local flips = {}
+  for _, item in ipairs(b.flips or {}) do flips[item] = true end
   local rows = {}
   for _, f in ipairs(log.rows) do
     local m, n = Facts.Split(f.id)
@@ -87,13 +89,14 @@ function Facts.Login(log, plan)
   local overrides = {}
   for _, r in ipairs(rows) do
     Core.Account(costs, mail_seen, r.f)
+    if r.f.kind == "bought" and r.f.item and r.f.src == nil then flips[r.f.item] = true end
     if r.f.kind == "setting" and r.f.name == "max" and r.f.item then
       overrides[r.f.item] = r.f.value or false
     end
   end
   for k, v in pairs(overrides) do if v == false then overrides[k] = nil end end
   return { machine = log.machine, counter = log.counters[log.machine] or 0, costs = costs, mail_seen = mail_seen,
-    overrides = overrides }
+    overrides = overrides, flips = flips }
 end
 
 ns.Facts = Facts

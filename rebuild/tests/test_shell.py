@@ -127,11 +127,33 @@ plain = re.sub(r"\|c[0-9a-f]{8}|\|r", "", G.wb_TraderWindow.session._text)
 stats = re.sub(r"\|c[0-9a-f]{8}|\|r", "", G.wb_TraderWindow.stats._text)
 check(plain.startswith("Session") and stats == "won 1 of 1   19 units", f"session lines: {plain} / {stats}")
 check(win.framed and win.TitleContainer.TitleText._text == "wb_Trader", "standard frame, title in its title bar")
+L.execute("wb_Trader_State.st.costs[999] = { units = 5, total = 500 }; wb_Trader_Render()")  # bought by hand
+# Stock counts what's really there once your auctions are known: bags + still listed
+# (a sold auction whose mail is unread doesn't count). The check goes out once per visit,
+# and nothing else is sent until it's answered.
+item0 = next(iter(k for k in G.wb_Trader_State.st.flips.keys()))
+L.execute(f"SIM.owned = {{ {{ itemKey = {{ itemID = {item0} }}, quantity = 5, status = 0 }}, {{ itemKey = {{ itemID = {item0} }}, quantity = 7, status = 1 }} }}")
+n0 = L.eval("#SIM.calls")
+L.execute('FIRE("AUCTION_HOUSE_CLOSED")'); G.OPEN_AH()
+for i in range(3):
+    G.PRESS("main"); G.PUMP(0.2)
+G.PUMP(1)
+sent = [L.eval(f"SIM.calls[{k}]") for k in range(n0 + 1, L.eval("#SIM.calls") + 1)]
+names = [c.name for c in sent]
+q = [c for c in sent if c.name == "QueryOwnedAuctions"]
+after = [c for c in sent if q and c.at > q[0].at]
+check(len(q) == 1 and all(c.at >= G.SIM.owned_answered for c in after), f"one auction check, nothing sent over it: {names}")
+bags = G.wb_Trader_State.st.bags[item0]
+want = (bags.count if bags else 0) + 5
+check(G.wb_Trader_State.st.owned[item0] == 5, "listed units counted, sold ones not")
+L.execute("wb_Trader_Render()")
 rows = win.stockRows
 check(win.stockBtn._shown and "Bought, not sold (1)" in win.stockHead._text and rows[1].name._shown
-      and int(rows[1].qty._text) >= 19 and "|T" in rows[1].avg._text,
+      and int(rows[1].qty._text) == want and "|T" in rows[1].avg._text,
       f"stock list: {win.stockHead._text} | {rows[1].name._shown} {rows[1].qty._text} {rows[1].avg._text}")
 check(not win.PortraitContainer._shown, "frame's round portrait hidden")
+L.execute(f"local st = wb_Trader_State.st; st.bags[{item0}] = nil; st.owned = {{}}; wb_Trader_Render()")  # all sold
+check(not (win.stockBtn._shown and rows[1].name._shown), "sold out: gone from the list")
 
 # The cover: a spreadsheet over the game, with the session as a budget ledger.
 L.execute('CVARS = { Sound_EnableAllSound = "1", gxMaximize = "0" }; GetCVar = function(k) return CVARS[k] end; SetCVar = function(k, v) CVARS[k] = v end; APPLIED = 0; UpdateWindow = function() APPLIED = APPLIED + 1 end')

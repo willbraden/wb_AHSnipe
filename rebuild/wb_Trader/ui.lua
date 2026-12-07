@@ -375,7 +375,14 @@ function wb_Trader_Render()
   -- would be under your floor), so it isn't sold by hand at a loss.
   local stock = {}
   for item, c in pairs(st.costs or {}) do
-    if c.units and c.units > 0 then stock[#stock + 1] = { item = item, units = c.units, total = c.total } end
+    -- Flips only: items you've sniped, not things bought by hand for playing.
+    if c.units and c.units > 0 and st.flips and st.flips[item] then
+      -- Once your auctions are known this visit: what's really there (bags + still
+      -- listed). Before that, the purchase records' count.
+      local qty = c.units
+      if st.owned then qty = ((st.bags[item] and st.bags[item].count) or 0) + (st.owned[item] or 0) end
+      if qty > 0 then stock[#stock + 1] = { item = item, units = qty, total = c.total, avg = c.total / c.units } end
+    end
   end
   table.sort(stock, function(a, b) if a.total ~= b.total then return a.total > b.total end return a.item < b.item end)
   local stockOpen = wb_TraderSettings.stock ~= false
@@ -391,7 +398,7 @@ function wb_Trader_Render()
         w.stockRows[k] = row
       end
       local e = stock[k]
-      local avg = e.total / e.units
+      local avg = e.avg
       local L = st.listings[e.item]
       local price = L and L.tiers and Core.SellPrice(st, e.item, L.tiers)
       local floor = Core.Floor(st, e.item)

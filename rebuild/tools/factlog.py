@@ -239,10 +239,13 @@ def basis(facts, now=None):
     now = now if now is not None else datetime.datetime.now(datetime.timezone.utc).timestamp()
     costs, mail_seen = {}, {}
     synced = {}
+    flips = set()  # items ever bought by sniping (wb_Trader, or wb_AHSnipe's snipes), not by hand
     for f in facts:
         m, n = split_id(f["id"])
         if n is not None and n > synced.get(m, 0):
             synced[m] = n
+        if f.get("kind") == "bought" and f.get("item") and f.get("src") in (None, "snipe"):
+            flips.add(f["item"])
         if f.get("kind") in ("bought", "sold", "expired") and (f.get("item") or f.get("kind") != "bought"):
             account(costs, mail_seen, f)
     cutoff = now - MAIL_KEEP_DAYS * 86400
@@ -254,7 +257,8 @@ def basis(facts, now=None):
     for mid, t in mail_seen.items():
         if not isinstance(t, (int, float)) or t >= cutoff:
             mail[mid] = t
-    return {"synced": synced, "costs": held, "mail_seen": mail}
+    return {"synced": synced, "costs": held, "mail_seen": mail,
+            "flips": sorted(i for i in flips if i in held)}
 
 
 # ---------------------------------------------------------------- command line

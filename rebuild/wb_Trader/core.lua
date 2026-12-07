@@ -544,6 +544,11 @@ function Apply.ah_open(st, obs, out)
   Fact(st, out, "session", { event = "start", machine = st.machine, plan_id = st.plan.plan_id })
 end
 
+-- Your units still listed on the AH, by item (OWNED_AUCTIONS_UPDATED, once per visit).
+function Apply.owned(st, obs)
+  st.owned = obs.items or {}
+end
+
 function Apply.ah_close(st, _, out)
   st.ah_open, st.inflight, st.quote, st.queue_busy = false, nil, nil, false
   GoldFact(st, out, true)
@@ -673,6 +678,7 @@ function Apply.buy_result(st, obs, out, disp)
     st.bags[obs.item] = b
     Core.Account(st.costs, st.mail_seen,
       Fact(st, out, "bought", { attempt = ref, item = obs.item, qty = obs.qty, total = obs.total }))
+    st.flips[obs.item] = true
     disp.chat = { kind = "bought", item = obs.item, qty = obs.qty, total = obs.total, profit = profit,
       session_total = st.session_profit }
   else
@@ -889,6 +895,7 @@ function Core.new(plan, opts)
     session = {}, session_profit = 0,
     costs = opts.costs or {},           -- [item] = { units, total }: cost basis of what's held (from the fact log at login)
     mail_seen = opts.mail_seen or {},   -- mail_ids already counted
+    flips = opts.flips or {},           -- [item] = true: bought by sniping at some point (not by hand)
     overrides = opts.overrides or {},   -- [item] = the player's own max (from setting facts)
     selling = { done = {}, posted_slots = {}, item = nil, posted = 0 },
     empty_presses = 0, bait_presses = 0, saw_under = false, stay = nil,

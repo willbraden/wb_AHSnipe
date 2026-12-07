@@ -102,6 +102,7 @@ ItemLocation = { CreateFromBagAndSlot = function(_, bag, slot) return { bag = ba
 
 -- The simulated auction house -----------------------------------------------------
 SIM = {
+  owned = {},          -- your auctions: { {itemKey = {itemID}, quantity, status (0 listed, 1 sold)}, ... }
   books = {},          -- [item] = { {price, qty, mine}, ... } cheapest first
   favorites = {},      -- item ids starred
   names = {},
@@ -281,6 +282,11 @@ C_AuctionHouse = {
     return out
   end,
   IsFavoriteItem = function() return true end,
+  QueryOwnedAuctions = function()
+    Send("QueryOwnedAuctions", {}, function() SIM.owned_answered = NOW; FIRE("OWNED_AUCTIONS_UPDATED") end)
+  end,
+  GetNumOwnedAuctions = function() return #SIM.owned end,
+  GetOwnedAuctionInfo = function(i) return SIM.owned[i] end,
   StartCommoditiesPurchase = function(item, qty)
     Send("StartCommoditiesPurchase", { item, qty }, function()
       local total = BookTotal(item, qty)

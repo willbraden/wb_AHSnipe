@@ -130,6 +130,34 @@ local function Ready()
   return not ok or r ~= false
 end
 
+-- Your auctions: once per AH visit, ask which of your units are still listed, so the
+-- stock list counts what's really there (bags + listed), not units already sold whose
+-- mail is unread. Sent only when the AH is idle; a press that comes meanwhile is held
+-- back by the usual check, like any other request in flight.
+local function SendOwned()
+  if not S.ownedWanted or S.queued or not Ready() then return end
+  if S.pendingQuote or S.pendingConfirm or S.pendingPost or (S.st and S.st.inflight) then return end
+  if not (C_AuctionHouse and C_AuctionHouse.QueryOwnedAuctions) then S.ownedWanted = false return end
+  if pcall(C_AuctionHouse.QueryOwnedAuctions, {}) then
+    S.ownedWanted, S.ownedAt = false, Now()
+    S.ready = Ready()
+  end
+end
+
+local function ReadOwned()
+  local ok, n = pcall(C_AuctionHouse.GetNumOwnedAuctions)
+  if not ok or not n then return end
+  local active = (Enum and Enum.AuctionStatus and Enum.AuctionStatus.Active) or 0
+  local items = {}
+  for i = 1, n do
+    local okI, info = pcall(C_AuctionHouse.GetOwnedAuctionInfo, i)
+    local id = okI and info and info.itemKey and info.itemKey.itemID
+    if id and info.status == active then items[id] = (items[id] or 0) + (info.quantity or 0) end
+  end
+  S.ownedAt = nil
+  Step({ kind = "owned", items = items })
+end
+
 -- Bags: plan items and anything with a cost, with each stack's slot.
 local function ScanBags()
   local items, byItem = {}, {}
@@ -285,7 +313,8 @@ Do = function(a, fromPress)
   local ah = AH()
   if not ah then return end
   if (Core.NEEDS_PRESS[a.kind] and not fromPress)
-      or (SENDS[a.kind] and (S.queued or not Ready() or S.pendingConfirm or S.pendingPost)) then
+      or (SENDS[a.kind] and (S.queued or not Ready() or S.pendingConfirm or S.pendingPost
+        or (S.ownedAt and Now() - S.ownedAt < 2))) then
     -- Held back here: tell the core nothing went out, so it doesn't wait for an answer.
     S.ready = Ready()
     Step({ kind = "held_back", action = a.kind, item = a.item })
@@ -377,6 +406,8 @@ function wb_Trader_Press(key)
   S.ready = Ready()
   SendQueue()
   Step({ kind = "press", key = key or "main" })
+  -- Your auctions are checked once per visit, on a press that sent nothing else.
+  SendOwned()
 end
 
 function wb_Trader_SetMax(item, copper)
@@ -417,6 +448,7 @@ local EVENTS = {
   "COMMODITY_PURCHASE_SUCCEEDED", "COMMODITY_PURCHASE_FAILED",
   "AUCTION_HOUSE_AUCTION_CREATED", "UI_ERROR_MESSAGE",
   "BAG_UPDATE_DELAYED", "PLAYER_MONEY", "MAIL_SHOW", "MAIL_INBOX_UPDATE", "PLAYER_ENTERING_WORLD",
+  "OWNED_AUCTIONS_UPDATED",
 }
 for _, e in ipairs(EVENTS) do pcall(ev.RegisterEvent, ev, e) end
 
@@ -483,12 +515,15 @@ ev:SetScript("OnEvent", function(_, e, a1, a2)
     S.queued, S.ready, lastQueue = false, Ready(), nil
     S.lastBrowse = "fav" -- the AH opens on an empty list; the first press loads favorites
     S.pendingQuote, S.quoteTotal, S.pendingConfirm, S.pendingPost = nil, nil, nil, nil
+    S.ownedWanted = true
     Step({ kind = "ah_open", tab = "buy" })
     SendQueue()
     Step({ kind = "gold", copper = GetMoney(), char = CharKey() })
     ScanBags()
     SendScreen()
     if wb_Trader_ShowWindow then wb_Trader_ShowWindow(true) end
+  elseif e == "OWNED_AUCTIONS_UPDATED" then
+    ReadOwned()
   elseif e == "AUCTION_HOUSE_CLOSED" then
     S.pendingQuote, S.quoteTotal, S.pendingConfirm, S.pendingPost = nil, nil, nil, nil
     Step({ kind = "ah_close" })
