@@ -39,6 +39,18 @@ function wb_Trader_Chat(c)
     line = "|cff66ccffPosted|r " .. c.qty .. " " .. Name(c.item) .. " at " .. Coins(c.price) .. "  " .. SignedCoins(c.profit)
   elseif c.kind == "failed" then
     line = "|cffff7777Missed|r " .. Name(c.item) .. "  |cff888888" .. tostring(c.reason or "") .. "|r"
+  elseif c.kind == "held" then
+    -- A deliberate hold, so it isn't sold by hand at a loss.
+    local n = (c.qty and (c.qty .. " ") or "") .. Name(c.item)
+    if c.why == "under" then
+      line = "|cffffd100Holding|r " .. n .. ": best price " .. Coins(c.price) .. " is under your floor "
+        .. Coins(c.floor) .. (c.cost and (" (paid " .. Coins(math.floor(c.cost + 0.5)) .. " each)") or "")
+        .. ". |cffaaaaaaSelling now loses money; it stays in your bags on purpose.|r"
+    elseif c.why == "noprice" then
+      line = "|cffffd100Holding|r " .. n .. ": no price to go by yet. |cffaaaaaaIt stays in your bags on purpose.|r"
+    else
+      line = "|cffffd100Holding|r " .. n .. ": no stack the AH can post from right now."
+    end
   else
     line = tostring(c.kind) .. " " .. Name(c.item)
   end
@@ -202,6 +214,22 @@ local function Build()
   W.session = Text(W, "GameFontHighlight")
   W.stats = Text(W, "GameFontDisableSmall")
 
+  -- Stock: everything bought and not yet sold, with quantity and average cost. An item
+  -- leaves the list when it's sold. Click the heading to fold it.
+  W.stockBtn = CreateFrame("Button", nil, W)
+  W.stockBtn:SetSize(160, 14)
+  W.stockHead = Text(W.stockBtn, "GameFontNormalSmall")
+  W.stockHead:SetPoint("LEFT", 0, 0)
+  W.stockBtn:SetScript("OnClick", function()
+    wb_TraderSettings.stock = wb_TraderSettings.stock == false
+    wb_Trader_Render()
+  end)
+  W.stockQtyHead = Text(W, "GameFontDisableSmall", "RIGHT")
+  W.stockQtyHead:SetText("Qty")
+  W.stockAvgHead = Text(W, "GameFontDisableSmall", "RIGHT")
+  W.stockAvgHead:SetText("Avg")
+  W.stockRows = {}
+
   -- Details: the agent loop's status and the running experiment. Click to fold.
   W.detailsBtn = CreateFrame("Button", nil, W)
   W.detailsBtn:SetSize(120, 14)
@@ -246,6 +274,8 @@ local function Band(w, look, state, detail)
     w.band:SetBackdropBorderColor(g, g * 0.85, g * 0.5, 0.9)
   end
 end
+
+local STOCK_ROWS, STOCK_QTY_W, STOCK_AVG_W = 12, 50, 90 -- rows shown, column widths
 
 local lastSell -- the last selling line that wasn't just "waiting"
 
@@ -318,17 +348,65 @@ function wb_Trader_Render()
 
   local showItem = deal and deal.view == "commodity"
   for _, f in ipairs({ w.item, w.maxLabel, w.max, w.cheapLabel, w.cheap }) do f:SetShown(showItem and true or false) end
+  -- Selling: items held on purpose this visit stay listed, so they aren't sold by hand.
+  local held = st.view == "sell" and st.selling and st.selling.held
+  local heldText
+  if held and not showItem then
+    local names = {}
+    for item, h in pairs(held) do names[#names + 1] = Name(item) .. (h.count and (" (" .. h.count .. ")") or "") end
+    table.sort(names)
+    if #names > 0 then heldText = "|cffffd100Holding|r " .. table.concat(names, ", ") end
+  end
+  if heldText then w.item:SetText(heldText); w.item:SetShown(true) end
   if showItem then
     w.item:SetText(Name(deal.item))
     w.max:SetText(deal.max and Coins(deal.max) or "|cffff7777none|r")
     w.cheap:SetText(deal.cheapest and Coins(deal.cheapest) or "-")
   end
 
+
   -- The whole session, every item: profit first, then wins and units. Per-buy profit is in chat.
   local wins, tries, units = 0, 0, 0
   for _, x in pairs(st.session) do wins, tries, units = wins + x.wins, tries + x.tries, units + x.units end
   w.session:SetText("Session   " .. PlainCoins(st.session_profit))
   w.stats:SetText(tries > 0 and ("won |cffffd100%d|r of %d   %d units"):format(wins, tries, units) or "")
+
+  -- Stock list: most gold tied up first. Red when the seller would hold it (selling now
+  -- would be under your floor), so it isn't sold by hand at a loss.
+  local stock = {}
+  for item, c in pairs(st.costs or {}) do
+    if c.units and c.units > 0 then stock[#stock + 1] = { item = item, units = c.units, total = c.total } end
+  end
+  table.sort(stock, function(a, b) if a.total ~= b.total then return a.total > b.total end return a.item < b.item end)
+  local stockOpen = wb_TraderSettings.stock ~= false
+  w.stockHead:SetText((stockOpen and "[-]" or "[+]") .. " Bought, not sold (" .. #stock .. ")")
+  w.stockBtn:SetShown(#stock > 0)
+  local shown = stockOpen and math.min(#stock, STOCK_ROWS) or 0
+  for k = 1, math.max(shown, #w.stockRows) do
+    local row = w.stockRows[k]
+    if k <= shown then
+      if not row then
+        row = { name = Text(w, "GameFontHighlightSmall"), qty = Text(w, "GameFontHighlightSmall", "RIGHT"),
+          avg = Text(w, "GameFontHighlightSmall", "RIGHT") }
+        w.stockRows[k] = row
+      end
+      local e = stock[k]
+      local avg = e.total / e.units
+      local L = st.listings[e.item]
+      local price = L and L.tiers and Core.SellPrice(st, e.item, L.tiers)
+      local floor = Core.Floor(st, e.item)
+      local red = price and floor and price < floor
+      row.name:SetText((red and "|cffff7777" or "") .. Name(e.item) .. (red and "|r" or ""))
+      row.qty:SetText(tostring(e.units))
+      row.avg:SetText(Coins(math.floor(avg + 0.5)))
+    end
+    if row then for _, f in pairs(row) do f:SetShown(k <= shown) end end
+  end
+  w.stockMore = w.stockMore or Text(w, "GameFontDisableSmall")
+  w.stockMore:SetText(#stock > shown and stockOpen and ("+" .. (#stock - shown) .. " more") or "")
+  w.stockMore:SetShown(stockOpen and #stock > shown)
+  w.stockQtyHead:SetShown(shown > 0)
+  w.stockAvgHead:SetShown(shown > 0)
 
   local open = wb_TraderSettings.details ~= false
   w.detailsHead:SetText((open and "[-]" or "[+]") .. " Details")
@@ -343,6 +421,11 @@ function wb_Trader_Render()
   local widest = 0
   for _, f in ipairs({ w.state, w.detail, w.item, w.session, w.stats, w.loopLine, w.testLine, w.nowLine }) do
     if f:IsShown() and f.GetStringWidth then widest = math.max(widest, (f:GetStringWidth() or 0) + ((f == w.state or f == w.detail) and 36 or 0)) end
+  end
+  for _, row in ipairs(w.stockRows) do
+    if row.name:IsShown() and row.name.GetStringWidth then
+      widest = math.max(widest, (row.name:GetStringWidth() or 0) + 8 + STOCK_QTY_W + STOCK_AVG_W)
+    end
   end
   for _, pair in ipairs({ { w.maxLabel, w.max }, { w.cheapLabel, w.cheap } }) do
     if pair[2]:IsShown() and pair[2].GetStringWidth then
@@ -370,7 +453,7 @@ function wb_Trader_Render()
 
   -- Below the band, laid out top to bottom with fixed gaps so the height is exact.
   local y = w.top + bh -- from the window's top
-  if showItem then y = y + 14 + 16 + 8 + 14 + 10 + 12 end
+  if showItem then y = y + 14 + 16 + 8 + 14 + 10 + 12 elseif heldText then y = y + 14 + 16 end
   w.rule:ClearAllPoints()
   w.rule:SetPoint("TOPLEFT", w, "TOPLEFT", w.padL + 4, -(y + 14))
   w.rule:SetPoint("RIGHT", w, "RIGHT", -w.padR - 4, 0)
@@ -383,6 +466,32 @@ function wb_Trader_Render()
   w.stats:SetPoint("TOPLEFT", w.session, "BOTTOMLEFT", 0, -5)
   y = y + 14 + 1 + 10 + 14 + (tries > 0 and 5 + 12 or 0)
   y = y + 10
+  if w.stockBtn:IsShown() then
+    w.stockBtn:ClearAllPoints()
+    w.stockBtn:SetPoint("TOPLEFT", w, "TOPLEFT", w.padL + 4, -y)
+    local right = -w.padR - 4
+    w.stockAvgHead:ClearAllPoints()
+    w.stockAvgHead:SetPoint("TOPRIGHT", w, "TOPRIGHT", right, -(y + 1))
+    w.stockQtyHead:ClearAllPoints()
+    w.stockQtyHead:SetPoint("TOPRIGHT", w, "TOPRIGHT", right - STOCK_AVG_W, -(y + 1))
+    y = y + 14
+    for _, row in ipairs(w.stockRows) do
+      if row.name:IsShown() then
+        row.name:ClearAllPoints(); row.qty:ClearAllPoints(); row.avg:ClearAllPoints()
+        row.name:SetPoint("TOPLEFT", w, "TOPLEFT", w.padL + 8, -(y + 3))
+        row.name:SetPoint("RIGHT", w, "RIGHT", right - STOCK_AVG_W - STOCK_QTY_W, 0)
+        row.qty:SetPoint("TOPRIGHT", w, "TOPRIGHT", right - STOCK_AVG_W, -(y + 3))
+        row.avg:SetPoint("TOPRIGHT", w, "TOPRIGHT", right, -(y + 3))
+        y = y + 3 + 12
+      end
+    end
+    if w.stockMore:IsShown() then
+      w.stockMore:ClearAllPoints()
+      w.stockMore:SetPoint("TOPLEFT", w, "TOPLEFT", w.padL + 8, -(y + 3))
+      y = y + 3 + 12
+    end
+    y = y + 10
+  end
   w.detailsBtn:ClearAllPoints()
   w.detailsBtn:SetPoint("TOPLEFT", w, "TOPLEFT", w.padL + 4, -y)
   y = y + 14

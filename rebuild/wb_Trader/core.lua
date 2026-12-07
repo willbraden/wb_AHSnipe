@@ -365,6 +365,7 @@ local function CostEach(st, item)
   local c = st.costs[item]
   if c and c.units > 0 then return c.total / c.units end
 end
+Core.CostEach = CostEach
 
 -- The floor: never sell under cost plus the plan's margin, plus the deposit, after the cut.
 function Core.Floor(st, item)
@@ -456,11 +457,14 @@ local function DecideSell(st)
   local price, why, arm = Core.SellPrice(st, item, L.tiers)
   local floor = Core.Floor(st, item)
   if not price or (floor and price < floor) then
-    return { kind = "hold", item = item }, D("Skip " .. Name(st, item), "stop",
-      price and ("Under what you paid: " .. C(price) .. " < " .. C(floor)) or "No price to go by")
+    return { kind = "hold", item = item, price = price, floor = floor, cost = CostEach(st, item),
+        count = st.bags[item].count, why = price and "under" or "noprice" },
+      D("Hold " .. Name(st, item), "stop",
+        price and ("Under what you paid: " .. C(price) .. " < " .. C(floor)) or "No price to go by")
   end
   local sk = NextStack(st, item)
-  if not sk then return { kind = "hold", item = item }, D("Skip " .. Name(st, item), "stop", "No stack to post") end
+  if not sk then return { kind = "hold", item = item, count = st.bags[item].count, why = "nostack" },
+    D("Hold " .. Name(st, item), "stop", "No stack to post") end
   -- Everything you hold goes up in one auction from the first stack's slot: in this client
   -- the AH counts the item across all your bags. If it ever takes less, the next press posts the rest.
   local qty = st.bags[item].count
@@ -841,7 +845,15 @@ local function Press(st, obs, out)
     st.attempt = nil
     if st.listings[action.item] then st.listings[action.item].t = -1e9 end
   elseif action.kind == "hold" then
+    -- A deliberate hold: say so in chat once per AH visit, and keep it listed in the
+    -- window, so it isn't mistaken for a forgotten item and sold by hand at a loss.
     st.selling.done[action.item] = "held"
+    st.selling.held = st.selling.held or {}
+    if not st.selling.held[action.item] then
+      st.selling.held[action.item] = { count = action.count, price = action.price, floor = action.floor, why = action.why }
+      st.chat_next = { kind = "held", item = action.item, qty = action.count, price = action.price,
+        floor = action.floor, cost = action.cost, why = action.why }
+    end
   elseif action.kind == "post" and st.selling.item ~= action.item then
     st.selling.item, st.selling.posted = action.item, 0
   end
@@ -898,7 +910,8 @@ function Core.step(st, obs)
   end
   -- The display always shows what the NEXT press will do.
   local _, d = Core.Decide(st)
-  d.chat = disp.chat
+  d.chat = disp.chat or st.chat_next
+  st.chat_next = nil
   d.item = st.item and {
     item = st.item, max = (Core.EffectiveMax(st, st.item, st.listings[st.item] and st.listings[st.item].tiers)),
     session = st.session[st.item],

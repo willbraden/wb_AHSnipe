@@ -127,6 +127,10 @@ plain = re.sub(r"\|c[0-9a-f]{8}|\|r", "", G.wb_TraderWindow.session._text)
 stats = re.sub(r"\|c[0-9a-f]{8}|\|r", "", G.wb_TraderWindow.stats._text)
 check(plain.startswith("Session") and stats == "won 1 of 1   19 units", f"session lines: {plain} / {stats}")
 check(win.framed and win.TitleContainer.TitleText._text == "wb_Trader", "standard frame, title in its title bar")
+rows = win.stockRows
+check(win.stockBtn._shown and "Bought, not sold (1)" in win.stockHead._text and rows[1].name._shown
+      and int(rows[1].qty._text) >= 19 and "|T" in rows[1].avg._text,
+      f"stock list: {win.stockHead._text} | {rows[1].name._shown} {rows[1].qty._text} {rows[1].avg._text}")
 check(not win.PortraitContainer._shown, "frame's round portrait hidden")
 
 # The cover: a spreadsheet over the game, with the session as a budget ledger.

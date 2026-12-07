@@ -539,6 +539,16 @@ a, _, _ = press(st, 3)
 check(a["kind"] == "hold" and "Under what you paid" in (d["why"] or ""), f"hold under floor: {a} {d}")
 a, d, _ = press(st, 4)
 check(a["kind"] == "none" and st.selling.done[101] == "held", f"moved on: {a}")
+# The hold is announced once, as on purpose, and stays listed for the visit.
+st = sell_state(cost_each=260)
+press(st, 2)
+Core.step(st, tbl({"kind": "listings", "item": 101, "t": 2.5, "tiers": SELL_TIERS}))
+a, d, _ = press(st, 3)
+d = py(d)
+check(a["kind"] == "hold" and d.get("chat") and d["chat"]["kind"] == "held" and d["chat"]["why"] == "under"
+      and d["chat"]["floor"] and d["chat"]["price"] < d["chat"]["floor"], f"held chat line: {d.get('chat')}")
+a, d, _ = press(st, 4)
+check(not py(d).get("chat") and st.selling.held[101] is not None, "said once, still listed as held")
 
 # 14. Later stacks reuse the price for 30 s, then search again.
 st = sell_state()
