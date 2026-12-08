@@ -59,4 +59,4 @@ These differ from what retail WoW docs and addon code online say. Check here bef
 
 ## The agent loop
 
-Scheduled agents (Analyst, Judge, Scientist, Builder, Reporter) run one experiment at a time through the plan and push code to `main` after `rebuild/tools/loop_guard.py` passes. The window shows their status under Details. `rebuild/LOOP.md` has their rules and limits, and they come first for loop work.
+Scheduled agents (Analyst, Experimenter, Builder) run one experiment at a time through the plan and push code to `main` after `rebuild/tools/loop_guard.py` passes. The window shows their status under Details. `rebuild/LOOP.md` has their rules and limits, and they come first for loop work.

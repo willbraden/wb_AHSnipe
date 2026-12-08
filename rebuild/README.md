@@ -2,18 +2,6 @@
 
 A from-scratch rebuild of wb_AHSnipe around one idea: facts in, one pure function deciding, a plan made outside the game. `CONTRACTS.md` is the spec. Both machines trade with wb_Trader since 2026-11-29/30; wb_AHSnipe's saved data stopped changing then. Scheduled agents improve it through experiments and pushes (`LOOP.md`).
 
-| Step | What | Status |
-|---|---|---|
-| 1 | Contracts: observations, actions, display, facts, plan, live rules, sync | Done: `CONTRACTS.md` |
-| 2 | The pure core with safety tests | Done: `wb_Trader/core.lua` |
-| 3 | Fact log and a one-time import of wb_AHSnipe's history | Done: `wb_Trader/facts.lua`, `tools/factlog.py`, `tools/import_v1.py` |
-| 4 | The planner: facts + TSM in, plan out | Done: `tools/planner.py` |
-| 5 | The thin game shell | Done: `wb_Trader/shell.lua`, `wb_Trader/ui.lua` |
-| 6 | Automatic sync | Done: `tools/sync.py` |
-| 7 | Switch over in game | Done: both machines, 2026-11-29/30 |
-| 8 | Market tracking (`listed` facts, full unit totals) | Done |
-| 9 | Agent loop: experiments in the plan, Details in the window, push guard | Done: `LOOP.md`, `tools/loop_guard.py` |
-
 ## What's where
 
 | Part | File | Runs |
@@ -22,6 +10,7 @@ A from-scratch rebuild of wb_AHSnipe around one idea: facts in, one pure functio
 | Fact log in the saved data, login state | `wb_Trader/facts.lua` | in game |
 | Talks to WoW: events in, one action out, edge checks | `wb_Trader/shell.lua` | in game |
 | Window, chat lines, `/trader` | `wb_Trader/ui.lua` | in game |
+| The spreadsheet cover (`/trader cover`) | `wb_Trader/cover.lua` | in game |
 | The plan and which machine this is (written by the sync) | `wb_Trader/Plan.lua`, `Machine.lua` | in game |
 | One sync: pull, facts out, import, plan, upload, install | `tools/sync.py` | both machines |
 | Plan from facts + TSM | `tools/planner.py` | inside the sync |

@@ -8,12 +8,12 @@ the next one's input. This file is locked: agents read it, never edit it.
 
 | File | Written by | What |
 |---|---|---|
-| `sync/loop/experiment.json` | Scientist, Judge | The one running experiment: `id`, `name`, `setting` (`buy_pct`, `list_age` or `sell_markup`), `items` (ids, or `"all"`), `arms` (`name`, `value`), `min_tries`, `started`, `status` (`running` or `done`) |
+| `sync/loop/experiment.json` | Experimenter | The one running experiment: `id`, `name`, `setting` (`buy_pct`, `list_age` or `sell_markup`), `items` (ids, or `"all"`), `arms` (`name`, `value`), `min_tries`, `started`, `status` (`running` or `done`) |
 | `sync/loop/status.json` | every agent | `line` (under 40 characters, shown in the addon's Details) and `updated` (epoch) |
 | `sync/loop/ledger.jsonl` | every agent | One JSON line per action: `t`, `agent`, `what`, `why`, `commit` |
-| `sync/loop/ideas.md` | Analyst, Scientist | Ideas not yet tried, best first |
-| `sync/loop/baseline.json` | Judge | Proven winners, the new normal: `{"buy_pct": {"<item>": v}, "list_age": {...}, "sell_markup": {...}}`, held to the same limits as arms |
-| `sync/loop/build.md` | Scientist, Builder | Code the Builder should write next, one short spec each, best first |
+| `sync/loop/ideas.md` | Analyst, Experimenter | Ideas not yet tried, best first |
+| `sync/loop/baseline.json` | Experimenter | Proven winners, the new normal: `{"buy_pct": {"<item>": v}, "list_age": {...}, "sell_markup": {...}}`, held to the same limits as arms |
+| `sync/loop/build.md` | Experimenter, Builder | Code the Builder should write next, one short spec each, best first |
 | `sync/plans/report.txt`, `sync/facts/` | the machines | Read only |
 
 The planner scores each arm from the facts on every sync and puts the experiment, the leader
@@ -22,10 +22,11 @@ and arm weights in the plan. The addon shows it under Details.
 ## Roles
 
 - **Analyst** (daily): reads facts and the plan report, appends findings to `ideas.md`.
-- **Scientist** (weekly, or when nothing is running): turns the best idea into `experiment.json`. One experiment at a time. Mutate winners (a won Buy % 0.50 leads to testing 0.45 and 0.55).
-- **Judge** (daily): reads the plan's `loop.exp`. When `decided` is true, writes the winner into `baseline.json` for the experiment's items, sets the experiment's `status` to `done`, and logs it. Rolls back (below) when needed. Never reads the Scientist's reasoning, only the spec and the data.
-- **Builder** (when an idea needs code): writes it in `rebuild/` with tests, then pushes.
-- **Reporter** (weekly): updates the "Current status" section of the design doc and sends one push notification.
+- **Experimenter** (daily): runs the one experiment. Calls it from the plan's `loop.exp` alone (when `decided` is true, writes the winner into `baseline.json` for its items, sets `status` to `done`, logs it), and rolls back (below) when needed. When nothing is running, turns the best idea into `experiment.json` (mutate winners: a won Buy % 0.50 leads to testing 0.45 and 0.55) and queues code it needs in `build.md`.
+- **Builder** (weekly, when an idea needs code): writes it in `rebuild/` with tests, then pushes.
+
+Buy tests are scored on profit won per try (silver, after the AH cut), not win rate or units.
+Progress shows in the addon's Details and on the dashboard.
 
 ## Pushing
 
@@ -47,5 +48,5 @@ the next login or `/reload`. Before every push:
 ## Rollback
 
 If profit per AH hour on the experiment's items falls more than 15% below the other items for
-2 days in a row, or a pushed change shows errors in the facts, the Judge sets the experiment to
+2 days in a row, or a pushed change shows errors in the facts, the Experimenter sets the experiment to
 `done` or `git revert`s the commit, pushes through the guard, and logs why.

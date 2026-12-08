@@ -88,7 +88,7 @@ SURE = 0.95            # chance of being best that counts as a result
 
 
 def read_baseline(sync_dir):
-    """Winners the Judge made the new normal: {"buy_pct": {item: v}, "sell_markup": {item: v}}."""
+    """Winners the Experimenter made the new normal: {"buy_pct": {item: v}, "sell_markup": {item: v}}."""
     try:
         with open(os.path.join(sync_dir, "loop", "baseline.json"), encoding="utf-8") as fh:
             raw = json.load(fh)
@@ -230,7 +230,7 @@ def loop_block(facts, sync_dir, fairs=None):
 # ---------------------------------------------------------------- time on pages
 def page_time(facts, now):
     """Per item: seconds on its page, units won and what they cost (wb_Trader's own facts),
-    plus seconds on the favorites list (key None). Same counting as press_report.py."""
+    plus seconds on the favorites list (key None)."""
     rows = sorted((f for f in facts if now - (f.get("t") or 0) <= PAGE_WINDOW
                    and not str(f.get("id", "")).startswith("v1.")), key=lambda f: f["t"])
     out = {}
