@@ -1280,3 +1280,21 @@
 {"cut":70,"deposit_back":100,"gross":1404,"id":"pc:54503","item":249274,"kind":"sold","mail_id":"mail:Stranglevine|2|1404|2994491","qty":2,"t":1796695154.833}
 {"cut":1127,"deposit_back":920,"gross":22540,"id":"pc:54504","item":14047,"kind":"sold","mail_id":"mail:Runecloth|46|22540|2994491","qty":46,"t":1796695154.833}
 {"cut":939,"deposit_back":1832,"gross":18798,"id":"pc:54505","kind":"sold","mail_id":"mail:Obsidian Band of Concentration|1|18798|2994483","name":"Obsidian Band of Concentration","qty":1,"t":1796695154.833}
+{"char":"Drill Braden-","copper":1545,"id":"pc:54506","kind":"gold","t":1796695191.142}
+{"cut":1326,"deposit_back":502,"gross":26532,"id":"pc:54507","item":4234,"kind":"sold","mail_id":"mail:Heavy Leather|67|26532|2994492","qty":67,"t":1796695204.212}
+{"cut":36,"deposit_back":16,"gross":728,"id":"pc:54508","item":2589,"kind":"sold","mail_id":"mail:Linen Cloth|26|728|2994492","qty":26,"t":1796695204.251}
+{"event":"start","id":"pc:54509","kind":"session","machine":"pc","plan_id":"20261208-015200","t":1796695223.98}
+{"id":"pc:54510","items":[2318],"kind":"favorites","t":1796695224.102}
+{"id":"pc:54511","kind":"listed","rows":[{"item":2318,"price":95,"qty":8474}],"t":1796695224.102}
+{"id":"pc:54512","item":4232,"kind":"seen","t":1796695231.601,"tiers":[{"price":872,"qty":1},{"price":880,"qty":39},{"price":883,"qty":2},{"price":979,"qty":75},{"price":980,"qty":14},{"price":983,"qty":16},{"price":984,"qty":10},{"price":985,"qty":16},{"price":988,"qty":29},{"price":997,"qty":10},{"price":1000,"qty":13},{"price":1017,"qty":30},{"price":1018,"qty":12},{"price":1029,"qty":39},{"price":1044,"qty":2},{"price":1045,"qty":10},{"price":1046,"qty":2},{"price":1066,"qty":1},{"price":1067,"qty":53},{"price":1068,"qty":14}],"total":1332}
+{"id":"pc:54513","item":2319,"kind":"seen","t":1796695250.134,"tiers":[{"price":140,"qty":245},{"price":144,"qty":3},{"price":145,"qty":73},{"price":146,"qty":208},{"price":147,"qty":133},{"price":148,"qty":443},{"price":150,"qty":197},{"price":155,"qty":40},{"price":157,"qty":272},{"price":158,"qty":2328},{"price":159,"qty":1130},{"price":160,"qty":367},{"price":161,"qty":7},{"price":163,"qty":77},{"price":164,"qty":185},{"price":165,"qty":886},{"price":166,"qty":43},{"price":167,"qty":2},{"price":168,"qty":71},{"price":169,"qty":71}],"total":9920}
+{"char":"Drill Braden-","copper":62767,"id":"pc:54514","kind":"gold","t":1796695264.512}
+{"event":"end","id":"pc:54515","kind":"session","machine":"pc","t":1796695264.512}
+{"event":"end","id":"pc:54516","kind":"session","machine":"pc","t":1796695264.512}
+{"char":"Drill Braden-","copper":60012,"id":"pc:54517","kind":"gold","t":1796695744.257}
+{"event":"start","id":"pc:54518","kind":"session","machine":"pc","plan_id":"20261208-015200","t":1796695812.008}
+{"id":"pc:54519","item":4234,"kind":"seen","t":1796695816.111,"tiers":[{"price":390,"qty":13},{"price":399,"qty":113},{"price":400,"qty":135},{"price":408,"qty":6},{"price":409,"qty":137},{"price":410,"qty":71},{"price":428,"qty":203},{"price":434,"qty":11},{"price":435,"qty":35},{"price":459,"qty":187},{"price":460,"qty":3203},{"price":464,"qty":19},{"price":465,"qty":177},{"price":468,"qty":222},{"price":469,"qty":92},{"price":474,"qty":13},{"price":480,"qty":43},{"price":490,"qty":1},{"price":496,"qty":4},{"price":497,"qty":8}],"total":6462}
+{"char":"Drill Braden-","copper":51154,"id":"pc:54520","kind":"gold","t":1796695821.652}
+{"event":"end","id":"pc:54521","kind":"session","machine":"pc","t":1796695821.652}
+{"event":"end","id":"pc:54522","kind":"session","machine":"pc","t":1796695821.652}
+{"char":"Kill Braden-","copper":29848,"id":"pc:54523","kind":"gold","t":1796695887.433}
