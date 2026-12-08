@@ -5369,3 +5369,28 @@
 {"char":"Will Braden-","copper":4071642,"id":"pc:58592","kind":"gold","t":1796764264}
 {"char":"Will Braden-","copper":4071642,"id":"pc:58593","kind":"gold","t":1796764586}
 {"char":"Will Braden-","copper":4071892,"id":"pc:58594","kind":"gold","t":1796764796}
+{"char":"Will Braden-","copper":4071892,"id":"pc:58595","kind":"gold","t":1796765046}
+{"event":"start","id":"pc:58596","kind":"session","machine":"pc","plan_id":"20261208-212200","t":1796765615.261}
+{"char":"Will Braden-","copper":4072989,"id":"pc:58597","kind":"gold","t":1796765615.261}
+{"id":"pc:58598","items":[12359,12360,12363,13463,13467,249391,249399,249409,249410],"kind":"favorites","t":1796765615.475}
+{"id":"pc:58599","kind":"listed","rows":[{"item":249391,"price":790,"qty":1241},{"item":12359,"price":1366,"qty":7064},{"item":249410,"price":1862,"qty":595},{"item":13467,"price":2057,"qty":3187},{"item":13463,"price":5875,"qty":8636},{"item":249399,"price":8500,"qty":747},{"item":249409,"price":20000,"qty":349},{"item":12363,"price":118507,"qty":516},{"item":12360,"price":332600,"qty":206}],"t":1796765615.475}
+{"id":"pc:58600","items":{},"kind":"favorites","t":1796765621.391}
+{"event":"end","id":"pc:58601","kind":"session","machine":"pc","t":1796765637.423}
+{"event":"start","id":"pc:58602","kind":"session","machine":"pc","plan_id":"20261208-212200","t":1796765712.265}
+{"id":"pc:58603","items":[12359,12360,12363,13463,13467,249391,249399,249409,249410],"kind":"favorites","t":1796765712.473}
+{"event":"end","id":"pc:58604","kind":"session","machine":"pc","t":1796765738.074}
+{"event":"start","id":"pc:58605","kind":"session","machine":"pc","plan_id":"20261208-212200","t":1796766025.449}
+{"id":"pc:58606","kind":"listed","rows":[{"item":249391,"price":745,"qty":1447},{"item":12359,"price":1374,"qty":6595},{"item":249410,"price":1862,"qty":552},{"item":13467,"price":2049,"qty":3189},{"item":13463,"price":5995,"qty":8234},{"item":249399,"price":9330,"qty":672},{"item":249409,"price":19898,"qty":453},{"item":12363,"price":118506,"qty":522},{"item":12360,"price":330000,"qty":208}],"t":1796766025.658}
+{"id":"pc:58607","item":6358,"kind":"seen","t":1796766240.73,"tiers":[{"price":434,"qty":297},{"price":435,"qty":292},{"price":436,"qty":235},{"price":439,"qty":48},{"price":440,"qty":52},{"price":450,"qty":358},{"price":467,"qty":50},{"price":468,"qty":255},{"price":474,"qty":367},{"price":475,"qty":505},{"price":497,"qty":15},{"price":498,"qty":100},{"price":499,"qty":59},{"price":500,"qty":78},{"price":517,"qty":123},{"price":519,"qty":2},{"price":545,"qty":137},{"price":575,"qty":28},{"price":631,"qty":6},{"price":745,"qty":6}],"total":3013}
+{"event":"end","id":"pc:58608","kind":"session","machine":"pc","t":1796766241.827}
+{"char":"Will Braden-","copper":4072800,"id":"pc:58609","kind":"gold","t":1796766310.495}
+{"event":"start","id":"pc:58610","kind":"session","machine":"pc","plan_id":"20261208-212200","t":1796766768.881}
+{"id":"pc:58611","items":{},"kind":"favorites","t":1796766781.289}
+{"event":"end","id":"pc:58612","kind":"session","machine":"pc","t":1796766969.794}
+{"event":"start","id":"pc:58613","kind":"session","machine":"pc","plan_id":"20261208-212200","t":1796766991.459}
+{"id":"pc:58614","items":[12359,12360,12363,13463,13467,249391,249399,249409,249410],"kind":"favorites","t":1796766991.68}
+{"id":"pc:58615","kind":"listed","rows":[{"item":249391,"price":799,"qty":1147},{"item":12359,"price":1374,"qty":5767},{"item":249410,"price":1863,"qty":399},{"item":13467,"price":2049,"qty":3350},{"item":13463,"price":5996,"qty":7287},{"item":249399,"price":9300,"qty":764},{"item":249409,"price":19820,"qty":431},{"item":12363,"price":118405,"qty":534},{"item":12360,"price":324921,"qty":228}],"t":1796766991.68}
+{"id":"pc:58616","items":{},"kind":"favorites","t":1796766994.652}
+{"id":"pc:58617","item":248691,"kind":"seen","t":1796766997.943,"tiers":[{"price":10,"qty":9},{"price":43,"qty":23},{"price":44,"qty":23},{"price":45,"qty":1},{"price":46,"qty":15},{"price":47,"qty":23},{"price":48,"qty":13},{"price":49,"qty":5},{"price":50,"qty":32},{"price":55,"qty":89},{"price":86,"qty":8},{"price":87,"qty":7},{"price":93,"qty":1},{"price":94,"qty":25},{"price":96,"qty":15},{"price":97,"qty":2},{"price":98,"qty":1},{"price":100,"qty":7},{"price":107,"qty":4},{"price":108,"qty":4}],"total":432}
+{"event":"end","id":"pc:58618","kind":"session","machine":"pc","t":1796767051.208}
+{"event":"end","id":"pc:58619","kind":"session","machine":"pc","t":1796767051.208}
