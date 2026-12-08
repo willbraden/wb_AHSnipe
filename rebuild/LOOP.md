@@ -23,7 +23,7 @@ and arm weights in the plan. The addon shows it under Details.
 
 - **Analyst** (daily): reads facts and the plan report, appends findings to `ideas.md`.
 - **Experimenter** (daily): runs the one experiment. Calls it from the plan's `loop.exp` alone (when `decided` is true, writes the winner into `baseline.json` for its items, sets `status` to `done`, logs it), and rolls back (below) when needed. When nothing is running, turns the best idea into `experiment.json` (mutate winners: a won Buy % 0.50 leads to testing 0.45 and 0.55) and queues code it needs in `build.md`.
-- **Builder** (weekly, when an idea needs code): writes it in `rebuild/` with tests, then pushes.
+- **Builder** (daily, only when `build.md` has a spec): writes it in `rebuild/` with tests, then pushes.
 
 Buy tests are scored on profit won per try (silver, after the AH cut), not win rate or units.
 Progress shows in the addon's Details and on the dashboard.
