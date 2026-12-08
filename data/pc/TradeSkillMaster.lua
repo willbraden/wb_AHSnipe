@@ -90,7 +90,7 @@ TradeSkillMasterDB = {
 ["Rough Stonei:2835310"] = 1794512561,
 ["Bronze Bari:2841194194"] = 1794942819,
 },
-["s@Will Braden - Alliance - PvP@internalData@goldLogLastUpdate"] = 1796763843,
+["s@Will Braden - Alliance - PvP@internalData@goldLogLastUpdate"] = 1796764790,
 ["g@ @internalData@warbankMoney"] = 0,
 ["c@Ill Braden - PvP@auctionUIContext@auctioningGroupTree"] = {
 ["unselected"] = {
@@ -443,15 +443,15 @@ TradeSkillMasterDB = {
 ["i:279990"] = 1,
 ["i:20558"] = 10,
 ["i:12846"] = 1,
-["i:6367"] = 1,
 ["i:18746"] = 1,
-["i:250067"] = 19,
+["i:6367"] = 1,
 ["i:12219"] = 1,
 ["i:10515"] = 1,
+["i:250067"] = 19,
 ["i:4457"] = 4,
 ["i:279981"] = 14,
-["i:17033"] = 5,
 ["i:16309"] = 1,
+["i:17033"] = 5,
 },
 ["p@Default@gatheringOptions@sources"] = {
 "vendor",
@@ -553,11 +553,11 @@ TradeSkillMasterDB = {
 ["GogoTSM Forever`Bank`Valuables`Books`Books - Warlock"] = true,
 ["GogoTSM Forever`Professions & Skills`Alchemy`Alchemy - Recipes"] = true,
 ["GogoTSM Forever`Trade Goods`Cloth`Cloth - Premium"] = true,
-["GogoTSM Forever`Professions & Skills`Tailoring"] = true,
 ["GogoTSM Forever`Consumable Items`- Reagents`Class - Warrior"] = true,
+["GogoTSM Forever`Bank`Quest & Reputation`Quest & Reputation - Premium"] = true,
 ["GogoTSM Forever`Trade Goods`Metal & Stone"] = true,
 ["GogoTSM Forever`Professions & Skills`Engineering"] = true,
-["GogoTSM Forever`Bank`Quest & Reputation`Quest & Reputation - Premium"] = true,
+["GogoTSM Forever`Professions & Skills`Tailoring"] = true,
 ["GogoTSM Forever`Trade Goods`Metal & Stone`Metal & Stone - Bars - Premium"] = true,
 ["GogoTSM Forever`Consumable Items`- Raiding Supplies`Raiding Supplies - Resistances"] = true,
 ["GogoTSM Forever`Professions & Skills`Herbalism"] = true,
@@ -912,7 +912,7 @@ TradeSkillMasterDB = {
 ["Will Braden"] = 1796748984,
 ["Ill Braden"] = 1796333616,
 },
-["s@Will Braden - Alliance - PvP@internalData@money"] = 4071642,
+["s@Will Braden - Alliance - PvP@internalData@money"] = 4071892,
 ["c@Kill Braden - PvP@bankingUIContext@warehousingGroupTree"] = {
 ["collapsed"] = {
 },
@@ -1024,704 +1024,704 @@ TradeSkillMasterDB = {
 ["g@ @internalData@destroyingHistory"] = {
 [13262] = {
 {
+["time"] = 1794512467,
 ["result"] = {
 ["i:10940"] = 5,
 },
 ["item"] = "i:9771::1:12729",
-["time"] = 1794512467,
 },
 {
+["time"] = 1794512471,
 ["result"] = {
 ["i:11084"] = 1,
 },
 ["item"] = "i:3047",
-["time"] = 1794512471,
 },
 {
+["time"] = 1794512476,
 ["result"] = {
 ["i:10940"] = 6,
 },
 ["item"] = "i:6571::1:12750",
-["time"] = 1794512476,
 },
 {
+["time"] = 1794512480,
 ["result"] = {
 ["i:11083"] = 2,
 },
 ["item"] = "i:3186::1:12742",
-["time"] = 1794512480,
 },
 {
-["item"] = "i:6399",
-["time"] = 1794579026,
 ["result"] = {
 ["i:11083"] = 1,
 },
+["item"] = "i:6399",
+["time"] = 1794579026,
 },
 {
-["item"] = "i:2077::1:12907",
-["time"] = 1794579031,
 ["result"] = {
 ["i:10939"] = 2,
 },
+["item"] = "i:2077::1:12907",
+["time"] = 1794579031,
 },
 {
-["item"] = "i:15342::1:12724",
-["time"] = 1794579035,
 ["result"] = {
 ["i:11083"] = 1,
 },
+["item"] = "i:15342::1:12724",
+["time"] = 1794579035,
 },
 {
+["time"] = 1794583068,
 ["result"] = {
 ["i:11083"] = 4,
 },
 ["item"] = "i:7420::1:12753",
-["time"] = 1794583068,
 },
 {
+["time"] = 1794583072,
 ["result"] = {
 ["i:11083"] = 3,
 },
 ["item"] = "i:15549::1:12728",
-["time"] = 1794583072,
 },
 {
+["time"] = 1794583076,
 ["result"] = {
 ["i:10939"] = 1,
 },
 ["item"] = "i:15241::1:12723",
-["time"] = 1794583076,
 },
 {
+["item"] = "i:9859::1:12731",
 ["time"] = 1794703926,
 ["result"] = {
 ["i:11137"] = 2,
 },
-["item"] = "i:9859::1:12731",
 },
 {
+["item"] = "i:6593::1:12723",
 ["time"] = 1794703930,
 ["result"] = {
 ["i:11083"] = 2,
 },
-["item"] = "i:6593::1:12723",
 },
 {
+["item"] = "i:6591::1:12733",
 ["time"] = 1794703934,
 ["result"] = {
 ["i:11083"] = 2,
 },
-["item"] = "i:6591::1:12733",
 },
 {
+["item"] = "i:4715",
 ["time"] = 1794703938,
 ["result"] = {
 ["i:11083"] = 1,
 },
-["item"] = "i:4715",
 },
 {
+["item"] = "i:3055",
 ["time"] = 1794703942,
 ["result"] = {
 ["i:11083"] = 2,
 },
-["item"] = "i:3055",
 },
 {
+["item"] = "i:4711",
 ["time"] = 1794703947,
 ["result"] = {
 ["i:11083"] = 1,
 },
-["item"] = "i:4711",
 },
 {
+["item"] = "i:7417::1:12749",
 ["time"] = 1794703952,
 ["result"] = {
 ["i:11083"] = 4,
 },
-["item"] = "i:7417::1:12749",
 },
 {
-["result"] = {
-["i:10940"] = 2,
-},
-["item"] = "i:6238",
 ["time"] = 1795093999,
-},
-{
 ["result"] = {
 ["i:10940"] = 2,
 },
 ["item"] = "i:6238",
+},
+{
 ["time"] = 1795094004,
-},
-{
-["result"] = {
-["i:10940"] = 1,
-},
-["item"] = "i:6238",
-["time"] = 1795094018,
-},
-{
-["result"] = {
-["i:10940"] = 1,
-},
-["item"] = "i:6238",
-["time"] = 1795094022,
-},
-{
 ["result"] = {
 ["i:10940"] = 2,
 },
 ["item"] = "i:6238",
-["time"] = 1795094027,
 },
 {
+["time"] = 1795094018,
+["result"] = {
+["i:10940"] = 1,
+},
+["item"] = "i:6238",
+},
+{
+["time"] = 1795094022,
+["result"] = {
+["i:10940"] = 1,
+},
+["item"] = "i:6238",
+},
+{
+["time"] = 1795094027,
+["result"] = {
+["i:10940"] = 2,
+},
+["item"] = "i:6238",
+},
+{
+["time"] = 1795094030,
 ["result"] = {
 ["i:10938"] = 2,
 },
 ["item"] = "i:6238",
-["time"] = 1795094030,
 },
 {
+["time"] = 1795094035,
 ["result"] = {
 ["i:10940"] = 1,
 },
 ["item"] = "i:6238",
-["time"] = 1795094035,
 },
 {
+["result"] = {
+["i:10940"] = 2,
+},
 ["item"] = "i:4246",
 ["time"] = 1795142908,
-["result"] = {
-["i:10940"] = 2,
-},
 },
 {
+["result"] = {
+["i:10940"] = 3,
+},
 ["item"] = "i:4246",
 ["time"] = 1795142912,
-["result"] = {
-["i:10940"] = 3,
-},
 },
 {
+["result"] = {
+["i:10939"] = 2,
+},
 ["item"] = "i:4246",
 ["time"] = 1795142917,
-["result"] = {
-["i:10939"] = 2,
-},
 },
 {
+["result"] = {
+["i:10940"] = 2,
+},
 ["item"] = "i:4246",
 ["time"] = 1795142922,
-["result"] = {
-["i:10940"] = 2,
-},
 },
 {
-["item"] = "i:4246",
-["time"] = 1795142926,
 ["result"] = {
 ["i:10939"] = 1,
 },
+["item"] = "i:4246",
+["time"] = 1795142926,
 },
 {
-["item"] = "i:4246",
-["time"] = 1795142930,
 ["result"] = {
 ["i:10978"] = 1,
 },
+["item"] = "i:4246",
+["time"] = 1795142930,
 },
 {
-["item"] = "i:4246",
-["time"] = 1795142934,
 ["result"] = {
 ["i:10940"] = 2,
 },
+["item"] = "i:4246",
+["time"] = 1795142934,
 },
 {
-["item"] = "i:4246",
-["time"] = 1795142940,
 ["result"] = {
 ["i:10940"] = 3,
 },
+["item"] = "i:4246",
+["time"] = 1795142940,
 },
 {
-["item"] = "i:4246",
-["time"] = 1795142944,
 ["result"] = {
 ["i:10940"] = 2,
 },
+["item"] = "i:4246",
+["time"] = 1795142944,
 },
 {
-["item"] = "i:4246",
-["time"] = 1795142948,
 ["result"] = {
 ["i:10939"] = 1,
 },
+["item"] = "i:4246",
+["time"] = 1795142948,
 },
 {
-["item"] = "i:4246",
-["time"] = 1795142953,
 ["result"] = {
 ["i:10978"] = 1,
 },
+["item"] = "i:4246",
+["time"] = 1795142953,
 },
 {
-["item"] = "i:4246",
-["time"] = 1795142957,
 ["result"] = {
 ["i:10939"] = 2,
 },
+["item"] = "i:4246",
+["time"] = 1795142957,
 },
 {
-["item"] = "i:4246",
-["time"] = 1795142961,
 ["result"] = {
 ["i:10940"] = 3,
 },
+["item"] = "i:4246",
+["time"] = 1795142961,
 },
 {
-["item"] = "i:4246",
-["time"] = 1795142965,
 ["result"] = {
 ["i:10939"] = 1,
 },
+["item"] = "i:4246",
+["time"] = 1795142965,
 },
 {
+["result"] = {
+["i:10940"] = 3,
+},
 ["item"] = "i:4246",
 ["time"] = 1795142969,
+},
+{
 ["result"] = {
 ["i:10940"] = 3,
 },
-},
-{
 ["item"] = "i:4246",
 ["time"] = 1795142973,
+},
+{
 ["result"] = {
 ["i:10940"] = 3,
 },
-},
-{
 ["item"] = "i:4246",
 ["time"] = 1795142977,
-["result"] = {
-["i:10940"] = 3,
-},
 },
 {
+["result"] = {
+["i:10940"] = 2,
+},
 ["item"] = "i:4246",
 ["time"] = 1795142981,
+},
+{
 ["result"] = {
 ["i:10940"] = 2,
 },
-},
-{
 ["item"] = "i:4246",
 ["time"] = 1795142986,
-["result"] = {
-["i:10940"] = 2,
-},
 },
 {
-["item"] = "i:4246",
-["time"] = 1795142995,
 ["result"] = {
 ["i:10940"] = 3,
 },
+["item"] = "i:4246",
+["time"] = 1795142995,
 },
 {
+["item"] = "i:4083",
 ["time"] = 1796251281,
 ["result"] = {
 ["i:11137"] = 3,
 },
-["item"] = "i:4083",
 },
 {
+["item"] = "i:4068",
 ["time"] = 1796251287,
 ["result"] = {
 ["i:11137"] = 1,
 },
-["item"] = "i:4068",
 },
 {
+["item"] = "i:8196::1:12722",
 ["time"] = 1796251291,
 ["result"] = {
 ["i:11174"] = 2,
 },
-["item"] = "i:8196::1:12722",
 },
 {
+["item"] = "i:8188",
 ["time"] = 1796251295,
 ["result"] = {
 ["i:11137"] = 2,
 },
-["item"] = "i:8188",
 },
 {
+["item"] = "i:15291::1:12751",
 ["time"] = 1796251299,
 ["result"] = {
 ["i:11176"] = 2,
 },
-["item"] = "i:15291::1:12751",
 },
 {
+["item"] = "i:8120",
 ["time"] = 1796251303,
 ["result"] = {
 ["i:11174"] = 2,
 },
-["item"] = "i:8120",
 },
 {
+["item"] = "i:7410::1:12756",
 ["time"] = 1796251309,
 ["result"] = {
 ["i:11083"] = 3,
 },
-["item"] = "i:7410::1:12756",
 },
 {
+["item"] = "i:10084::1:12727",
 ["time"] = 1796251313,
 ["result"] = {
 ["i:14343"] = 1,
 },
-["item"] = "i:10084::1:12727",
 },
 {
+["item"] = "i:6428",
 ["time"] = 1796251322,
 ["result"] = {
 ["i:11137"] = 5,
 },
-["item"] = "i:6428",
 },
 {
+["item"] = "i:10172::1:12730",
 ["time"] = 1796251326,
 ["result"] = {
 ["i:11176"] = 5,
 },
-["item"] = "i:10172::1:12730",
 },
 {
+["item"] = "i:10206::1:12742",
 ["time"] = 1796251330,
 ["result"] = {
 ["i:11178"] = 1,
 },
-["item"] = "i:10206::1:12742",
 },
 {
+["item"] = "i:9871::1:12731",
 ["time"] = 1796251335,
 ["result"] = {
 ["i:11137"] = 1,
 },
-["item"] = "i:9871::1:12731",
 },
 {
+["item"] = "i:9916::1:12752",
 ["time"] = 1796251339,
 ["result"] = {
 ["i:11177"] = 1,
 },
-["item"] = "i:9916::1:12752",
 },
 {
+["item"] = "i:8294",
 ["time"] = 1796251343,
 ["result"] = {
 ["i:16204"] = 2,
 },
-["item"] = "i:8294",
 },
 {
+["item"] = "i:2584",
 ["time"] = 1796251632,
 ["result"] = {
 ["i:10940"] = 2,
 },
-["item"] = "i:2584",
 },
 {
+["item"] = "i:2584",
 ["time"] = 1796251636,
 ["result"] = {
 ["i:10940"] = 2,
 },
-["item"] = "i:2584",
 },
 {
+["item"] = "i:2584",
 ["time"] = 1796251640,
 ["result"] = {
 ["i:10939"] = 2,
 },
-["item"] = "i:2584",
 },
 {
+["item"] = "i:2584",
 ["time"] = 1796251644,
 ["result"] = {
 ["i:10940"] = 2,
 },
-["item"] = "i:2584",
 },
 {
+["item"] = "i:2584",
 ["time"] = 1796251649,
 ["result"] = {
 ["i:10940"] = 2,
 },
-["item"] = "i:2584",
 },
 {
+["item"] = "i:2584",
 ["time"] = 1796251712,
 ["result"] = {
 ["i:10940"] = 3,
 },
-["item"] = "i:2584",
 },
 {
+["item"] = "i:2584",
 ["time"] = 1796251716,
 ["result"] = {
 ["i:10939"] = 2,
 },
-["item"] = "i:2584",
 },
 {
+["item"] = "i:2584",
 ["time"] = 1796251723,
 ["result"] = {
 ["i:10940"] = 3,
 },
-["item"] = "i:2584",
 },
 {
+["item"] = "i:2584",
 ["time"] = 1796251729,
 ["result"] = {
 ["i:10940"] = 3,
 },
-["item"] = "i:2584",
 },
 {
+["item"] = "i:2584",
 ["time"] = 1796251887,
 ["result"] = {
 ["i:10940"] = 3,
 },
-["item"] = "i:2584",
 },
 {
+["item"] = "i:2584",
 ["time"] = 1796251891,
 ["result"] = {
 ["i:10940"] = 2,
 },
-["item"] = "i:2584",
 },
 {
+["item"] = "i:2584",
 ["time"] = 1796251895,
 ["result"] = {
 ["i:10940"] = 2,
 },
-["item"] = "i:2584",
 },
 {
+["item"] = "i:2584",
 ["time"] = 1796251900,
 ["result"] = {
 ["i:10940"] = 3,
 },
-["item"] = "i:2584",
 },
 {
+["item"] = "i:4314",
 ["time"] = 1796252166,
 ["result"] = {
 ["i:10940"] = 4,
 },
-["item"] = "i:4314",
 },
 {
+["item"] = "i:2584",
 ["time"] = 1796252175,
 ["result"] = {
 ["i:10940"] = 2,
 },
-["item"] = "i:2584",
 },
 {
+["item"] = "i:2584",
 ["time"] = 1796252180,
 ["result"] = {
 ["i:10940"] = 2,
 },
-["item"] = "i:2584",
 },
 {
+["item"] = "i:4314",
 ["time"] = 1796252306,
 ["result"] = {
 ["i:10998"] = 1,
 },
-["item"] = "i:4314",
 },
 {
+["item"] = "i:4314",
 ["time"] = 1796252310,
 ["result"] = {
 ["i:10940"] = 5,
 },
-["item"] = "i:4314",
 },
 {
+["item"] = "i:4314",
 ["time"] = 1796252315,
 ["result"] = {
 ["i:10940"] = 6,
 },
-["item"] = "i:4314",
 },
 {
+["item"] = "i:4314",
 ["time"] = 1796252320,
 ["result"] = {
 ["i:10940"] = 4,
 },
-["item"] = "i:4314",
 },
 {
+["item"] = "i:4314",
 ["time"] = 1796252405,
 ["result"] = {
 ["i:10940"] = 5,
 },
-["item"] = "i:4314",
 },
 {
+["item"] = "i:4314",
 ["time"] = 1796252797,
 ["result"] = {
 ["i:10940"] = 6,
 },
-["item"] = "i:4314",
 },
 {
+["item"] = "i:4314",
 ["time"] = 1796252802,
 ["result"] = {
 ["i:10940"] = 4,
 },
-["item"] = "i:4314",
 },
 {
+["item"] = "i:4314",
 ["time"] = 1796252809,
 ["result"] = {
 ["i:10940"] = 6,
 },
-["item"] = "i:4314",
 },
 {
+["item"] = "i:7048",
 ["time"] = 1796252814,
 ["result"] = {
 ["i:11083"] = 1,
 },
-["item"] = "i:7048",
 },
 {
+["item"] = "i:7048",
 ["time"] = 1796252819,
 ["result"] = {
 ["i:11082"] = 1,
 },
-["item"] = "i:7048",
 },
 {
+["item"] = "i:7048",
 ["time"] = 1796252823,
 ["result"] = {
 ["i:11083"] = 1,
 },
-["item"] = "i:7048",
 },
 {
+["item"] = "i:7048",
 ["time"] = 1796252831,
 ["result"] = {
 ["i:11083"] = 2,
 },
-["item"] = "i:7048",
 },
 {
+["item"] = "i:7048",
 ["time"] = 1796252835,
 ["result"] = {
 ["i:11083"] = 1,
 },
-["item"] = "i:7048",
 },
 {
+["item"] = "i:7048",
 ["time"] = 1796252840,
 ["result"] = {
 ["i:11083"] = 1,
 },
-["item"] = "i:7048",
 },
 {
+["result"] = {
+["i:11083"] = 1,
+},
 ["item"] = "i:7048",
 ["time"] = 1796253093,
+},
+{
 ["result"] = {
 ["i:11083"] = 1,
 },
-},
-{
 ["item"] = "i:7048",
 ["time"] = 1796253102,
-["result"] = {
-["i:11083"] = 1,
-},
 },
 {
+["result"] = {
+["i:11082"] = 1,
+},
 ["item"] = "i:7048",
 ["time"] = 1796253140,
-["result"] = {
-["i:11082"] = 1,
-},
 },
 {
-["result"] = {
-["i:11083"] = 1,
-},
-["item"] = "i:4251",
 ["time"] = 1796333518,
-},
-{
 ["result"] = {
 ["i:11083"] = 1,
 },
 ["item"] = "i:4251",
+},
+{
 ["time"] = 1796333525,
-},
-{
-["result"] = {
-["i:11083"] = 2,
-},
-["item"] = "i:4251",
-["time"] = 1796333529,
-},
-{
 ["result"] = {
 ["i:11083"] = 1,
 },
 ["item"] = "i:4251",
+},
+{
+["time"] = 1796333529,
+["result"] = {
+["i:11083"] = 2,
+},
+["item"] = "i:4251",
+},
+{
 ["time"] = 1796333537,
-},
-{
 ["result"] = {
-["i:11083"] = 2,
+["i:11083"] = 1,
 },
 ["item"] = "i:4251",
+},
+{
 ["time"] = 1796333541,
-},
-{
 ["result"] = {
 ["i:11083"] = 2,
 },
 ["item"] = "i:4251",
+},
+{
 ["time"] = 1796333545,
-},
-{
 ["result"] = {
 ["i:11083"] = 2,
 },
 ["item"] = "i:4251",
-["time"] = 1796333550,
 },
 {
+["time"] = 1796333550,
+["result"] = {
+["i:11083"] = 2,
+},
+["item"] = "i:4251",
+},
+{
+["time"] = 1796333571,
 ["result"] = {
 ["i:11082"] = 1,
 },
 ["item"] = "i:4251",
-["time"] = 1796333571,
 },
 {
+["time"] = 1796333583,
 ["result"] = {
 ["i:11083"] = 1,
 },
 ["item"] = "i:4251",
-["time"] = 1796333583,
 },
 },
 },
@@ -2297,11 +2297,11 @@ TradeSkillMasterDB = {
 ["relationships"] = {
 },
 ["minRestock"] = "10",
+["craftPriceMethod"] = "",
 ["ignorePlayer"] = {
 },
-["minProfit"] = "100g",
 ["maxRestock"] = "20",
-["craftPriceMethod"] = "",
+["minProfit"] = "100g",
 },
 ["Classic_Craft_Profit"] = {
 ["ignoreFactionrealm"] = {
@@ -2309,11 +2309,11 @@ TradeSkillMasterDB = {
 ["relationships"] = {
 },
 ["minRestock"] = "2",
+["craftPriceMethod"] = "",
 ["minProfit"] = "first(max(1.20 * crafting, 50s), 1g)",
+["maxRestock"] = "10",
 ["ignorePlayer"] = {
 },
-["maxRestock"] = "10",
-["craftPriceMethod"] = "",
 },
 },
 ["Warehousing"] = {
@@ -2325,12 +2325,12 @@ TradeSkillMasterDB = {
 ["keepBankQuantity"] = "0",
 ["relationships"] = {
 },
+["restockStackSize"] = "0",
+["restockQuantity"] = "0",
 ["ignorePlayer"] = {
 },
-["restockQuantity"] = "0",
-["restockKeepBankQuantity"] = "0",
 ["keepBagQuantity"] = "0",
-["restockStackSize"] = "0",
+["restockKeepBankQuantity"] = "0",
 },
 ["Bank_Stock"] = {
 ["stackSize"] = "0",
@@ -2340,12 +2340,12 @@ TradeSkillMasterDB = {
 ["keepBankQuantity"] = "50",
 ["relationships"] = {
 },
-["restockStackSize"] = "0",
+["restockKeepBankQuantity"] = "0",
 ["restockQuantity"] = "20",
+["restockStackSize"] = "0",
+["keepBagQuantity"] = "0",
 ["ignorePlayer"] = {
 },
-["keepBagQuantity"] = "0",
-["restockKeepBankQuantity"] = "0",
 },
 },
 ["Vendoring"] = {
@@ -2440,13 +2440,13 @@ TradeSkillMasterDB = {
 },
 ["Sniper"] = {
 ["Current snipe"] = {
-["ignoreFactionrealm"] = {
-},
-["belowPrice"] = "1s",
-["relationships"] = {
-},
 ["ignorePlayer"] = {
 },
+["ignoreFactionrealm"] = {
+},
+["relationships"] = {
+},
+["belowPrice"] = "1s",
 },
 },
 },
@@ -3473,15 +3473,14 @@ TradeSkillMasterDB = {
 ["Sniper"] = {
 },
 },
-["GogoTSM Forever`Trade Goods`Leather`Leather - Premium"] = {
+["GogoTSM Forever`Professions & Skills`Leatherworking"] = {
 ["Shopping"] = {
-"Classic_Shopping_Mats",
+"#Default",
 },
 ["Mailing"] = {
 },
 ["Auctioning"] = {
-"Trade Goods - Premium",
-["override"] = true,
+"- Premium",
 },
 ["Crafting"] = {
 },
@@ -3657,14 +3656,14 @@ TradeSkillMasterDB = {
 ["Sniper"] = {
 },
 },
-["GogoTSM Forever`Bank`Valuables`Companions"] = {
+["GogoTSM Forever`Trade Goods`Leather`Leather - Premium"] = {
 ["Shopping"] = {
-"#Default",
+"Classic_Shopping_Mats",
 },
 ["Mailing"] = {
 },
 ["Auctioning"] = {
-"- Premium",
+"Trade Goods - Premium",
 ["override"] = true,
 },
 ["Crafting"] = {
@@ -4253,14 +4252,15 @@ TradeSkillMasterDB = {
 ["Sniper"] = {
 },
 },
-["GogoTSM Forever`Consumable Items`- Reagents`Class - Warrior"] = {
+["GogoTSM Forever`Bank`Quest & Reputation`Quest & Reputation - Premium"] = {
 ["Shopping"] = {
 "#Default",
 },
 ["Mailing"] = {
 },
 ["Auctioning"] = {
-"- Default",
+"- Premium",
+["override"] = true,
 },
 ["Crafting"] = {
 },
@@ -4273,7 +4273,7 @@ TradeSkillMasterDB = {
 ["Sniper"] = {
 },
 },
-["GogoTSM Forever`Bank`Quest & Reputation`Quest & Reputation - Premium"] = {
+["GogoTSM Forever`Professions & Skills`Tailoring"] = {
 ["Shopping"] = {
 "#Default",
 },
@@ -4281,7 +4281,6 @@ TradeSkillMasterDB = {
 },
 ["Auctioning"] = {
 "- Premium",
-["override"] = true,
 },
 ["Crafting"] = {
 },
@@ -4334,14 +4333,14 @@ TradeSkillMasterDB = {
 ["Sniper"] = {
 },
 },
-["GogoTSM Forever`Professions & Skills`Tailoring"] = {
+["GogoTSM Forever`Consumable Items`- Reagents`Class - Warrior"] = {
 ["Shopping"] = {
 "#Default",
 },
 ["Mailing"] = {
 },
 ["Auctioning"] = {
-"- Premium",
+"- Default",
 },
 ["Crafting"] = {
 },
@@ -4859,7 +4858,7 @@ TradeSkillMasterDB = {
 ["Sniper"] = {
 },
 },
-["GogoTSM Forever`Professions & Skills`Leatherworking"] = {
+["GogoTSM Forever`Bank`Valuables`Companions"] = {
 ["Shopping"] = {
 "#Default",
 },
@@ -4867,6 +4866,7 @@ TradeSkillMasterDB = {
 },
 ["Auctioning"] = {
 "- Premium",
+["override"] = true,
 },
 ["Crafting"] = {
 },
@@ -5093,11 +5093,11 @@ TradeSkillMasterDB = {
 ["GogoTSM Forever`Bank`Valuables`Books`Books - Rogue"] = true,
 ["GogoTSM Forever`Professions & Skills`Cooking"] = true,
 ["GogoTSM Forever`Trade Goods`Cloth`Cloth - Premium"] = true,
-["GogoTSM Forever`Professions & Skills`Tailoring"] = true,
 ["GogoTSM Forever`Bank`Quest & Reputation`Quest & Reputation - Premium"] = true,
+["GogoTSM Forever`Consumable Items`- Reagents`Class - Warrior"] = true,
 ["GogoTSM Forever`Trade Goods`Metal & Stone"] = true,
 ["GogoTSM Forever`Professions & Skills`Engineering"] = true,
-["GogoTSM Forever`Consumable Items`- Reagents`Class - Warrior"] = true,
+["GogoTSM Forever`Professions & Skills`Tailoring"] = true,
 ["GogoTSM Forever`Bank`Valuables`Novelty"] = true,
 ["GogoTSM Forever`Consumable Items`- Raiding Supplies`Raiding Supplies - Resistances"] = true,
 ["GogoTSM Forever`Professions & Skills`Herbalism"] = true,
@@ -5265,8 +5265,6 @@ TradeSkillMasterDB = {
 },
 },
 ["g@ @shoppingOptions@searchAutoFocus"] = true,
-["s@Drill Braden - Alliance - PvP@internalData@bankQuantity"] = {
-},
 ["s@Will Braden - Alliance - PvP@internalData@bankQuantity"] = {
 ["i:275685"] = 1,
 ["i:211527"] = 1,
@@ -5313,17 +5311,17 @@ TradeSkillMasterDB = {
 ["i:11802"] = 1,
 ["i:278836"] = 1,
 ["i:216619"] = 8,
-["i:274270"] = 1,
-["i:11122"] = 1,
-["i:260185"] = 1,
-["i:228135"] = 1,
 ["i:19065"] = 1,
+["i:11122"] = 1,
+["i:286981"] = 1,
+["i:228135"] = 1,
+["i:228136"] = 1,
 ["i:276337"] = 1,
 ["i:260219"] = 1,
 ["i:279833"] = 1,
-["i:286981"] = 1,
-["i:228136"] = 1,
 ["i:273128"] = 1,
+["i:274270"] = 1,
+["i:260185"] = 1,
 ["i:13464"] = 1,
 ["i:8836"] = 10,
 ["i:3818"] = 5,
@@ -5368,6 +5366,8 @@ TradeSkillMasterDB = {
 ["i:12811"] = 1,
 ["i:2450"] = 28,
 },
+["s@Drill Braden - Alliance - PvP@internalData@bankQuantity"] = {
+},
 ["g@ @mailingUIContext@mailsScrollingTable"] = {
 ["cols"] = {
 {
@@ -5394,17 +5394,25 @@ TradeSkillMasterDB = {
 },
 ["i:6291"] = {
 },
+["i:159"] = {
+},
 ["i:6889"] = {
 },
 ["i:2996"] = {
 },
 ["i:8925"] = {
 },
+["i:6358"] = {
+},
+["i:247786"] = {
+},
 ["i:765"] = {
+},
+["i:8846"] = {
 },
 ["i:21071"] = {
 },
-["i:159"] = {
+["i:729"] = {
 },
 ["i:249391"] = {
 },
@@ -5414,17 +5422,17 @@ TradeSkillMasterDB = {
 },
 ["i:3355"] = {
 },
-["i:8846"] = {
+["i:4306"] = {
 },
 ["i:3357"] = {
 },
-["i:247786"] = {
+["i:4233"] = {
 },
 ["i:6217"] = {
 },
 ["i:4625"] = {
 },
-["i:729"] = {
+["i:4340"] = {
 },
 ["i:1080"] = {
 },
@@ -5432,33 +5440,33 @@ TradeSkillMasterDB = {
 },
 ["i:4232"] = {
 },
-["i:13468"] = {
+["i:3860"] = {
 },
 ["i:3404"] = {
 },
 ["i:8836"] = {
 },
-["i:4233"] = {
+["i:13468"] = {
 },
 ["i:3819"] = {
 },
 ["i:6371"] = {
 },
-["i:6358"] = {
+["i:2447"] = {
+},
+["i:18256"] = {
 },
 ["i:6338"] = {
 },
-["i:2447"] = {
+["i:2605"] = {
 },
-["i:5784"] = {
+["i:730"] = {
 },
-["i:4306"] = {
-},
-["i:5504"] = {
+["i:8365"] = {
 },
 ["i:1081"] = {
 },
-["i:3860"] = {
+["i:3713"] = {
 },
 ["i:4342"] = {
 },
@@ -5466,45 +5474,45 @@ TradeSkillMasterDB = {
 },
 ["i:13463"] = {
 },
-["i:2605"] = {
+["i:6362"] = {
 },
-["i:18256"] = {
+["i:3576"] = {
 },
-["i:730"] = {
+["i:4305"] = {
 },
 ["i:13466"] = {
 },
 ["i:6308"] = {
 },
-["i:3713"] = {
+["i:12363"] = {
 },
 ["i:2604"] = {
 },
-["i:6362"] = {
+["i:8845"] = {
 },
-["i:2592"] = {
+["i:13759"] = {
 },
 ["i:2771"] = {
 },
-["i:3576"] = {
+["i:5503"] = {
 },
-["i:12363"] = {
+["i:2320"] = {
 },
 ["i:6260"] = {
 },
-["i:8845"] = {
+["i:2452"] = {
 },
 ["i:783"] = {
 },
-["i:2449"] = {
+["i:13760"] = {
 },
 ["i:13422"] = {
 },
 ["i:5635"] = {
 },
-["i:2319"] = {
+["i:4603"] = {
 },
-["i:2452"] = {
+["i:249399"] = {
 },
 ["i:3372"] = {
 },
@@ -5514,9 +5522,9 @@ TradeSkillMasterDB = {
 },
 ["i:17034"] = {
 },
-["i:4337"] = {
+["i:2678"] = {
 },
-["i:2320"] = {
+["i:2319"] = {
 },
 ["i:3818"] = {
 },
@@ -5530,19 +5538,19 @@ TradeSkillMasterDB = {
 },
 ["i:4470"] = {
 },
-["i:21153"] = {
+["i:6370"] = {
 },
 ["i:13423"] = {
 },
-["i:249399"] = {
+["i:2324"] = {
 },
 ["i:1210"] = {
 },
-["i:249274"] = {
+["i:21153"] = {
 },
-["i:2678"] = {
+["i:2318"] = {
 },
-["i:2324"] = {
+["i:2770"] = {
 },
 ["i:13467"] = {
 },
@@ -5564,7 +5572,7 @@ TradeSkillMasterDB = {
 },
 ["i:8838"] = {
 },
-["i:2318"] = {
+["i:2692"] = {
 },
 ["i:2450"] = {
 },
@@ -5574,19 +5582,19 @@ TradeSkillMasterDB = {
 },
 ["i:249409"] = {
 },
-["i:6370"] = {
+["i:13755"] = {
 },
 ["i:1468"] = {
 },
-["i:2692"] = {
+["i:249274"] = {
 },
-["i:2770"] = {
+["i:4337"] = {
 },
 ["i:3369"] = {
 },
 ["i:3358"] = {
 },
-["i:2453"] = {
+["i:2449"] = {
 },
 ["i:7078"] = {
 },
@@ -5598,9 +5606,9 @@ TradeSkillMasterDB = {
 },
 ["i:731"] = {
 },
-["i:5503"] = {
+["i:2453"] = {
 },
-["i:4305"] = {
+["i:2592"] = {
 },
 ["i:7071"] = {
 },
@@ -5610,17 +5618,17 @@ TradeSkillMasterDB = {
 },
 ["i:7972"] = {
 },
-["i:2997"] = {
+["i:5504"] = {
 },
 ["i:10938"] = {
 },
-["i:12208"] = {
+["i:2997"] = {
 },
-["i:8365"] = {
+["i:12208"] = {
 },
 ["i:6359"] = {
 },
-["i:4340"] = {
+["i:5784"] = {
 },
 ["i:769"] = {
 },
@@ -5804,17 +5812,16 @@ TradeSkillMasterDB = {
 ["i:5504"] = 1,
 ["i:2692"] = 1,
 },
+["numResult"] = 1,
+["profession"] = "Cooking",
 ["players"] = {
 ["Will Braden"] = {
 ["maxRecipeQuality"] = 1,
 },
 },
-["itemString"] = "i:5527",
-["profession"] = "Cooking",
-["name"] = "Goblin Deviled Clams",
-["hasCD"] = false,
 ["rootCategoryId"] = 2426,
-["numResult"] = 1,
+["name"] = "Goblin Deviled Clams",
+["itemString"] = "i:5527",
 },
 ["c:2538"] = {
 ["mats"] = {
@@ -5962,6 +5969,23 @@ TradeSkillMasterDB = {
 ["maxRecipeQuality"] = 1,
 },
 },
+},
+["c:18243"] = {
+["mats"] = {
+["i:13759"] = 1,
+["i:159"] = 1,
+},
+["players"] = {
+["Will Braden"] = {
+["maxRecipeQuality"] = 1,
+},
+},
+["numResult"] = 1,
+["profession"] = "Cooking",
+["name"] = "Nightfin Soup",
+["rootCategoryId"] = 2426,
+["hasCD"] = false,
+["itemString"] = "i:13931",
 },
 ["c:2539"] = {
 ["mats"] = {
@@ -6352,17 +6376,16 @@ TradeSkillMasterDB = {
 ["mats"] = {
 ["i:8365"] = 1,
 },
+["numResult"] = 1,
+["profession"] = "Cooking",
 ["players"] = {
 ["Will Braden"] = {
 ["maxRecipeQuality"] = 1,
 },
 },
-["itemString"] = "i:8364",
-["profession"] = "Cooking",
-["name"] = "Mithril Head Trout",
-["hasCD"] = false,
 ["rootCategoryId"] = 2426,
-["numResult"] = 1,
+["name"] = "Mithril Head Trout",
+["itemString"] = "i:8364",
 },
 ["c:11465"] = {
 ["mats"] = {
@@ -6385,17 +6408,16 @@ TradeSkillMasterDB = {
 ["mats"] = {
 ["i:6362"] = 1,
 },
+["numResult"] = 1,
+["profession"] = "Cooking",
 ["players"] = {
 ["Will Braden"] = {
 ["maxRecipeQuality"] = 1,
 },
 },
-["itemString"] = "i:4594",
-["profession"] = "Cooking",
-["name"] = "Rockscale Cod",
-["hasCD"] = false,
 ["rootCategoryId"] = 2426,
-["numResult"] = 1,
+["name"] = "Rockscale Cod",
+["itemString"] = "i:4594",
 },
 ["c:11464"] = {
 ["mats"] = {
@@ -6419,17 +6441,16 @@ TradeSkillMasterDB = {
 ["i:12203"] = 1,
 ["i:2692"] = 1,
 },
+["numResult"] = 1,
+["profession"] = "Cooking",
 ["players"] = {
 ["Will Braden"] = {
 ["maxRecipeQuality"] = 1,
 },
 },
-["itemString"] = "i:13851",
-["profession"] = "Cooking",
-["name"] = "Hot Wolf Ribs",
-["hasCD"] = false,
 ["rootCategoryId"] = 2426,
-["numResult"] = 1,
+["name"] = "Hot Wolf Ribs",
+["itemString"] = "i:13851",
 },
 ["c:2333"] = {
 ["mats"] = {
@@ -6467,9 +6488,9 @@ TradeSkillMasterDB = {
 },
 ["c:3761"] = {
 ["mats"] = {
+["i:4231"] = 3,
 ["i:2318"] = 6,
 ["i:2320"] = 4,
-["i:4231"] = 3,
 },
 ["itemString"] = "i:4243",
 ["profession"] = "Leatherworking",
@@ -6597,9 +6618,9 @@ TradeSkillMasterDB = {
 },
 ["c:1255146"] = {
 ["mats"] = {
+["i:4231"] = 2,
 ["i:2318"] = 12,
 ["i:7286"] = 2,
-["i:4231"] = 2,
 },
 ["itemString"] = "i:252424",
 ["profession"] = "Leatherworking",
@@ -6633,17 +6654,16 @@ TradeSkillMasterDB = {
 ["i:21153"] = 1,
 ["i:2692"] = 1,
 },
+["numResult"] = 1,
+["profession"] = "Cooking",
 ["players"] = {
 ["Will Braden"] = {
 ["maxRecipeQuality"] = 1,
 },
 },
-["itemString"] = "i:21217",
-["profession"] = "Cooking",
-["name"] = "Sagefish Delight",
-["hasCD"] = false,
 ["rootCategoryId"] = 2426,
-["numResult"] = 1,
+["name"] = "Sagefish Delight",
+["itemString"] = "i:21217",
 },
 ["c:20648"] = {
 ["mats"] = {
@@ -6699,17 +6719,16 @@ TradeSkillMasterDB = {
 ["i:3404"] = 1,
 ["i:2692"] = 1,
 },
+["numResult"] = 1,
+["profession"] = "Cooking",
 ["players"] = {
 ["Will Braden"] = {
 ["maxRecipeQuality"] = 1,
 },
 },
-["itemString"] = "i:4457",
-["profession"] = "Cooking",
-["name"] = "Barbecued Buzzard Wing",
-["hasCD"] = false,
 ["rootCategoryId"] = 2426,
-["numResult"] = 1,
+["name"] = "Barbecued Buzzard Wing",
+["itemString"] = "i:4457",
 },
 ["c:2659"] = {
 ["mats"] = {
@@ -6838,6 +6857,22 @@ TradeSkillMasterDB = {
 ["name"] = "Arcanite Bar",
 ["numResult"] = 1,
 },
+["c:18244"] = {
+["mats"] = {
+["i:13760"] = 1,
+},
+["players"] = {
+["Will Braden"] = {
+["maxRecipeQuality"] = 1,
+},
+},
+["numResult"] = 1,
+["profession"] = "Cooking",
+["name"] = "Poached Sunscale Salmon",
+["rootCategoryId"] = 2426,
+["hasCD"] = false,
+["itemString"] = "i:13932",
+},
 ["c:3860"] = {
 ["mats"] = {
 ["i:4305"] = 4,
@@ -6904,22 +6939,6 @@ TradeSkillMasterDB = {
 },
 },
 },
-["c:2387"] = {
-["mats"] = {
-["i:2320"] = 1,
-["i:2996"] = 1,
-},
-["itemString"] = "i:2570",
-["profession"] = "Tailoring",
-["numResult"] = 1,
-["rootCategoryId"] = 2435,
-["name"] = "Linen Cloak",
-["players"] = {
-["Ill Braden"] = {
-["maxRecipeQuality"] = 1,
-},
-},
-},
 ["c:2167"] = {
 ["mats"] = {
 ["i:2321"] = 2,
@@ -6937,22 +6956,69 @@ TradeSkillMasterDB = {
 ["name"] = "Gray Leather Boots",
 ["numResult"] = 1,
 },
-["c:25704"] = {
+["c:11480"] = {
 ["mats"] = {
-["i:21071"] = 1,
-["i:2678"] = 1,
+["i:3860"] = 1,
 },
+["numResult"] = 1,
+["profession"] = "Alchemy",
 ["players"] = {
 ["Will Braden"] = {
 ["maxRecipeQuality"] = 1,
 },
 },
-["itemString"] = "i:21072",
-["profession"] = "Cooking",
-["name"] = "Smoked Sagefish",
-["hasCD"] = false,
-["rootCategoryId"] = 2426,
+["rootCategoryId"] = 2424,
+["name"] = "Truesilver Bar",
+["itemString"] = "i:6037",
+},
+["c:2387"] = {
+["mats"] = {
+["i:2320"] = 1,
+["i:2996"] = 1,
+},
+["itemString"] = "i:2570",
+["profession"] = "Tailoring",
 ["numResult"] = 1,
+["rootCategoryId"] = 2435,
+["name"] = "Linen Cloak",
+["players"] = {
+["Ill Braden"] = {
+["maxRecipeQuality"] = 1,
+},
+},
+},
+["c:1245321"] = {
+["mats"] = {
+["i:4470"] = 1,
+["i:247786"] = 1,
+},
+["itemString"] = "i:247789",
+["profession"] = "Enchanting",
+["numResult"] = 1,
+["rootCategoryId"] = 2427,
+["name"] = "Novice's Practice Wand",
+["players"] = {
+["Ill Braden"] = {
+["maxRecipeQuality"] = 1,
+},
+},
+},
+["c:3176"] = {
+["mats"] = {
+["i:2453"] = 2,
+["i:3372"] = 1,
+["i:2450"] = 2,
+},
+["numResult"] = 1,
+["profession"] = "Alchemy",
+["players"] = {
+["Will Braden"] = {
+["maxRecipeQuality"] = 1,
+},
+},
+["rootCategoryId"] = 2424,
+["name"] = "Lesser Troll's Blood Elixir",
+["itemString"] = "i:3388",
 },
 ["c:6693"] = {
 ["mats"] = {
@@ -7008,17 +7074,16 @@ TradeSkillMasterDB = {
 ["i:731"] = 1,
 ["i:730"] = 1,
 },
+["numResult"] = 1,
+["profession"] = "Cooking",
 ["players"] = {
 ["Will Braden"] = {
 ["maxRecipeQuality"] = 1,
 },
 },
-["itemString"] = "i:733",
-["profession"] = "Cooking",
-["name"] = "Westfall Stew",
-["hasCD"] = false,
 ["rootCategoryId"] = 2426,
-["numResult"] = 1,
+["name"] = "Westfall Stew",
+["itemString"] = "i:733",
 },
 ["c:3177"] = {
 ["mats"] = {
@@ -7036,37 +7101,6 @@ TradeSkillMasterDB = {
 ["rootCategoryId"] = 2424,
 ["name"] = "Elixir of Lesser Defense",
 ["itemString"] = "i:3389",
-},
-["c:11480"] = {
-["mats"] = {
-["i:3860"] = 1,
-},
-["numResult"] = 1,
-["profession"] = "Alchemy",
-["players"] = {
-["Will Braden"] = {
-["maxRecipeQuality"] = 1,
-},
-},
-["rootCategoryId"] = 2424,
-["name"] = "Truesilver Bar",
-["itemString"] = "i:6037",
-},
-["c:1245321"] = {
-["mats"] = {
-["i:4470"] = 1,
-["i:247786"] = 1,
-},
-["itemString"] = "i:247789",
-["profession"] = "Enchanting",
-["numResult"] = 1,
-["rootCategoryId"] = 2427,
-["name"] = "Novice's Practice Wand",
-["players"] = {
-["Ill Braden"] = {
-["maxRecipeQuality"] = 1,
-},
-},
 },
 ["c:7841"] = {
 ["mats"] = {
@@ -7119,6 +7153,38 @@ TradeSkillMasterDB = {
 ["name"] = "Draught of Water Breathing",
 ["itemString"] = "i:5996",
 },
+["c:22480"] = {
+["mats"] = {
+["i:12208"] = 1,
+["i:3713"] = 1,
+},
+["numResult"] = 1,
+["profession"] = "Cooking",
+["players"] = {
+["Will Braden"] = {
+["maxRecipeQuality"] = 1,
+},
+},
+["rootCategoryId"] = 2426,
+["name"] = "Tender Wolf Steak",
+["itemString"] = "i:18045",
+},
+["c:1230643"] = {
+["mats"] = {
+["i:4470"] = 1,
+["i:10940"] = 1,
+},
+["itemString"] = "i:279976",
+["profession"] = "Enchanting",
+["numResult"] = 1,
+["rootCategoryId"] = 2427,
+["name"] = "Enchanted Lute",
+["players"] = {
+["Ill Braden"] = {
+["maxRecipeQuality"] = 1,
+},
+},
+},
 ["c:9058"] = {
 ["mats"] = {
 ["i:2318"] = 2,
@@ -7151,23 +7217,6 @@ TradeSkillMasterDB = {
 ["name"] = "Cured Medium Hide",
 ["numResult"] = 1,
 },
-["c:22480"] = {
-["mats"] = {
-["i:12208"] = 1,
-["i:3713"] = 1,
-},
-["players"] = {
-["Will Braden"] = {
-["maxRecipeQuality"] = 1,
-},
-},
-["itemString"] = "i:18045",
-["profession"] = "Cooking",
-["name"] = "Tender Wolf Steak",
-["hasCD"] = false,
-["rootCategoryId"] = 2426,
-["numResult"] = 1,
-},
 ["c:1255144"] = {
 ["mats"] = {
 ["i:5784"] = 4,
@@ -7185,6 +7234,23 @@ TradeSkillMasterDB = {
 ["name"] = "Murloc Scale Shoes",
 ["numResult"] = 1,
 },
+["c:18240"] = {
+["mats"] = {
+["i:13755"] = 1,
+["i:3713"] = 1,
+},
+["players"] = {
+["Will Braden"] = {
+["maxRecipeQuality"] = 1,
+},
+},
+["numResult"] = 1,
+["profession"] = "Cooking",
+["name"] = "Grilled Squid",
+["rootCategoryId"] = 2426,
+["hasCD"] = false,
+["itemString"] = "i:13928",
+},
 ["c:2165"] = {
 ["mats"] = {
 ["i:2319"] = 4,
@@ -7200,37 +7266,6 @@ TradeSkillMasterDB = {
 ["rootCategoryId"] = 2432,
 ["name"] = "Medium Armor Kit",
 ["numResult"] = 1,
-},
-["c:1230643"] = {
-["mats"] = {
-["i:4470"] = 1,
-["i:10940"] = 1,
-},
-["itemString"] = "i:279976",
-["profession"] = "Enchanting",
-["numResult"] = 1,
-["rootCategoryId"] = 2427,
-["name"] = "Enchanted Lute",
-["players"] = {
-["Ill Braden"] = {
-["maxRecipeQuality"] = 1,
-},
-},
-},
-["c:2963"] = {
-["mats"] = {
-["i:2589"] = 2,
-},
-["itemString"] = "i:2996",
-["profession"] = "Tailoring",
-["numResult"] = 1,
-["rootCategoryId"] = 2435,
-["name"] = "Bolt of Linen Cloth",
-["players"] = {
-["Ill Braden"] = {
-["maxRecipeQuality"] = 1,
-},
-},
 },
 ["c:3171"] = {
 ["mats"] = {
@@ -7248,6 +7283,21 @@ TradeSkillMasterDB = {
 ["rootCategoryId"] = 2424,
 ["name"] = "Elixir of Wisdom",
 ["itemString"] = "i:3383",
+},
+["c:2963"] = {
+["mats"] = {
+["i:2589"] = 2,
+},
+["itemString"] = "i:2996",
+["profession"] = "Tailoring",
+["numResult"] = 1,
+["rootCategoryId"] = 2435,
+["name"] = "Bolt of Linen Cloth",
+["players"] = {
+["Ill Braden"] = {
+["maxRecipeQuality"] = 1,
+},
+},
 },
 ["c:17553"] = {
 ["mats"] = {
@@ -7288,17 +7338,48 @@ TradeSkillMasterDB = {
 ["i:2677"] = 1,
 ["i:2678"] = 1,
 },
+["numResult"] = 1,
+["profession"] = "Cooking",
 ["players"] = {
 ["Will Braden"] = {
 ["maxRecipeQuality"] = 1,
 },
 },
-["itemString"] = "i:2687",
-["profession"] = "Cooking",
-["name"] = "Dry Pork Ribs",
-["hasCD"] = false,
 ["rootCategoryId"] = 2426,
+["name"] = "Dry Pork Ribs",
+["itemString"] = "i:2687",
+},
+["c:18238"] = {
+["mats"] = {
+["i:4603"] = 1,
+},
+["players"] = {
+["Will Braden"] = {
+["maxRecipeQuality"] = 1,
+},
+},
 ["numResult"] = 1,
+["profession"] = "Cooking",
+["name"] = "Spotted Yellowtail",
+["rootCategoryId"] = 2426,
+["hasCD"] = false,
+["itemString"] = "i:6887",
+},
+["c:1249633"] = {
+["mats"] = {
+["i:3371"] = 1,
+["i:249391"] = 2,
+},
+["numResult"] = 1,
+["profession"] = "Alchemy",
+["players"] = {
+["Will Braden"] = {
+["maxRecipeQuality"] = 1,
+},
+},
+["rootCategoryId"] = 2424,
+["name"] = "Sulfuric Acid",
+["itemString"] = "i:249410",
 },
 ["c:3816"] = {
 ["mats"] = {
@@ -7315,23 +7396,6 @@ TradeSkillMasterDB = {
 ["maxRecipeQuality"] = 1,
 },
 },
-},
-["c:22808"] = {
-["mats"] = {
-["i:8925"] = 1,
-["i:7972"] = 1,
-["i:8831"] = 2,
-},
-["numResult"] = 1,
-["profession"] = "Alchemy",
-["players"] = {
-["Will Braden"] = {
-["maxRecipeQuality"] = 1,
-},
-},
-["rootCategoryId"] = 2424,
-["name"] = "Draught of Greater Water Breathing",
-["itemString"] = "i:18294",
 },
 ["c:1229432"] = {
 ["mats"] = {
@@ -7365,22 +7429,6 @@ TradeSkillMasterDB = {
 },
 },
 },
-["c:1249633"] = {
-["mats"] = {
-["i:3371"] = 1,
-["i:249391"] = 2,
-},
-["numResult"] = 1,
-["profession"] = "Alchemy",
-["players"] = {
-["Will Braden"] = {
-["maxRecipeQuality"] = 1,
-},
-},
-["rootCategoryId"] = 2424,
-["name"] = "Sulfuric Acid",
-["itemString"] = "i:249410",
-},
 ["c:2332"] = {
 ["mats"] = {
 ["i:3371"] = 1,
@@ -7397,6 +7445,22 @@ TradeSkillMasterDB = {
 ["rootCategoryId"] = 2424,
 ["name"] = "Minor Rejuvenation Potion",
 ["itemString"] = "i:2456",
+},
+["c:9059"] = {
+["mats"] = {
+["i:2318"] = 2,
+["i:2320"] = 3,
+},
+["itemString"] = "i:7277",
+["profession"] = "Leatherworking",
+["numResult"] = 1,
+["rootCategoryId"] = 2432,
+["name"] = "Handstitched Leather Bracers",
+["players"] = {
+["Drill Braden"] = {
+["maxRecipeQuality"] = 1,
+},
+},
 },
 ["c:11472"] = {
 ["mats"] = {
@@ -7415,34 +7479,19 @@ TradeSkillMasterDB = {
 ["name"] = "Elixir of Greater Strength",
 ["numResult"] = 1,
 },
-["c:9059"] = {
+["c:11451"] = {
 ["mats"] = {
-["i:2318"] = 2,
-["i:2320"] = 3,
+["i:8925"] = 1,
+["i:3821"] = 1,
+["i:4625"] = 1,
 },
-["itemString"] = "i:7277",
-["profession"] = "Leatherworking",
+["itemString"] = "i:8956",
+["profession"] = "Alchemy",
 ["numResult"] = 1,
-["rootCategoryId"] = 2432,
-["name"] = "Handstitched Leather Bracers",
+["rootCategoryId"] = 2424,
+["name"] = "Oil of Immolation",
 ["players"] = {
-["Drill Braden"] = {
-["maxRecipeQuality"] = 1,
-},
-},
-},
-["c:2402"] = {
-["mats"] = {
-["i:2997"] = 1,
-["i:2321"] = 1,
-},
-["itemString"] = "i:2584",
-["profession"] = "Tailoring",
-["numResult"] = 1,
-["rootCategoryId"] = 2435,
-["name"] = "Woolen Cape",
-["players"] = {
-["Ill Braden"] = {
+["Will Braden"] = {
 ["maxRecipeQuality"] = 1,
 },
 },
@@ -7464,6 +7513,23 @@ TradeSkillMasterDB = {
 ["name"] = "Great Rage Potion",
 ["itemString"] = "i:5633",
 },
+["c:11450"] = {
+["mats"] = {
+["i:3372"] = 1,
+["i:3355"] = 1,
+["i:3821"] = 1,
+},
+["itemString"] = "i:8951",
+["profession"] = "Alchemy",
+["numResult"] = 1,
+["rootCategoryId"] = 2424,
+["name"] = "Elixir of Defense",
+["players"] = {
+["Will Braden"] = {
+["maxRecipeQuality"] = 1,
+},
+},
+},
 ["c:3848"] = {
 ["mats"] = {
 ["i:2997"] = 3,
@@ -7479,22 +7545,6 @@ TradeSkillMasterDB = {
 ["maxRecipeQuality"] = 1,
 },
 },
-},
-["c:7836"] = {
-["mats"] = {
-["i:3371"] = 1,
-["i:6358"] = 2,
-},
-["numResult"] = 1,
-["profession"] = "Alchemy",
-["players"] = {
-["Will Braden"] = {
-["maxRecipeQuality"] = 1,
-},
-},
-["rootCategoryId"] = 2424,
-["name"] = "Blackmouth Oil",
-["itemString"] = "i:6370",
 },
 ["c:7258"] = {
 ["mats"] = {
@@ -7513,6 +7563,23 @@ TradeSkillMasterDB = {
 ["name"] = "Frost Protection Potion",
 ["itemString"] = "i:6050",
 },
+["c:2329"] = {
+["mats"] = {
+["i:3371"] = 1,
+["i:2449"] = 1,
+["i:765"] = 1,
+},
+["numResult"] = 1,
+["profession"] = "Alchemy",
+["players"] = {
+["Will Braden"] = {
+["maxRecipeQuality"] = 1,
+},
+},
+["rootCategoryId"] = 2424,
+["name"] = "Elixir of Minor Strength",
+["itemString"] = "i:2454",
+},
 ["c:3863"] = {
 ["mats"] = {
 ["i:4337"] = 2,
@@ -7530,22 +7597,21 @@ TradeSkillMasterDB = {
 },
 },
 },
-["c:2329"] = {
+["c:3763"] = {
 ["mats"] = {
-["i:3371"] = 1,
-["i:2449"] = 1,
-["i:765"] = 1,
+["i:2318"] = 6,
+["i:2320"] = 2,
 },
+["itemString"] = "i:4246",
+["profession"] = "Leatherworking",
 ["numResult"] = 1,
-["profession"] = "Alchemy",
+["rootCategoryId"] = 2432,
+["name"] = "Fine Leather Belt",
 ["players"] = {
-["Will Braden"] = {
+["Drill Braden"] = {
 ["maxRecipeQuality"] = 1,
 },
 },
-["rootCategoryId"] = 2424,
-["name"] = "Elixir of Minor Strength",
-["itemString"] = "i:2454",
 },
 ["c:8760"] = {
 ["mats"] = {
@@ -7581,21 +7647,21 @@ TradeSkillMasterDB = {
 },
 },
 },
-["c:3763"] = {
+["c:7836"] = {
 ["mats"] = {
-["i:2318"] = 6,
-["i:2320"] = 2,
+["i:3371"] = 1,
+["i:6358"] = 2,
 },
-["itemString"] = "i:4246",
-["profession"] = "Leatherworking",
 ["numResult"] = 1,
-["rootCategoryId"] = 2432,
-["name"] = "Fine Leather Belt",
+["profession"] = "Alchemy",
 ["players"] = {
-["Drill Braden"] = {
+["Will Braden"] = {
 ["maxRecipeQuality"] = 1,
 },
 },
+["rootCategoryId"] = 2424,
+["name"] = "Blackmouth Oil",
+["itemString"] = "i:6370",
 },
 ["c:7624"] = {
 ["mats"] = {
@@ -7614,21 +7680,22 @@ TradeSkillMasterDB = {
 },
 },
 },
-["c:12044"] = {
+["c:1251744"] = {
 ["mats"] = {
-["i:2320"] = 1,
-["i:2996"] = 1,
+["i:8925"] = 1,
+["i:8831"] = 1,
+["i:8836"] = 2,
 },
-["itemString"] = "i:10045",
-["profession"] = "Tailoring",
 ["numResult"] = 1,
-["rootCategoryId"] = 2435,
-["name"] = "Simple Linen Pants",
+["profession"] = "Alchemy",
 ["players"] = {
-["Ill Braden"] = {
+["Will Braden"] = {
 ["maxRecipeQuality"] = 1,
 },
 },
+["rootCategoryId"] = 2424,
+["name"] = "Greater Mender's Potion",
+["itemString"] = "i:250947",
 },
 ["c:3170"] = {
 ["mats"] = {
@@ -7647,39 +7714,37 @@ TradeSkillMasterDB = {
 ["name"] = "Minor Troll's Blood Elixir",
 ["itemString"] = "i:3382",
 },
-["c:1251744"] = {
-["mats"] = {
-["i:8925"] = 1,
-["i:8831"] = 1,
-["i:8836"] = 2,
-},
-["numResult"] = 1,
-["profession"] = "Alchemy",
-["players"] = {
-["Will Braden"] = {
-["maxRecipeQuality"] = 1,
-},
-},
-["rootCategoryId"] = 2424,
-["name"] = "Greater Mender's Potion",
-["itemString"] = "i:250947",
-},
 ["c:2547"] = {
 ["mats"] = {
 ["i:1081"] = 1,
 ["i:1080"] = 1,
 },
+["numResult"] = 1,
+["profession"] = "Cooking",
 ["players"] = {
 ["Will Braden"] = {
 ["maxRecipeQuality"] = 1,
 },
 },
-["itemString"] = "i:1082",
-["profession"] = "Cooking",
-["name"] = "Redridge Goulash",
-["hasCD"] = false,
 ["rootCategoryId"] = 2426,
+["name"] = "Redridge Goulash",
+["itemString"] = "i:1082",
+},
+["c:12044"] = {
+["mats"] = {
+["i:2320"] = 1,
+["i:2996"] = 1,
+},
+["itemString"] = "i:10045",
+["profession"] = "Tailoring",
 ["numResult"] = 1,
+["rootCategoryId"] = 2435,
+["name"] = "Simple Linen Pants",
+["players"] = {
+["Ill Braden"] = {
+["maxRecipeQuality"] = 1,
+},
+},
 },
 ["c:1251753"] = {
 ["mats"] = {
@@ -7765,19 +7830,18 @@ TradeSkillMasterDB = {
 },
 },
 },
-["c:11450"] = {
+["c:2402"] = {
 ["mats"] = {
-["i:3372"] = 1,
-["i:3355"] = 1,
-["i:3821"] = 1,
+["i:2997"] = 1,
+["i:2321"] = 1,
 },
-["itemString"] = "i:8951",
-["profession"] = "Alchemy",
+["itemString"] = "i:2584",
+["profession"] = "Tailoring",
 ["numResult"] = 1,
-["rootCategoryId"] = 2424,
-["name"] = "Elixir of Defense",
+["rootCategoryId"] = 2435,
+["name"] = "Woolen Cape",
 ["players"] = {
-["Will Braden"] = {
+["Ill Braden"] = {
 ["maxRecipeQuality"] = 1,
 },
 },
@@ -7812,23 +7876,6 @@ TradeSkillMasterDB = {
 },
 },
 },
-["c:11451"] = {
-["mats"] = {
-["i:8925"] = 1,
-["i:3821"] = 1,
-["i:4625"] = 1,
-},
-["itemString"] = "i:8956",
-["profession"] = "Alchemy",
-["numResult"] = 1,
-["rootCategoryId"] = 2424,
-["name"] = "Oil of Immolation",
-["players"] = {
-["Will Braden"] = {
-["maxRecipeQuality"] = 1,
-},
-},
-},
 ["c:7126"] = {
 ["mats"] = {
 ["i:2318"] = 3,
@@ -7844,6 +7891,23 @@ TradeSkillMasterDB = {
 ["maxRecipeQuality"] = 1,
 },
 },
+},
+["c:22808"] = {
+["mats"] = {
+["i:8925"] = 1,
+["i:7972"] = 1,
+["i:8831"] = 2,
+},
+["numResult"] = 1,
+["profession"] = "Alchemy",
+["players"] = {
+["Will Braden"] = {
+["maxRecipeQuality"] = 1,
+},
+},
+["rootCategoryId"] = 2424,
+["name"] = "Draught of Greater Water Breathing",
+["itemString"] = "i:18294",
 },
 ["c:7259"] = {
 ["mats"] = {
@@ -8010,6 +8074,22 @@ TradeSkillMasterDB = {
 },
 },
 },
+["c:25704"] = {
+["mats"] = {
+["i:21071"] = 1,
+["i:2678"] = 1,
+},
+["numResult"] = 1,
+["profession"] = "Cooking",
+["players"] = {
+["Will Braden"] = {
+["maxRecipeQuality"] = 1,
+},
+},
+["rootCategoryId"] = 2426,
+["name"] = "Smoked Sagefish",
+["itemString"] = "i:21072",
+},
 ["c:11467"] = {
 ["mats"] = {
 ["i:8925"] = 1,
@@ -8026,23 +8106,6 @@ TradeSkillMasterDB = {
 ["maxRecipeQuality"] = 1,
 },
 },
-},
-["c:3176"] = {
-["mats"] = {
-["i:2453"] = 2,
-["i:3372"] = 1,
-["i:2450"] = 2,
-},
-["numResult"] = 1,
-["profession"] = "Alchemy",
-["players"] = {
-["Will Braden"] = {
-["maxRecipeQuality"] = 1,
-},
-},
-["rootCategoryId"] = 2424,
-["name"] = "Lesser Troll's Blood Elixir",
-["itemString"] = "i:3388",
 },
 ["c:7623"] = {
 ["mats"] = {
@@ -9246,8 +9309,8 @@ TradeSkillMasterDB = {
 ["Heavy Leatheri:423464235"] = 1795222705,
 ["Dreamfoili:13463271432"] = 1795206771,
 ["Ghost Mushroomi:884563995"] = 1795625570,
-["Heart of Firei:70771545601"] = 1795829620,
 ["Waylaid Crate: Journeyman Herbsi:2486862458888"] = 1795356801,
+["Mystery Meati:120372297"] = 1795717985,
 ["Wild Steelbloomi:33556158"] = 1795625579,
 ["Iron Orei:277263292"] = 1795928954,
 ["Gromsbloodi:8846162295"] = 1795462543,
@@ -9262,7 +9325,7 @@ TradeSkillMasterDB = {
 ["Green Hills of Stranglethorn - Page 27i:27512425"] = 1796689622,
 ["Mageweave Clothi:43384515"] = 1795451555,
 ["Solid Stonei:79121199"] = 1795971118,
-["Mystery Meati:120372297"] = 1795717985,
+["Heart of Firei:70771545601"] = 1795829620,
 ["Medium Leatheri:231940093"] = 1795027558,
 ["Kingsbloodi:335641165"] = 1795221731,
 ["Medium Leatheri:23191693"] = 1794360447,
@@ -12973,14 +13036,14 @@ TradeSkillMasterDB = {
 ["i:9178"] = "GogoTSM Forever`Bank`Valuables`Books`Books - Shaman",
 ["i:15410"] = "GogoTSM Forever`Trade Goods`Leather`Leather - Premium",
 ["i:19931"] = "GogoTSM Forever`Consumable Items`- Raiding Supplies`Raid - Zul'Gurub",
-["i:9037"] = "GogoTSM Forever`Bank`Valuables`Books`Books - Shaman",
+["i:15779"] = "GogoTSM Forever`Professions & Skills`Leatherworking`Leatherworking - Patterns",
 ["i:15735"] = "GogoTSM Forever`Professions & Skills`Leatherworking`Leatherworking - Patterns",
 ["i:20452"] = "GogoTSM Forever`Consumable Items`- Raiding Supplies`Raiding Supplies - Strength",
 ["i:254684"] = "GogoTSM Forever`Professions & Skills`Tailoring`Tailoring - Patterns",
 ["i:2408"] = "GogoTSM Forever`Professions & Skills`Leatherworking`Leatherworking - Patterns",
 ["i:18787"] = "GogoTSM Forever`Bank`Valuables`Mounts",
 ["i:3667"] = "GogoTSM Forever`Trade Goods`Meat",
-["i:15779"] = "GogoTSM Forever`Professions & Skills`Leatherworking`Leatherworking - Patterns",
+["i:148"] = "GogoTSM Forever`Bank`Equipment`1 - Common",
 ["i:11174"] = "GogoTSM Forever`Trade Goods`Enchanting Materials`Enchanting Materials - Premium",
 ["i:2748"] = "GogoTSM Forever`Bank`Quest & Reputation`Quest & Reputation - Premium",
 ["i:15726"] = "GogoTSM Forever`Professions & Skills`Leatherworking`Leatherworking - Patterns",
@@ -13049,9 +13112,9 @@ TradeSkillMasterDB = {
 ["i:15751"] = "GogoTSM Forever`Professions & Skills`Leatherworking`Leatherworking - Patterns",
 ["i:16248"] = "GogoTSM Forever`Professions & Skills`Enchanting`Enchanting - Formulas",
 ["i:16110"] = "GogoTSM Forever`Professions & Skills`Cooking`Cooking - Recipes",
-["i:250932"] = "GogoTSM Forever`Consumable Items`Level : 01-14",
+["i:16052"] = "GogoTSM Forever`Professions & Skills`Engineering`Engineering - Schematics",
 ["i:250936"] = "GogoTSM Forever`Consumable Items`Level : 45-54",
-["i:274030"] = "GogoTSM Forever`Trade Goods`Enchanting Materials`Enchanting Materials - Premium",
+["i:250932"] = "GogoTSM Forever`Consumable Items`Level : 01-14",
 ["i:15047"] = "GogoTSM Forever`Bank`Equipment`3 - Rare",
 ["i:4211"] = "GogoTSM Forever`Bank`Valuables`Books`Books - Warlock",
 ["i:9296"] = "GogoTSM Forever`Professions & Skills`Alchemy`Alchemy - Recipes",
@@ -13105,10 +13168,10 @@ TradeSkillMasterDB = {
 ["i:277496"] = "GogoTSM Forever`Consumable Items`- Reagents`Class - Mage",
 ["i:19820"] = "GogoTSM Forever`Consumable Items`- Reagents`Class - Priest",
 ["i:3174"] = "GogoTSM Forever`Trade Goods`Meat",
-["i:13949"] = "GogoTSM Forever`Professions & Skills`Cooking`Cooking - Recipes",
-["i:5129"] = "GogoTSM Forever`Bank`Valuables`Books`Books - Rogue",
-["i:273550"] = "GogoTSM Forever`Professions & Skills`Enchanting",
 ["i:9170"] = "GogoTSM Forever`Bank`Valuables`Books`Books - Shaman",
+["i:5129"] = "GogoTSM Forever`Bank`Valuables`Books`Books - Rogue",
+["i:4360"] = "GogoTSM Forever`Trade Goods`Explosives",
+["i:13949"] = "GogoTSM Forever`Professions & Skills`Cooking`Cooking - Recipes",
 ["i:22757"] = "GogoTSM Forever`Bank`Equipment`3 - Rare",
 ["i:4296"] = "GogoTSM Forever`Professions & Skills`Leatherworking`Leatherworking - Patterns",
 ["i:1029"] = "GogoTSM Forever`Bank`Valuables`Books`Books - Shaman",
@@ -13119,7 +13182,7 @@ TradeSkillMasterDB = {
 ["i:12695"] = "GogoTSM Forever`Professions & Skills`Blacksmithing`Blacksmithing - Plans",
 ["i:6316"] = "GogoTSM Forever`Consumable Items`Level : 01-14",
 ["i:13317"] = "GogoTSM Forever`Bank`Valuables`Mounts",
-["i:251759"] = "GogoTSM Forever`Professions & Skills`Blacksmithing`Blacksmithing - Plans",
+["i:20878"] = "GogoTSM Forever`Bank`Quest & Reputation`Quest & Reputation - Premium",
 ["i:252032"] = "GogoTSM Forever`Consumable Items`Level : 01-14",
 ["i:275724"] = "GogoTSM Forever`Trade Goods`Enchanting Materials`Enchanting Materials - Premium",
 ["i:19149"] = "GogoTSM Forever`Bank`Equipment`4 - Epic",
@@ -13226,13 +13289,13 @@ TradeSkillMasterDB = {
 ["i:9000"] = "GogoTSM Forever`Bank`Valuables`Books`Books - Priest",
 ["i:6136"] = "GogoTSM Forever`Bank`Equipment`1 - Common",
 ["i:252939"] = "GogoTSM Forever`Professions & Skills`Leatherworking`Leatherworking - Patterns",
-["i:5714"] = "GogoTSM Forever`Bank`Valuables`Books`Books - Shaman",
+["i:250945"] = "GogoTSM Forever`Consumable Items`Level : 15-24",
 ["i:250983"] = "GogoTSM Forever`Professions & Skills`Alchemy`Alchemy - Recipes",
 ["i:273588"] = "GogoTSM Forever`Professions & Skills`Enchanting",
 ["i:2592"] = "GogoTSM Forever`Trade Goods`Cloth",
 ["i:21820"] = "GogoTSM Forever`Bank`Valuables`Novelty",
 ["i:6362"] = "GogoTSM Forever`Trade Goods`Meat",
-["i:250945"] = "GogoTSM Forever`Consumable Items`Level : 15-24",
+["i:1243"] = "GogoTSM Forever`Bank`Valuables`Books`Books - Warlock",
 ["i:4056"] = "GogoTSM Forever`Bank`Quest & Reputation",
 ["i:9276"] = "GogoTSM Forever`Bank`Quest & Reputation",
 ["i:4274"] = "GogoTSM Forever`Bank`Valuables`Books`Books - Priest",
@@ -13362,9 +13425,9 @@ TradeSkillMasterDB = {
 ["i:8916"] = "GogoTSM Forever`Bank`Valuables`Books`Books - Paladin",
 ["i:289296"] = "GogoTSM Forever`Bank`Equipment`4 - Epic",
 ["i:2863"] = "GogoTSM Forever`Consumable Items`Level : 01-14",
-["i:273102"] = "GogoTSM Forever`Professions & Skills`Cooking`Cooking - Recipes",
+["i:3172"] = "GogoTSM Forever`Trade Goods`Meat",
 ["i:273628"] = "GogoTSM Forever`Professions & Skills`Enchanting",
-["i:264080"] = "GogoTSM Forever`Consumable Items`Level : 01-14",
+["i:273102"] = "GogoTSM Forever`Professions & Skills`Cooking`Cooking - Recipes",
 ["i:16202"] = "GogoTSM Forever`Trade Goods`Enchanting Materials`Enchanting Materials - Premium",
 ["i:264155"] = "GogoTSM Forever`Consumable Items`Level : 01-14",
 ["i:10920"] = "GogoTSM Forever`Consumable Items`- Reagents`Class - Rogue",
@@ -13440,13 +13503,13 @@ TradeSkillMasterDB = {
 ["i:21228"] = "GogoTSM Forever`Bank`Openable",
 ["i:16252"] = "GogoTSM Forever`Professions & Skills`Enchanting`Enchanting - Formulas",
 ["i:12794"] = "GogoTSM Forever`Bank`Equipment`3 - Rare",
-["i:264131"] = "GogoTSM Forever`Consumable Items`Level : 01-14",
+["i:5153"] = "GogoTSM Forever`Bank`Valuables`Books`Books - Druid",
 ["i:12206"] = "GogoTSM Forever`Trade Goods`Meat",
-["i:12210"] = "GogoTSM Forever`Consumable Items`Level : 25-34",
+["i:264131"] = "GogoTSM Forever`Consumable Items`Level : 01-14",
 ["i:7082"] = "GogoTSM Forever`Professions & Skills`Alchemy",
 ["i:227910"] = "GogoTSM Forever`Professions & Skills`Leatherworking`Leatherworking - Patterns",
 ["i:228114"] = "GogoTSM Forever`Professions & Skills`Blacksmithing`Blacksmithing - Plans",
-["i:8968"] = "GogoTSM Forever`Bank`Valuables`Books`Books - Priest",
+["i:5773"] = "GogoTSM Forever`Professions & Skills`Tailoring`Tailoring - Patterns",
 ["i:6888"] = "GogoTSM Forever`Consumable Items`Level : 01-14",
 ["i:22291"] = "GogoTSM Forever`Bank`Valuables`Novelty",
 ["i:1004"] = "GogoTSM Forever`Bank`Valuables`Books`Books - Mage",
@@ -13482,9 +13545,9 @@ TradeSkillMasterDB = {
 ["i:253886"] = "GogoTSM Forever`Professions & Skills`Tailoring`Tailoring - Patterns",
 ["i:5785"] = "GogoTSM Forever`Trade Goods`Leather",
 ["i:18413"] = "GogoTSM Forever`Bank`Equipment`3 - Rare",
-["i:13942"] = "GogoTSM Forever`Professions & Skills`Cooking`Cooking - Recipes",
+["i:11903"] = "GogoTSM Forever`Bank`Valuables`Companions",
 ["i:264024"] = "GogoTSM Forever`Consumable Items`Level : 01-14",
-["i:273541"] = "GogoTSM Forever`Professions & Skills`Enchanting",
+["i:13942"] = "GogoTSM Forever`Professions & Skills`Cooking`Cooking - Recipes",
 ["i:5223"] = "GogoTSM Forever`Consumable Items`- Conjured Items",
 ["i:252783"] = "GogoTSM Forever`Professions & Skills`Leatherworking`Leatherworking - Patterns",
 ["i:10325"] = "GogoTSM Forever`Professions & Skills`Tailoring`Tailoring - Patterns",
@@ -13521,13 +13584,13 @@ TradeSkillMasterDB = {
 ["i:1712"] = "GogoTSM Forever`Consumable Items`Level : 15-24",
 ["i:21277"] = "GogoTSM Forever`Bank`Valuables`Companions",
 ["i:272016"] = "GogoTSM Forever`Bank`Valuables`Novelty",
-["i:13328"] = "GogoTSM Forever`Bank`Valuables`Mounts",
+["i:6529"] = "GogoTSM Forever`Professions & Skills`Fishing`Fishing - Lures",
 ["i:9031"] = "GogoTSM Forever`Bank`Valuables`Books`Books - Priest",
 ["i:5726"] = "GogoTSM Forever`Bank`Valuables`Books`Books - Warlock",
 ["i:10050"] = "GogoTSM Forever`Bank`Valuables`Containers",
 ["i:3682"] = "GogoTSM Forever`Professions & Skills`Cooking`Cooking - Recipes",
 ["i:5657"] = "GogoTSM Forever`Bank`Valuables`Books`Books - Rogue",
-["i:6529"] = "GogoTSM Forever`Professions & Skills`Fishing`Fishing - Lures",
+["i:1034"] = "GogoTSM Forever`Bank`Valuables`Books`Books - Shaman",
 ["i:3745"] = "GogoTSM Forever`Bank`Quest & Reputation",
 ["i:9139"] = "GogoTSM Forever`Bank`Valuables`Books`Books - Shaman",
 ["i:1108"] = "GogoTSM Forever`Bank`Valuables`Books`Books - Priest",
@@ -13546,7 +13609,7 @@ TradeSkillMasterDB = {
 ["i:247241"] = "GogoTSM Forever`Consumable Items`Potions of Healing",
 ["i:9298"] = "GogoTSM Forever`Professions & Skills`Alchemy`Alchemy - Recipes",
 ["i:5013"] = "GogoTSM Forever`Consumable Items`Level : 01-14",
-["i:20436"] = "GogoTSM Forever`Bank`Quest & Reputation",
+["i:250949"] = "GogoTSM Forever`Consumable Items`Level : 55-60",
 ["i:4623"] = "GogoTSM Forever`Consumable Items`Level : 25-34",
 ["i:804"] = "GogoTSM Forever`Bank`Valuables`Containers",
 ["i:207631"] = "GogoTSM Forever`Consumable Items`- Reagents`Class - Hunter",
@@ -13684,8 +13747,8 @@ TradeSkillMasterDB = {
 ["i:279253"] = "GogoTSM Forever`Bank`Equipment`4 - Epic",
 ["i:22728"] = "GogoTSM Forever`Trade Goods`Devices`Devices - Premium",
 ["i:227902"] = "GogoTSM Forever`Professions & Skills`Leatherworking`Leatherworking - Patterns",
-["i:250949"] = "GogoTSM Forever`Consumable Items`Level : 55-60",
 ["i:2730"] = "GogoTSM Forever`Bank`Quest & Reputation`Quest & Reputation - Premium",
+["i:20436"] = "GogoTSM Forever`Bank`Quest & Reputation",
 ["i:273529"] = "GogoTSM Forever`Professions & Skills`Enchanting",
 ["i:2680"] = "GogoTSM Forever`Consumable Items`Level : 01-14",
 ["i:228227"] = "GogoTSM Forever`Bank`Quest & Reputation`Quest & Reputation - Premium",
@@ -13697,7 +13760,7 @@ TradeSkillMasterDB = {
 ["i:254130"] = "GogoTSM Forever`Professions & Skills`Tailoring`Tailoring - Patterns",
 ["i:8877"] = "GogoTSM Forever`Bank`Valuables`Books`Books - Mage",
 ["i:5823"] = "GogoTSM Forever`Consumable Items`Level : 01-14",
-["i:1034"] = "GogoTSM Forever`Bank`Valuables`Books`Books - Shaman",
+["i:13328"] = "GogoTSM Forever`Bank`Valuables`Mounts",
 ["i:17969"] = "GogoTSM Forever`Bank`Openable",
 ["i:1033"] = "GogoTSM Forever`Bank`Valuables`Books`Books - Shaman",
 ["i:5402"] = "GogoTSM Forever`Bank`Quest & Reputation",
@@ -13716,7 +13779,7 @@ TradeSkillMasterDB = {
 ["i:2290"] = "GogoTSM Forever`Consumable Items`Level : 15-24",
 ["i:248823"] = "GogoTSM Forever`Trade Goods`Herbs",
 ["i:4378"] = "GogoTSM Forever`Trade Goods`Explosives",
-["i:11903"] = "GogoTSM Forever`Bank`Valuables`Companions",
+["i:273541"] = "GogoTSM Forever`Professions & Skills`Enchanting",
 ["i:268879"] = "GogoTSM Forever`Bank`Valuables`Novelty",
 ["i:253948"] = "GogoTSM Forever`Professions & Skills`Tailoring`Tailoring - Patterns",
 ["i:13491"] = "GogoTSM Forever`Professions & Skills`Alchemy`Alchemy - Recipes",
@@ -13739,9 +13802,9 @@ TradeSkillMasterDB = {
 ["i:20555"] = "GogoTSM Forever`Professions & Skills`Blacksmithing`Blacksmithing - Plans",
 ["i:269902"] = "GogoTSM Forever`Trade Goods`Devices`Devices - Premium",
 ["i:250389"] = "GogoTSM Forever`Professions & Skills`Alchemy`Alchemy - Recipes",
-["i:5773"] = "GogoTSM Forever`Professions & Skills`Tailoring`Tailoring - Patterns",
 ["i:18658"] = "GogoTSM Forever`Professions & Skills`Engineering`Engineering - Schematics",
-["i:5153"] = "GogoTSM Forever`Bank`Valuables`Books`Books - Druid",
+["i:8968"] = "GogoTSM Forever`Bank`Valuables`Books`Books - Priest",
+["i:12210"] = "GogoTSM Forever`Consumable Items`Level : 25-34",
 ["i:2927"] = "GogoTSM Forever`Consumable Items`Level : 01-14",
 ["i:4364"] = "GogoTSM Forever`Trade Goods`Parts",
 ["i:241650"] = "GogoTSM Forever`Consumable Items`Potions of Healing",
@@ -13785,7 +13848,7 @@ TradeSkillMasterDB = {
 ["i:248549"] = "GogoTSM Forever`Bank`Valuables`Novelty",
 ["i:275892"] = "GogoTSM Forever`Bank`Valuables`Novelty",
 ["i:21031"] = "GogoTSM Forever`Consumable Items`Level : 45-54",
-["i:3172"] = "GogoTSM Forever`Trade Goods`Meat",
+["i:264080"] = "GogoTSM Forever`Consumable Items`Level : 01-14",
 ["i:8805"] = "GogoTSM Forever`Bank`Valuables`Books`Books - Mage",
 ["i:8985"] = "GogoTSM Forever`Consumable Items`- Reagents`Class - Rogue",
 ["i:275824"] = "GogoTSM Forever`Bank`Equipment`3 - Rare",
@@ -13865,7 +13928,7 @@ TradeSkillMasterDB = {
 ["i:250076"] = "GogoTSM Forever`Consumable Items`Level : 35-44",
 ["i:250074"] = "GogoTSM Forever`Consumable Items`Level : 25-34",
 ["i:12643"] = "GogoTSM Forever`Consumable Items`- Quest Objective Consumables",
-["i:1243"] = "GogoTSM Forever`Bank`Valuables`Books`Books - Warlock",
+["i:5714"] = "GogoTSM Forever`Bank`Valuables`Books`Books - Shaman",
 ["i:252814"] = "GogoTSM Forever`Professions & Skills`Leatherworking`Leatherworking - Patterns",
 ["i:264228"] = "GogoTSM Forever`Professions & Skills`Engineering`Engineering - Schematics",
 ["i:289560"] = "GogoTSM Forever`Professions & Skills`Enchanting`Enchanting - Formulas",
@@ -13925,13 +13988,13 @@ TradeSkillMasterDB = {
 ["i:8975"] = "GogoTSM Forever`Bank`Valuables`Books`Books - Priest",
 ["i:273512"] = "GogoTSM Forever`Professions & Skills`Enchanting",
 ["i:10393"] = "GogoTSM Forever`Bank`Valuables`Companions",
-["i:20878"] = "GogoTSM Forever`Bank`Quest & Reputation`Quest & Reputation - Premium",
 ["i:4544"] = "GogoTSM Forever`Consumable Items`Level : 25-34",
+["i:251759"] = "GogoTSM Forever`Professions & Skills`Blacksmithing`Blacksmithing - Plans",
 ["i:13851"] = "GogoTSM Forever`Consumable Items`Level : 25-34",
 ["i:250354"] = "GogoTSM Forever`Consumable Items`Level : 45-54",
 ["i:9081"] = "GogoTSM Forever`Bank`Valuables`Books`Books - Shaman",
 ["i:11109"] = "GogoTSM Forever`Consumable Items`Level : 01-14",
-["i:4360"] = "GogoTSM Forever`Trade Goods`Explosives",
+["i:273550"] = "GogoTSM Forever`Professions & Skills`Enchanting",
 ["i:217280"] = "GogoTSM Forever`Professions & Skills`Blacksmithing`Blacksmithing - Plans",
 ["i:13466"] = "GogoTSM Forever`Trade Goods`Herbs",
 ["i:13930"] = "GogoTSM Forever`Consumable Items`Level : 35-44",
@@ -13961,7 +14024,7 @@ TradeSkillMasterDB = {
 ["i:9064"] = "GogoTSM Forever`Bank`Valuables`Books`Books - Shaman",
 ["i:15732"] = "GogoTSM Forever`Professions & Skills`Leatherworking`Leatherworking - Patterns",
 ["i:273535"] = "GogoTSM Forever`Professions & Skills`Enchanting",
-["i:16052"] = "GogoTSM Forever`Professions & Skills`Engineering`Engineering - Schematics",
+["i:274030"] = "GogoTSM Forever`Trade Goods`Enchanting Materials`Enchanting Materials - Premium",
 ["i:2579"] = "GogoTSM Forever`Bank`Equipment`1 - Common",
 ["i:289559"] = "GogoTSM Forever`Professions & Skills`Enchanting",
 ["i:250335"] = "GogoTSM Forever`Consumable Items`Level : 55-60",
@@ -14002,7 +14065,7 @@ TradeSkillMasterDB = {
 ["i:9367"] = "GogoTSM Forever`Professions & Skills`Blacksmithing`Blacksmithing - Plans",
 ["i:22198"] = "GogoTSM Forever`Bank`Equipment`4 - Epic",
 ["i:10608"] = "GogoTSM Forever`Professions & Skills`Engineering`Engineering - Schematics",
-["i:148"] = "GogoTSM Forever`Bank`Equipment`1 - Common",
+["i:9037"] = "GogoTSM Forever`Bank`Valuables`Books`Books - Shaman",
 ["i:6949"] = "GogoTSM Forever`Consumable Items`- Reagents`Class - Rogue",
 ["i:260796"] = "GogoTSM Forever`Trade Goods`Parts",
 ["i:275609"] = "GogoTSM Forever`Bank`Equipment`3 - Rare",
@@ -14711,12 +14774,12 @@ TradeSkillMasterDB = {
 ["i:4540"] = 5,
 ["i:11285"] = 5,
 ["i:10290"] = 2500,
-["i:44499"] = 30000000,
+["i:44855"] = 25,
 ["i:4400"] = 2000,
 ["i:46784"] = 25,
-["i:4470"] = 35,
+["i:44499"] = 30000000,
 ["i:11284"] = 5,
-["i:44855"] = 25,
+["i:4470"] = 35,
 ["i:2946"] = 270,
 ["i:67319"] = 328990,
 ["i:58265"] = 20000,
@@ -15053,9 +15116,9 @@ TradeSkillMasterDB = {
 ["g@coreOptions@globalOperations"] = 102,
 ["g@auctionUIContext@auctioningAuctionScrollingTable"] = 149,
 ["f@internalData@guildGoldLog"] = 102,
+["s@internalData@goldLog"] = 102,
 ["s@internalData@money"] = 102,
 ["s@internalData@mailQuantity"] = 102,
-["s@internalData@goldLog"] = 102,
 ["g@auctionUIContext@auctioningBagScrollingTable"] = 142,
 ["g@taskListUIContext@isOpen"] = 102,
 ["c@bankingUIContext@warehousingGroupTree"] = 102,
@@ -15202,9 +15265,9 @@ TradeSkillMasterDB = {
 },
 ["collapsed"] = {
 ["GogoTSM Forever`Trade Goods"] = true,
+["GogoTSM Forever`Consumable Items`- Reagents"] = true,
 ["GogoTSM Forever`Professions & Skills"] = true,
 ["GogoTSM Forever`Consumable Items`- Raiding Supplies"] = true,
-["GogoTSM Forever`Consumable Items`- Reagents"] = true,
 },
 },
 ["r@PvP@internalData@csvIncome"] = "type,amount,otherPlayer,player,time\nMoney Transfer,5500000,Send Funds,Will Braden,1796248625\nMoney Transfer,50000,Send Funds,Drill Braden,1796695172\nMoney Transfer,300000,Will Braden,Send Funds,1795358958\nMoney Transfer,20000,Send Funds,Ill Braden,1796252986\nMoney Transfer,5000,Kill Braden,Drill Braden,1795093161\nMoney Transfer,5000,Kill Braden,Ill Braden,1795093157\nMoney Transfer,600,Send Funds,Kill Braden,1794942764",
@@ -15259,17 +15322,17 @@ TradeSkillMasterDB = {
 ["Woolen Reagent Bagi:253667148800"] = 1796741743,
 ["Small Silk Packi:424512136"] = 1796331812,
 ["Green Silk Packi:576416268"] = 1796351540,
-["Small Silk Packi:424542136"] = 1796331547,
-["Greater Astral Essencei:1108212899"] = 1796741657,
+["Greater Astral Essencei:1108242899"] = 1796741453,
+["Greater Astral Essencei:1108232899"] = 1796741623,
 ["Vision Dusti:1113719690"] = 1796741408,
 ["Lesser Astral Essencei:109981816"] = 1796741464,
 ["Greater Astral Essencei:1108252899"] = 1796741422,
 ["Linen Reagent Bagi:25366413520"] = 1795094351,
-["Greater Astral Essencei:1108232899"] = 1796741623,
+["Greater Astral Essencei:1108212899"] = 1796741657,
 ["Small Brilliant Shardi:1434318776"] = 1796741732,
 ["Iron Bucklei:70714325"] = 1796690503,
 ["Soul Dusti:1108322524"] = 1796741732,
-["Greater Astral Essencei:1108242899"] = 1796741453,
+["Small Silk Packi:424542136"] = 1796331547,
 ["Illusion Dusti:1620421633"] = 1796741732,
 ["Dream Dusti:1117671896"] = 1796741732,
 ["Green Silk Packi:576416200"] = 1796351544,
@@ -15301,10 +15364,10 @@ TradeSkillMasterDB = {
 ["i:286205"] = 4,
 },
 ["s@Ill Braden - Alliance - PvP@internalData@auctionQuantity"] = {
-["i:11176"] = 7,
-["i:14343"] = 1,
-["i:16204"] = 2,
 ["i:11083"] = 22,
+["i:11176"] = 7,
+["i:16204"] = 2,
+["i:14343"] = 1,
 },
 ["c@Will Braden - PvP@vendoringUIContext@groupTree"] = {
 ["collapsed"] = {
