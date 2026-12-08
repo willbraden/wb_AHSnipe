@@ -791,8 +791,10 @@ def main(argv=None):
 
 
 def read_names(*paths):
-    """Item names from wb_AHSnipe's log and wb_Trader's saved names."""
-    out = {}
+    """Item names from wb_AHSnipe's log, wb_Trader's saved names and TSM's mail tables
+    (TradeSkillMaster.lua, PC only). TSM's names only fill ids the addons don't name."""
+    import import_v1  # here, not at the top: import_v1 is a tool of its own
+    out, tsm = {}, {}
     for path in paths:
         if not path or not os.path.exists(path):
             continue
@@ -802,6 +804,11 @@ def read_names(*paths):
                 out.update({int(k): v for k, v in t.items()})
             elif isinstance(t, list):
                 out.update({i + 1: v for i, v in enumerate(t)})
+        for name, ids in import_v1.tsm_names(g.get("TradeSkillMasterDB")).items():
+            for i in ids:
+                tsm.setdefault(i, name)
+    for i, name in tsm.items():
+        out.setdefault(i, name)
     return out
 
 

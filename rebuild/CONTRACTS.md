@@ -98,7 +98,7 @@ The only thing saved during play. Append-only. Every fact has:
 | `attempt` | `item`, `qty_asked`, `buy_pct`, `max`, `plan_max`, `live_cap`, `list_age` (seconds old the list was), `exp?`, `arm?` | a `quote` action |
 | `bought` / `lost` | `attempt`, `qty`, `total`, `reason?`, `quote_s?` (the server's quote lifetime), `asked?` | a `buy_result`, or a quote let go (`moved` over max, `expired` past its lifetime) |
 | `posted` | `item`, `qty`, `price`, `deposit`, `exp?`, `arm?` | a successful `post_result` |
-| `sold` | `mail_id`, `item` (or `name` when no id was found), `qty`, `gross`, `cut`, `deposit_back` | a `mail` row, once per `mail_id`. The planner fills a missing `item` in memory from the name cache (`--names`), else the oldest unmatched earlier post of the ids sharing that name (`factlog.fill_mail_items`) |
+| `sold` | `mail_id`, `item` (or `name` when no id was found), `qty`, `gross`, `cut`, `deposit_back` | a `mail` row, once per `mail_id`. The planner fills a missing `item` in memory from the name cache (`--names`: the addons' saved names, plus TSM's mail names from TradeSkillMaster.lua on the PC for ids the addons never named), else the oldest unmatched earlier post of the ids sharing that name (`factlog.fill_mail_items`) |
 | `expired` | `mail_id`, `item` (or `name`), `qty` | a `mail` row, once per `mail_id`; a missing `item` is filled like `sold`. The planner gives old facts with `qty` 0 the "(N)" in their `mail_id`, else 1 |
 | `press` | `key`, `action_kind`, `tone` | every press (folded: repeats of the same action within 10 s count up one fact) |
 | `setting` | `name`, `item?`, `value` | the player changes something (`max` per item, `stay`) |

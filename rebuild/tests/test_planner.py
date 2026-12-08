@@ -318,5 +318,26 @@ check(any("Market scan (pc, 1h old" in x for x in lines) and any(x.strip().start
       f"scan report lines: {lines}")
 check(planner.scan_lines(None, [], {}) == [], "no scan: no section")
 
+# ---------------------------------------------------------------- TSM names fill unnamed ids
+tmp_n = tempfile.mkdtemp()
+try:
+    trader = os.path.join(tmp_n, "wb_Trader.lua")
+    with open(trader, "w") as fh:
+        fh.write('wb_TraderNames = { [2447] = "Peacebloom" }\n')
+    tsm_lua = os.path.join(tmp_n, "TradeSkillMaster.lua")
+    with open(tsm_lua, "w") as fh:
+        fh.write('TradeSkillMasterDB = {\n'
+                 '["f@x@internalData@pendingMail"] = { ["Arthas\' Tears\\001i:8836\\0012\\00150"] = 1320,'
+                 ' ["Old Name\\001i:2447\\0011\\0019"] = 1 },\n}\n')
+    nm = planner.read_names(trader, tsm_lua, os.path.join(tmp_n, "missing.lua"))
+    check(nm.get(8836) == "Arthas' Tears", f"TSM names: an item the addons never saw gets its name: {nm}")
+    check(nm.get(2447) == "Peacebloom", f"TSM names: the addons' own name wins: {nm}")
+    check(planner.read_names(trader) == {2447: "Peacebloom"}, "TSM names: no TSM file, addon names only")
+    sold = [{"kind": "sold", "t": 100, "id": "s1", "name": "Arthas' Tears", "qty": 2}]
+    factlog.fill_mail_items(sold, nm)
+    check(sold[0].get("item") == 8836, f"TSM names: a mail with only a name gets its id: {sold}")
+finally:
+    shutil.rmtree(tmp_n)
+
 print("all passed" if not failures else f"{len(failures)} failed")
 sys.exit(1 if failures else 0)
