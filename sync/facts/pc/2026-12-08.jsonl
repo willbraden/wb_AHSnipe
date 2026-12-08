@@ -5340,3 +5340,18 @@
 {"id":"pc:58563","item":14047,"kind":"seen","t":1796755583.807,"tiers":[{"price":478,"qty":301},{"price":480,"qty":70},{"price":488,"qty":215},{"price":489,"qty":299},{"price":500,"qty":220},{"price":501,"qty":871},{"price":502,"qty":890},{"price":503,"qty":355},{"price":504,"qty":570},{"price":505,"qty":824},{"price":506,"qty":1271},{"price":508,"qty":94},{"price":509,"qty":886},{"price":510,"qty":1686},{"price":511,"qty":58},{"price":515,"qty":314},{"price":528,"qty":104},{"price":530,"qty":522},{"price":533,"qty":2},{"price":534,"qty":44}],"total":15036}
 {"char":"Send Funds-","copper":197003,"id":"pc:58564","kind":"gold","t":1796755584.111}
 {"event":"end","id":"pc:58565","kind":"session","machine":"pc","t":1796755584.111}
+{"char":"Will Braden-","copper":3621091,"id":"pc:58566","kind":"gold","t":1796755598.002}
+{"char":"Will Braden-","copper":3621248,"id":"pc:58567","kind":"gold","t":1796756339.43}
+{"char":"Will Braden-","copper":3623830,"id":"pc:58568","kind":"gold","t":1796756650.789}
+{"char":"Will Braden-","copper":3626137,"id":"pc:58569","kind":"gold","t":1796757124.674}
+{"char":"Will Braden-","copper":3627218,"id":"pc:58570","kind":"gold","t":1796757432.946}
+{"char":"Will Braden-","copper":3629363,"id":"pc:58571","kind":"gold","t":1796757744.364}
+{"char":"Will Braden-","copper":3629716,"id":"pc:58572","kind":"gold","t":1796758180.765}
+{"char":"Will Braden-","copper":3634769,"id":"pc:58573","kind":"gold","t":1796758613.75}
+{"char":"Will Braden-","copper":3636981,"id":"pc:58574","kind":"gold","t":1796758929.981}
+{"char":"Will Braden-","copper":3640018,"id":"pc:58575","kind":"gold","t":1796759463.701}
+{"char":"Will Braden-","copper":3640113,"id":"pc:58576","kind":"gold","t":1796760050.149}
+{"char":"Will Braden-","copper":3643522,"id":"pc:58577","kind":"gold","t":1796760351.906}
+{"char":"Will Braden-","copper":3646331,"id":"pc:58578","kind":"gold","t":1796760684.681}
+{"char":"Will Braden-","copper":3648096,"id":"pc:58579","kind":"gold","t":1796760804}
+{"char":"Will Braden-","copper":3650045,"id":"pc:58580","kind":"gold","t":1796761119}
