@@ -1,4 +1,4 @@
-Plan 20261208-043011  (318 items, TSM from 2026-12-07)
+Plan 20261208-043700  (318 items, TSM from 2026-12-07)
 
 Holding 3043 units that cost 779g 49s
 
@@ -24,8 +24,8 @@ Dense Stone                  *       2s 7c    2s 7c   3s 68c   3s 60c   4s 65c  
 Gold Bar                     *      6s 63c   6s 63c    8s 1c   9s 10c  10s 12c  50%    20          0c  
 Medium Hide                  *      3s 26c        -   5s 70c   3s 26c   7s 21c  50%    20      3s 88c  
 Bolt of Silk Cloth           *      6s 57c   6s 57c   6s 76c   7s 42c   8s 55c  50%    20          0c  
-Elemental Fire               *     28s 68c  28s 68c  36s 44c  37s 13c   46s 4c  50%    20          0c  
-Dark Iron Ore                *     16s 53c        -  17s 95c  16s 53c  22s 68c  50%    20          0c  
+Elemental Fire               *     28s 68c  28s 68c  36s 44c  37s 13c   46s 3c  50%    20          0c  
+Dark Iron Ore                *     16s 53c        -  17s 95c  16s 53c  22s 67c  50%    20          0c  
 Greater Eternal Essence      *      2g 88s        -   2g 88s   3g 15s   3g 64s  50%    20          0c  
 Wool Cloth                          1s 15c   1s 15c   1s 38c   1s 44c   1s 75c  85%   454     22g 10s  
 Waylaid Crate: Journeyman He       10s 55c  10s 55c  15s 68c  16s 92c  19s 82c  50%    20          0c  slow
@@ -33,7 +33,7 @@ Solid Stone                         1s 21c   1s 21c   1s 50c   1s 51c   1s 91c  
 Copper Ore                           1s 8c    1s 8c   1s 20c   1s 23c   1s 52c  66%   119      4g 77s  
 Bronze Bar                          1s 28c   1s 28c   1s 48c   1s 70c   1s 88c  66%    96      3g 22s  
 Copper Bar                          1s 11c   1s 11c   1s 21c   1s 30c   1s 53c  66%    26     83s 51c  
-Frilled Lichen                     27s 77c  27s 77c  34s 38c  28s 11c  43s 44c  50%    20     79s 33c  
+Frilled Lichen                     27s 77c  27s 77c  34s 38c  28s 11c  43s 43c  50%    20     79s 33c  
 Tin Ore                              1s 6c    1s 6c   1s 39c   1s 53c   1s 77c  85%    62      1g 22s  
 Waylaid Crate: Artisan Fabri       75s 17c  75s 17c    1g 3s   1g 18s   1g 30s  50%    20          0c  slow
 Medium Leather                         67c      67c      81c      85c    1s 2c  50%    90      1s 52c  
@@ -41,7 +41,7 @@ item 3355                              86c        -      86c      92c    1s 9c  
 item 8839                          14s 78c        -  14s 78c   17s 9c  18s 67c  50%    20     21s 38c  
 Tin Bar                              1s 7c    1s 7c   1s 36c   1s 59c   1s 73c  50%    20      8s 21c  
 item 11135                         18s 80c        -  18s 80c  21s 37c  23s 75c  50%    20          0c  slow
-Sungrass                               13s      13s  17s 12c  14s 49c  21s 63c  50%    20     26s 31c  
+Sungrass                               13s      13s  17s 11c  14s 49c  21s 63c  50%    20     26s 31c  
 Heart of Fire                      57s 16c  72s 93c  57s 16c   67s 3c  72s 21c  50%    41          0c  slow
 item 16202                         92s 49c        -  92s 49c    1g 5s   1g 16s  50%    20          0c  
 item 3827                           1s 58c        -   1s 58c   1s 80c    2s 1c  50%    20          0c  
