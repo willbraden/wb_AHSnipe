@@ -96,8 +96,8 @@
     "units": 147
    },
    "2838": {
-    "total": 7602.19,
-    "units": 40
+    "total": 4181.2,
+    "units": 22
    },
    "2842": {
     "total": 4016,
@@ -140,12 +140,12 @@
     "units": 6
    },
    "4232": {
-    "total": 9000,
-    "units": 10
+    "total": 4500.0,
+    "units": 5
    },
    "4234": {
-    "total": 17036.83,
-    "units": 51
+    "total": 7015.17,
+    "units": 21
    },
    "4304": {
     "total": 48966.89,
@@ -156,8 +156,8 @@
     "units": 6
    },
    "4338": {
-    "total": 2441.07,
-    "units": 8
+    "total": 2135.94,
+    "units": 7
    },
    "4352": {
     "total": 390,
@@ -529,14 +529,6 @@
    ],
    "2838": [
     [
-     10,
-     1740
-    ],
-    [
-     16,
-     3600
-    ],
-    [
      26,
      5850
     ],
@@ -560,14 +552,6 @@
     ]
    ],
    "4234": [
-    [
-     8,
-     1360
-    ],
-    [
-     16,
-     2720
-    ],
     [
      51,
      7905
@@ -652,6 +636,7 @@
    "mail:Arthas' Tears|4|7872|2992745": 1795647417,
    "mail:Arthas' Tears|4|8396|2992444": 1795466728,
    "mail:Arthas' Tears|5|15950|2994309": 1796585409.101,
+   "mail:Basic Campfire Kit|5|435|2994491": 1796695154.833,
    "mail:Blackmaw Pouch|4|9600|2993704": 1796222626.914,
    "mail:Blackmouth Oil|12|4452|2992745": 1795647417,
    "mail:Blindweed|10|14140|2992436": 1795462149,
@@ -694,6 +679,7 @@
    "mail:Coal|1|398|2992444": 1795466728,
    "mail:Coal|2|950|2993058": 1795834832,
    "mail:Coal|6|3480|2993213": 1795927902,
+   "mail:Coarse Gorilla Hair|3|1812|2994491": 1796695154.833,
    "mail:Codex: Prayer of Fortitude|1|7774|2994293": 1796585409.101,
    "mail:Copper Bar|10|1500|2992312": 1795387652,
    "mail:Copper Bar|12|1920|2992312": 1795387652,
@@ -731,6 +717,7 @@
    "mail:Craftsman's Writ: Enchanted Mageweave Pouch|1|55|2992754": 1795652685,
    "mail:Crystal Vial|4|1840|2992745": 1795647417,
    "mail:Dark Iron Ale Mug|10|2940|2993787": 1796272451.64,
+   "mail:Dark Iron Residue|161|16100|2994491": 1796695154.833,
    "mail:Deeprock Salt|1|411|2993058": 1795834832,
    "mail:Deeprock Salt|3|1179|2992598": 1795559382,
    "mail:Deeprock Salt|4|1508|2993704": 1796222626.914,
@@ -814,6 +801,7 @@
    "mail:Grave Moss|2|818|2992909": 1795745752,
    "mail:Grave Moss|3|567|2992752": 1795651394,
    "mail:Grave Moss|4|1636|2992870": 1795722158,
+   "mail:Grave Moss|8|11752|2994491": 1796695154.833,
    "mail:Grave Moss|9|2691|2992444": 1795466728,
    "mail:Greater Astral Essence|2|3796|2993322": 1795993739.617,
    "mail:Greater Healing Potion|3|1500|2993049": 1795829586,
@@ -822,6 +810,9 @@
    "mail:Greater Mana Potion|4|2800|2994005": 1796403580.399,
    "mail:Greater Mana Potion|5|3270|2993704": 1796222626.786,
    "mail:Greater Mana Potion|5|3840|2993747": 1796248555.746,
+   "mail:Green Hills of Stranglethorn - Page 16|2|780|2994491": 1796695154.833,
+   "mail:Green Hills of Stranglethorn - Page 27|2|850|2994491": 1796695154.833,
+   "mail:Green Hills of Stranglethorn - Page 8|1|394|2994491": 1796695154.833,
    "mail:Green Power Crystal|3|1440|2993049": 1795829586,
    "mail:Green Silk Pack|1|6100|2993851": 1796324886.42,
    "mail:Green Silk Pack|1|6200|2993919": 1796351558,
@@ -831,6 +822,7 @@
    "mail:Gromsblood|2|4644|2992563": 1795538348,
    "mail:Gromsblood|5|11590|2992595": 1795557033,
    "mail:Gromsblood|9|22797|2992752": 1795651394,
+   "mail:Hanzo Sword|1|58500|2994482": 1796695154.78,
    "mail:Heart of Fire|110|760870|2993213": 1795927902,
    "mail:Heart of Fire|1|4840|2992327": 1795396611,
    "mail:Heart of Fire|20|143980|2993179": 1795907832,
@@ -853,6 +845,7 @@
    "mail:Heavy Leather|22|5346|2992539": 1795523698,
    "mail:Heavy Leather|26|6968|2993265": 1795959077,
    "mail:Heavy Leather|28|7308|2992909": 1795745752,
+   "mail:Heavy Leather|30|12000|2994491": 1796695154.833,
    "mail:Heavy Leather|4|1124|2993449": 1796069679.866,
    "mail:Heavy Leather|50|17450|2994361": 1796617190.267,
    "mail:Heavy Leather|56|15624|2992830": 1795698196,
@@ -864,6 +857,7 @@
    "mail:Heavy Stone|11|4059|2992862": 1795717719,
    "mail:Heavy Stone|139|55461|2993122": 1795873341,
    "mail:Heavy Stone|14|5572|2994309": 1796585409.009,
+   "mail:Heavy Stone|18|5724|2994491": 1796695154.833,
    "mail:Heavy Stone|190|60990|2992830": 1795698196,
    "mail:Heavy Stone|219|80811|2992778": 1795667041,
    "mail:Heavy Stone|22|8228|2993213": 1795927902,
@@ -880,6 +874,7 @@
    "mail:Heavy Stone|86|32680|2992972": 1795783290,
    "mail:Hot Spices|13|533|2992587": 1795552381,
    "mail:Ichor of Undeath|2|800|2994309": 1796585409.101,
+   "mail:Ichor of Undeath|3|1200|2994491": 1796695154.833,
    "mail:Iridescent Pearl|3|2694|2993449": 1796069679.866,
    "mail:Iron Bar|72|21168|2993122": 1795873341,
    "mail:Iron Ore|126|32634|2992870": 1795722158,
@@ -944,6 +939,7 @@
    "mail:Mageweave Cloth|19|11096|2993213": 1795927902,
    "mail:Mageweave Cloth|19|8607|2993049": 1795829586,
    "mail:Mageweave Cloth|1|570|2992611": 1795566938,
+   "mail:Mageweave Cloth|1|589|2994491": 1796695154.833,
    "mail:Mageweave Cloth|20|10300|2992436": 1795462149,
    "mail:Mageweave Cloth|20|11920|2992598": 1795559382,
    "mail:Mageweave Cloth|21|11130|2992539": 1795523698,
@@ -986,6 +982,7 @@
    "mail:Major Healing Potion|2|6786|2993747": 1796248555.746,
    "mail:Mark of Captivity|1|268000|2993124": 1795874681,
    "mail:Meaty Bat Wing|4|1552|2993874": 1796324886.477,
+   "mail:Medium Hide|5|5145|2994491": 1796695154.833,
    "mail:Medium Leather|17|1615|2992306": 1795383987,
    "mail:Medium Leather|55|4950|2992328": 1795397181,
    "mail:Medium Leather|6|636|2993449": 1796069679.866,
@@ -1004,6 +1001,8 @@
    "mail:Mystery Meat|3|783|2992595": 1795557033,
    "mail:Mystery Meat|3|807|2993049": 1795829586,
    "mail:Mystery Meat|5|1200|2992909": 1795745753,
+   "mail:Nature Protection Potion|4|3200|2994491": 1796695154.833,
+   "mail:Obsidian Band of Concentration|1|18798|2994483": 1796695154.833,
    "mail:Oily Blackmouth|12|1500|2992870": 1795722158,
    "mail:Oily Blackmouth|1|125|2992595": 1795557033,
    "mail:Oily Blackmouth|1|148|2992745": 1795647417,
@@ -1014,13 +1013,16 @@
    "mail:Plaguebloom|5|14270|2994323": 1796593962.449,
    "mail:Plaguebloom|6|17196|2994309": 1796585409.101,
    "mail:Potion of Beast Slaying|5|12000|2993704": 1796222626.914,
+   "mail:Pristine Hide|9|2331|2994491": 1796695154.833,
    "mail:Purple Lotus|1|515|2993049": 1795829586,
    "mail:Purple Lotus|2|1126|2992752": 1795651394,
+   "mail:Purple Lotus|4|3920|2994491": 1796695154.833,
    "mail:Purple Lotus|7|4193|2992745": 1795647417,
    "mail:Pyrite|1|400|2992745": 1795647417,
    "mail:Raw Greater Sagefish|20|2600|2992549": 1795529922,
    "mail:Raw Nightfin Snapper|1|210|2993747": 1796248555.882,
    "mail:Raw Rainbow Fin Albacore|2|12|2992893": 1795736256,
+   "mail:Raw Rockscale Cod|54|216|2994491": 1796695154.833,
    "mail:Raw Rockscale Cod|6|36|2993356": 1796013657.558,
    "mail:Raw Slitherskin Mackerel|1|15|2992595": 1795557033,
    "mail:Raw Spotted Yellowtail|1|32|2992587": 1795552381,
@@ -1039,6 +1041,7 @@
    "mail:Rosecap|2|4848|2994440": 1796664553.261,
    "mail:Rosecap|3|3075|2993049": 1795829586,
    "mail:Rosecap|4|5236|2992436": 1795462149,
+   "mail:Rosecap|6|14970|2994491": 1796695154.833,
    "mail:Rosecap|7|7630|2992745": 1795647417,
    "mail:Rugged Leather|10|17400|2992539": 1795523698,
    "mail:Rugged Leather|17|29070|2992563": 1795538348,
@@ -1099,6 +1102,7 @@
    "mail:Runecloth|44|30756|2992444": 1795466728,
    "mail:Runecloth|45|23715|2992327": 1795396611,
    "mail:Runecloth|462|225918|2994277": 1796566604.309,
+   "mail:Runecloth|46|22540|2994491": 1796695154.833,
    "mail:Runecloth|47|23124|2994423": 1796654264.29,
    "mail:Runecloth|47|23688|2993122": 1795873340,
    "mail:Runecloth|48|24288|2993122": 1795873340,
@@ -1110,6 +1114,7 @@
    "mail:Runecloth|560|279440|2994134": 1796480753.944,
    "mail:Runecloth|58|29000|2993414": 1796048675.105,
    "mail:Runecloth|58|30392|2993449": 1796069679.866,
+   "mail:Runecloth|5|2435|2994491": 1796695154.833,
    "mail:Runecloth|60|29100|2992312": 1795387652,
    "mail:Runecloth|60|29220|2994440": 1796664553.261,
    "mail:Runecloth|60|29940|2992312": 1795387652,
@@ -1129,6 +1134,7 @@
    "mail:Scroll of Intellect III|1|430|2993704": 1796222626.914,
    "mail:Scroll of Protection IV|1|290|2993213": 1795927902,
    "mail:Scroll of Protection IV|1|300|2993058": 1795834832,
+   "mail:Scroll of Spirit IV|1|600|2994491": 1796695154.833,
    "mail:Scroll of Stamina III|1|650|2993329": 1795997461.957,
    "mail:Scroll of Stamina IV|1|1597|2993704": 1796222626.914,
    "mail:Scroll of Strength III|1|999|2993049": 1795829586,
@@ -1143,6 +1149,7 @@
    "mail:Sealed Artisan's Writ|2|2598|2993704": 1796222626.914,
    "mail:Sealed Expert's Writ|1|1645|2992745": 1795647417,
    "mail:Shadow Silk|1|999|2993449": 1796069679.866,
+   "mail:Silk Cloth|100|21500|2994491": 1796695154.833,
    "mail:Silk Cloth|10|1990|2992830": 1795698196,
    "mail:Silk Cloth|11|2299|2994134": 1796480753.944,
    "mail:Silk Cloth|12|2376|2994323": 1796593858.348,
@@ -1241,6 +1248,7 @@
    "mail:Stranglevine|1|1900|2992752": 1795651394,
    "mail:Stranglevine|1|2501|2992444": 1795466728,
    "mail:Stranglevine|1|649|2994454": 1796672551.144,
+   "mail:Stranglevine|2|1404|2994491": 1796695154.833,
    "mail:Stranglevine|2|2580|2992909": 1795745753,
    "mail:Stranglevine|33|24717|2994440": 1796664553.261,
    "mail:Stranglevine|3|6897|2992745": 1795647417,
@@ -1261,6 +1269,7 @@
    "mail:Sungrass|3|4509|2992909": 1795745753,
    "mail:Sungrass|3|9801|2994440": 1796664553.261,
    "mail:Sungrass|7|11725|2993058": 1795834832,
+   "mail:Superior Healing Potion|1|349|2994491": 1796695154.833,
    "mail:Superior Healing Potion|2|2050|2993704": 1796222626.914,
    "mail:Superior Healing Potion|4|1624|2994005": 1796403580.399,
    "mail:Swiftthistle|1|1110|2993449": 1796069679.866,
@@ -1366,6 +1375,7 @@
    "mail:Waylaid Crate: Flowering Expert Herbs|1|48|2992446": 1795468095,
    "mail:Waylaid Crate: Flowering Expert Herbs|2|42|2992918": 1795751338,
    "mail:White Spider Meat|9|1953|2993213": 1795927902,
+   "mail:Wicked Claw|1|529|2994491": 1796695154.833,
    "mail:Wicked Claw|1|600|2994309": 1796585409.101,
    "mail:Wicked Claw|2|998|2993449": 1796069679.866,
    "mail:Wild Steelbloom|1|150|2992436": 1795462149,
@@ -1969,14 +1979,14 @@
   },
   "synced": {
    "deck": 94308,
-   "pc": 54478,
+   "pc": 54505,
    "v1.deck": 1541,
    "v1.pc": 2702
   }
  },
- "built": 1796694720,
+ "built": 1796695620,
  "default_buy_pct": 0.5,
- "from_facts_until": 1796690758.161,
+ "from_facts_until": 1796695154.833,
  "items": {
   "765": {
    "buy_pct": 0.5,
@@ -3256,7 +3266,7 @@
     1.0
    ],
    "sell_hours": 1,
-   "sell_per_day": 0.0,
+   "sell_per_day": 0.1,
    "sell_rate": 0.5
   },
   "2735": {
@@ -3301,13 +3311,13 @@
   },
   "2740": {
    "buy_pct": 0.5,
-   "ceiling": 315,
+   "ceiling": 314,
    "enabled": false,
    "fair": 398,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 36.1,
-   "max": 315,
+   "max": 314,
    "min_qty": 10,
    "priority": [
     1.0,
@@ -3336,7 +3346,7 @@
     1.0
    ],
    "sell_hours": 1,
-   "sell_per_day": 0.0,
+   "sell_per_day": 0.1,
    "sell_rate": 0.4
   },
   "2744": {
@@ -3421,13 +3431,13 @@
   },
   "2751": {
    "buy_pct": 0.5,
-   "ceiling": 320,
+   "ceiling": 321,
    "enabled": false,
-   "fair": 405,
+   "fair": 406,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 37.8,
-   "max": 320,
+   "max": 321,
    "min_qty": 10,
    "priority": [
     1.0,
@@ -3456,7 +3466,7 @@
     1.0
    ],
    "sell_hours": 1,
-   "sell_per_day": 0.0,
+   "sell_per_day": 0.1,
    "sell_rate": 0.4
   },
   "2770": {
@@ -3741,11 +3751,11 @@
   },
   "2838": {
    "buy_pct": 0.85,
-   "ceiling": 287,
+   "ceiling": 284,
    "enabled": true,
-   "fair": 363,
+   "fair": 360,
    "floor_margin": 0.05,
-   "hold_limit": 157,
+   "hold_limit": 159,
    "market_per_day": 2313.9,
    "max": 241,
    "min_qty": 10,
@@ -3776,8 +3786,8 @@
     1.0
    ],
    "sell_hours": 1,
-   "sell_per_day": 78.2,
-   "sell_rate": 78.2,
+   "sell_per_day": 79.5,
+   "sell_rate": 79.5,
    "stay": 10
   },
   "2840": {
@@ -4224,7 +4234,7 @@
    "buy_pct": 0.5,
    "ceiling": 344,
    "enabled": true,
-   "fair": 436,
+   "fair": 435,
    "floor_margin": 0.05,
    "hold_limit": 27,
    "market_per_day": 1302.0,
@@ -4264,7 +4274,7 @@
    "buy_pct": 0.5,
    "ceiling": 244,
    "enabled": true,
-   "fair": 560,
+   "fair": 706,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 519.8,
@@ -4297,8 +4307,8 @@
     1.0
    ],
    "sell_hours": 1,
-   "sell_per_day": 1.6,
-   "sell_rate": 1.6
+   "sell_per_day": 2.1,
+   "sell_rate": 2.1
   },
   "3377": {
    "buy_pct": 0.5,
@@ -5262,13 +5272,13 @@
   },
   "3928": {
    "buy_pct": 0.5,
-   "ceiling": 366,
+   "ceiling": 364,
    "enabled": true,
-   "fair": 463,
+   "fair": 461,
    "floor_margin": 0.05,
    "hold_limit": 26,
    "market_per_day": 1297.2,
-   "max": 366,
+   "max": 364,
    "min_qty": 10,
    "priority": [
     1.0,
@@ -5297,18 +5307,18 @@
     1.0
    ],
    "sell_hours": 1,
-   "sell_per_day": 0.4,
+   "sell_per_day": 0.5,
    "sell_rate": 13.0
   },
   "4096": {
    "buy_pct": 0.5,
-   "ceiling": 482,
+   "ceiling": 481,
    "enabled": false,
    "fair": 609,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 97.0,
-   "max": 482,
+   "max": 481,
    "min_qty": 10,
    "priority": [
     1.0,
@@ -5337,14 +5347,14 @@
     1.0
    ],
    "sell_hours": 1,
-   "sell_per_day": 0.0,
+   "sell_per_day": 0.2,
    "sell_rate": 1.0
   },
   "4232": {
    "buy_pct": 0.5,
    "ceiling": 326,
    "enabled": true,
-   "fair": 646,
+   "fair": 679,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 417.7,
@@ -5377,7 +5387,7 @@
     1.0
    ],
    "sell_hours": 1,
-   "sell_per_day": 0.0,
+   "sell_per_day": 0.4,
    "sell_rate": 4.2
   },
   "4233": {
@@ -5424,9 +5434,9 @@
    "buy_pct": 0.85,
    "ceiling": 205,
    "enabled": true,
-   "fair": 310,
+   "fair": 319,
    "floor_margin": 0.05,
-   "hold_limit": 60,
+   "hold_limit": 65,
    "market_per_day": 3874.4,
    "max": 205,
    "min_qty": 10,
@@ -5457,8 +5467,8 @@
     1.0
    ],
    "sell_hours": 1,
-   "sell_per_day": 30.0,
-   "sell_rate": 30.0
+   "sell_per_day": 32.1,
+   "sell_rate": 32.1
   },
   "4235": {
    "buy_pct": 0.5,
@@ -5623,11 +5633,11 @@
   },
   "4306": {
    "buy_pct": 0.95,
-   "ceiling": 158,
+   "ceiling": 159,
    "enabled": true,
-   "fair": 200,
+   "fair": 202,
    "floor_margin": 0.05,
-   "hold_limit": 318,
+   "hold_limit": 332,
    "market_per_day": 8735.9,
    "max": 134,
    "min_qty": 10,
@@ -5658,8 +5668,8 @@
     1.0
    ],
    "sell_hours": 1,
-   "sell_per_day": 158.7,
-   "sell_rate": 158.7,
+   "sell_per_day": 165.9,
+   "sell_rate": 165.9,
    "stay": 11
   },
   "4337": {
@@ -5708,7 +5718,7 @@
    "enabled": true,
    "fair": 568,
    "floor_margin": 0.05,
-   "hold_limit": 181,
+   "hold_limit": 182,
    "market_per_day": 5260.0,
    "max": 409,
    "min_qty": 10,
@@ -5739,8 +5749,8 @@
     1.0
    ],
    "sell_hours": 1,
-   "sell_per_day": 90.5,
-   "sell_rate": 90.5,
+   "sell_per_day": 90.6,
+   "sell_rate": 90.6,
    "stay": 15
   },
   "4339": {
@@ -6865,13 +6875,13 @@
   },
   "5774": {
    "buy_pct": 0.5,
-   "ceiling": 9699,
+   "ceiling": 9701,
    "enabled": false,
-   "fair": 12252,
+   "fair": 12254,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 8.0,
-   "max": 9699,
+   "max": 9701,
    "min_qty": 10,
    "priority": [
     1.0,
@@ -6947,7 +6957,7 @@
    "buy_pct": 0.5,
    "ceiling": 327,
    "enabled": true,
-   "fair": 520,
+   "fair": 542,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 559.2,
@@ -6980,7 +6990,7 @@
     1.0
    ],
    "sell_hours": 1,
-   "sell_per_day": 0.0,
+   "sell_per_day": 0.3,
    "sell_rate": 5.6
   },
   "6149": {
@@ -7347,9 +7357,9 @@
    "buy_pct": 0.5,
    "ceiling": 3,
    "enabled": true,
-   "fair": 5,
+   "fair": 4,
    "floor_margin": 0.05,
-   "hold_limit": 35,
+   "hold_limit": 20,
    "market_per_day": 1720.6,
    "max": 3,
    "min_qty": 10,
@@ -7380,8 +7390,8 @@
     1.0
    ],
    "sell_hours": 1,
-   "sell_per_day": 0.4,
-   "sell_rate": 17.2
+   "sell_per_day": 4.3,
+   "sell_rate": 4.3
   },
   "6370": {
    "buy_pct": 0.5,
@@ -7665,9 +7675,9 @@
   },
   "7068": {
    "buy_pct": 0.5,
-   "ceiling": 3651,
+   "ceiling": 3650,
    "enabled": true,
-   "fair": 4613,
+   "fair": 4612,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 417.9,
@@ -7707,7 +7717,7 @@
    "buy_pct": 0.5,
    "ceiling": 783,
    "enabled": true,
-   "fair": 990,
+   "fair": 989,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 636.0,
@@ -7787,7 +7797,7 @@
    "buy_pct": 0.5,
    "ceiling": 418,
    "enabled": false,
-   "fair": 529,
+   "fair": 528,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 135.8,
@@ -7905,13 +7915,13 @@
   },
   "7080": {
    "buy_pct": 0.5,
-   "ceiling": 49839,
+   "ceiling": 49838,
    "enabled": false,
-   "fair": 62955,
+   "fair": 62954,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 145.2,
-   "max": 49839,
+   "max": 49838,
    "min_qty": 10,
    "priority": [
     1.0,
@@ -8220,7 +8230,7 @@
     1.0
    ],
    "sell_hours": 1,
-   "sell_per_day": 0.1,
+   "sell_per_day": 0.4,
    "sell_rate": 2.9
   },
   "7974": {
@@ -8300,7 +8310,7 @@
     1.0
    ],
    "sell_hours": 1,
-   "sell_per_day": 0.2,
+   "sell_per_day": 0.3,
    "sell_rate": 3.3
   },
   "8150": {
@@ -8387,7 +8397,7 @@
    "buy_pct": 0.5,
    "ceiling": 540,
    "enabled": true,
-   "fair": 1270,
+   "fair": 1269,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 211.2,
@@ -8508,7 +8518,7 @@
    "buy_pct": 0.5,
    "ceiling": 569,
    "enabled": true,
-   "fair": 721,
+   "fair": 744,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 570.6,
@@ -8541,14 +8551,14 @@
     1.0
    ],
    "sell_hours": 1,
-   "sell_per_day": 0.7,
-   "sell_rate": 0.7
+   "sell_per_day": 1.0,
+   "sell_rate": 1.0
   },
   "8836": {
    "buy_pct": 0.5,
    "ceiling": 2240,
    "enabled": true,
-   "fair": 3156,
+   "fair": 3155,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 918.1,
@@ -8988,7 +8998,7 @@
    "buy_pct": 0.5,
    "ceiling": 5317,
    "enabled": false,
-   "fair": 6717,
+   "fair": 6716,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 79.7,
@@ -9026,13 +9036,13 @@
   },
   "10051": {
    "buy_pct": 0.5,
-   "ceiling": 14412,
+   "ceiling": 14411,
    "enabled": false,
-   "fair": 18205,
+   "fair": 18204,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 157.4,
-   "max": 14412,
+   "max": 14411,
    "min_qty": 10,
    "priority": [
     1.0,
@@ -9186,13 +9196,13 @@
   },
   "10306": {
    "buy_pct": 0.5,
-   "ceiling": 555,
+   "ceiling": 553,
    "enabled": false,
-   "fair": 702,
+   "fair": 699,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 143.0,
-   "max": 555,
+   "max": 553,
    "min_qty": 10,
    "priority": [
     1.0,
@@ -9221,7 +9231,7 @@
     1.0
    ],
    "sell_hours": 1,
-   "sell_per_day": 0.0,
+   "sell_per_day": 0.1,
    "sell_rate": 1.4
   },
   "10307": {
@@ -9266,7 +9276,7 @@
   },
   "10620": {
    "buy_pct": 0.5,
-   "ceiling": 1017,
+   "ceiling": 1018,
    "enabled": true,
    "fair": 1286,
    "floor_margin": 0.05,
@@ -9949,7 +9959,7 @@
    "buy_pct": 0.5,
    "ceiling": 1653,
    "enabled": true,
-   "fair": 2268,
+   "fair": 2267,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 761.9,
@@ -10189,7 +10199,7 @@
    "buy_pct": 0.5,
    "ceiling": 234,
    "enabled": true,
-   "fair": 297,
+   "fair": 296,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 1425.5,
@@ -10427,13 +10437,13 @@
   },
   "12360": {
    "buy_pct": 0.5,
-   "ceiling": 273812,
+   "ceiling": 273814,
    "enabled": false,
-   "fair": 345868,
+   "fair": 345870,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 81.3,
-   "max": 273812,
+   "max": 273814,
    "min_qty": 10,
    "priority": [
     1.0,
@@ -10467,9 +10477,9 @@
   },
   "12363": {
    "buy_pct": 0.5,
-   "ceiling": 96235,
+   "ceiling": 96236,
    "enabled": false,
-   "fair": 121561,
+   "fair": 121562,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 97.7,
@@ -10547,13 +10557,13 @@
   },
   "12800": {
    "buy_pct": 0.5,
-   "ceiling": 9364,
+   "ceiling": 9365,
    "enabled": false,
-   "fair": 11829,
+   "fair": 11830,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 60.3,
-   "max": 9364,
+   "max": 9365,
    "min_qty": 10,
    "priority": [
     1.0,
@@ -10587,13 +10597,13 @@
   },
   "12803": {
    "buy_pct": 0.5,
-   "ceiling": 7141,
+   "ceiling": 7139,
    "enabled": false,
-   "fair": 9021,
+   "fair": 9019,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 114.3,
-   "max": 7141,
+   "max": 7139,
    "min_qty": 10,
    "priority": [
     1.0,
@@ -10629,7 +10639,7 @@
    "buy_pct": 0.5,
    "ceiling": 2190,
    "enabled": true,
-   "fair": 2767,
+   "fair": 2766,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 208.0,
@@ -10789,7 +10799,7 @@
    "buy_pct": 0.66,
    "ceiling": 2835,
    "enabled": true,
-   "fair": 3581,
+   "fair": 3582,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 2690.5,
@@ -10909,7 +10919,7 @@
    "buy_pct": 0.5,
    "ceiling": 2134,
    "enabled": true,
-   "fair": 2820,
+   "fair": 2819,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 1851.7,
@@ -10949,7 +10959,7 @@
    "buy_pct": 0.5,
    "ceiling": 1389,
    "enabled": true,
-   "fair": 1756,
+   "fair": 1755,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 981.1,
@@ -10987,9 +10997,9 @@
   },
   "13468": {
    "buy_pct": 0.5,
-   "ceiling": 108149,
+   "ceiling": 108144,
    "enabled": false,
-   "fair": 136610,
+   "fair": 136603,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 135.8,
@@ -11027,13 +11037,13 @@
   },
   "13510": {
    "buy_pct": 0.5,
-   "ceiling": 247567,
+   "ceiling": 247566,
    "enabled": false,
-   "fair": 312717,
+   "fair": 312715,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 8.9,
-   "max": 247567,
+   "max": 247566,
    "min_qty": 10,
    "priority": [
     1.0,
@@ -11067,13 +11077,13 @@
   },
   "13511": {
    "buy_pct": 0.5,
-   "ceiling": 249687,
+   "ceiling": 249678,
    "enabled": false,
-   "fair": 315394,
+   "fair": 315383,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 11.8,
-   "max": 249687,
+   "max": 249678,
    "min_qty": 10,
    "priority": [
     1.0,
@@ -11349,7 +11359,7 @@
    "buy_pct": 0.5,
    "ceiling": 9815,
    "enabled": false,
-   "fair": 12399,
+   "fair": 12398,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 94.6,
@@ -11391,7 +11401,7 @@
    "enabled": true,
    "fair": 488,
    "floor_margin": 0.05,
-   "hold_limit": 939,
+   "hold_limit": 946,
    "market_per_day": 7253.2,
    "max": 337,
    "min_qty": 10,
@@ -11422,8 +11432,8 @@
     1.0
    ],
    "sell_hours": 1,
-   "sell_per_day": 469.3,
-   "sell_rate": 469.3,
+   "sell_per_day": 472.9,
+   "sell_rate": 472.9,
    "stay": 18
   },
   "14048": {
@@ -11510,7 +11520,7 @@
    "buy_pct": 0.5,
    "ceiling": 5080,
    "enabled": true,
-   "fair": 6418,
+   "fair": 6417,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 270.3,
@@ -11548,13 +11558,13 @@
   },
   "14343": {
    "buy_pct": 0.5,
-   "ceiling": 4760,
+   "ceiling": 4761,
    "enabled": false,
    "fair": 6014,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 90.9,
-   "max": 4760,
+   "max": 4761,
    "min_qty": 10,
    "priority": [
     1.0,
@@ -11588,7 +11598,7 @@
   },
   "14344": {
    "buy_pct": 0.5,
-   "ceiling": 22563,
+   "ceiling": 22564,
    "enabled": true,
    "fair": 28502,
    "floor_margin": 0.05,
@@ -11788,13 +11798,13 @@
   },
   "16203": {
    "buy_pct": 0.5,
-   "ceiling": 28850,
+   "ceiling": 28848,
    "enabled": true,
-   "fair": 36443,
+   "fair": 36441,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 484.2,
-   "max": 28850,
+   "max": 28848,
    "min_qty": 10,
    "priority": [
     1.0,
@@ -11910,7 +11920,7 @@
    "buy_pct": 0.5,
    "ceiling": 64838,
    "enabled": false,
-   "fair": 84327,
+   "fair": 84304,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 42.1,
@@ -11992,7 +12002,7 @@
    "enabled": true,
    "fair": 100,
    "floor_margin": 0.05,
-   "hold_limit": 130,
+   "hold_limit": 23,
    "market_per_day": 6489.8,
    "max": 79,
    "min_qty": 10,
@@ -12023,8 +12033,8 @@
     1.0
    ],
    "sell_hours": 1,
-   "sell_per_day": 0.0,
-   "sell_rate": 64.9
+   "sell_per_day": 11.5,
+   "sell_rate": 11.5
   },
   "19236": {
    "buy_pct": 0.5,
@@ -12108,13 +12118,13 @@
   },
   "20520": {
    "buy_pct": 0.5,
-   "ceiling": 16719,
+   "ceiling": 16716,
    "enabled": false,
-   "fair": 21119,
+   "fair": 21115,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 137.5,
-   "max": 16719,
+   "max": 16716,
    "min_qty": 10,
    "priority": [
     1.0,
@@ -12990,7 +13000,7 @@
    "buy_pct": 0.5,
    "ceiling": 10299,
    "enabled": false,
-   "fair": 13009,
+   "fair": 13010,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 104.7,
@@ -13108,13 +13118,13 @@
   },
   "248821": {
    "buy_pct": 0.5,
-   "ceiling": 2953,
+   "ceiling": 2952,
    "enabled": true,
    "fair": 3730,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 246.8,
-   "max": 2953,
+   "max": 2952,
    "min_qty": 10,
    "priority": [
     1.0,
@@ -13150,7 +13160,7 @@
    "buy_pct": 0.5,
    "ceiling": 3775,
    "enabled": false,
-   "fair": 4814,
+   "fair": 4813,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 145.6,
@@ -13188,13 +13198,13 @@
   },
   "249274": {
    "buy_pct": 0.5,
-   "ceiling": 621,
+   "ceiling": 620,
    "enabled": true,
-   "fair": 785,
+   "fair": 783,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 1617.6,
-   "max": 621,
+   "max": 620,
    "min_qty": 10,
    "priority": [
     1.0,
@@ -13223,8 +13233,8 @@
     1.0
    ],
    "sell_hours": 1,
-   "sell_per_day": 3.7,
-   "sell_rate": 3.7
+   "sell_per_day": 3.9,
+   "sell_rate": 3.9
   },
   "249391": {
    "buy_pct": 0.5,
@@ -13270,7 +13280,7 @@
    "buy_pct": 0.5,
    "ceiling": 2811,
    "enabled": true,
-   "fair": 4366,
+   "fair": 4364,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 339.7,
@@ -13310,7 +13320,7 @@
    "buy_pct": 0.5,
    "ceiling": 6156,
    "enabled": true,
-   "fair": 11109,
+   "fair": 11104,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 240.8,
@@ -13390,7 +13400,7 @@
    "buy_pct": 0.5,
    "ceiling": 909,
    "enabled": true,
-   "fair": 1754,
+   "fair": 1821,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 292.5,
@@ -13423,8 +13433,8 @@
     1.0
    ],
    "sell_hours": 1,
-   "sell_per_day": 1.1,
-   "sell_rate": 1.1
+   "sell_per_day": 1.5,
+   "sell_rate": 1.5
   },
   "249427": {
    "buy_pct": 0.5,
@@ -13470,7 +13480,7 @@
    "buy_pct": 0.5,
    "ceiling": 201,
    "enabled": true,
-   "fair": 254,
+   "fair": 255,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 836.2,
@@ -13503,7 +13513,7 @@
     1.0
    ],
    "sell_hours": 1,
-   "sell_per_day": 0.0,
+   "sell_per_day": 0.6,
    "sell_rate": 8.4
   },
   "249695": {
@@ -13590,7 +13600,7 @@
    "buy_pct": 0.5,
    "ceiling": 9621,
    "enabled": false,
-   "fair": 12361,
+   "fair": 12358,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 110.3,
@@ -14230,7 +14240,7 @@
    "buy_pct": 0.5,
    "ceiling": 315,
    "enabled": false,
-   "fair": 485,
+   "fair": 484,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 108.5,
@@ -14350,7 +14360,7 @@
    "buy_pct": 0.5,
    "ceiling": 20556,
    "enabled": false,
-   "fair": 25967,
+   "fair": 25966,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 47.4,
@@ -14430,7 +14440,7 @@
    "buy_pct": 0.5,
    "ceiling": 3013,
    "enabled": false,
-   "fair": 3882,
+   "fair": 3881,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 7.5,
@@ -14468,13 +14478,13 @@
   },
   "279981": {
    "buy_pct": 0.5,
-   "ceiling": 53,
+   "ceiling": 54,
    "enabled": true,
-   "fair": 67,
+   "fair": 69,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 252.0,
-   "max": 53,
+   "max": 54,
    "min_qty": 10,
    "priority": [
     1.0,
@@ -14503,18 +14513,18 @@
     1.0
    ],
    "sell_hours": 1,
-   "sell_per_day": 0.0,
+   "sell_per_day": 0.4,
    "sell_rate": 2.5
   },
   "279990": {
    "buy_pct": 0.5,
-   "ceiling": 31237,
+   "ceiling": 31234,
    "enabled": false,
-   "fair": 39458,
+   "fair": 39454,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 6.7,
-   "max": 31237,
+   "max": 31234,
    "min_qty": 10,
    "priority": [
     1.0,
@@ -14668,13 +14678,13 @@
   },
   "287024": {
    "buy_pct": 0.5,
-   "ceiling": 131463,
+   "ceiling": 131462,
    "enabled": false,
-   "fair": 166059,
+   "fair": 166058,
    "floor_margin": 0.05,
    "hold_limit": 20,
    "market_per_day": 0.6,
-   "max": 131463,
+   "max": 131462,
    "min_qty": 10,
    "priority": [
     1.0,
@@ -14795,7 +14805,7 @@
  },
  "loop_src": "ab80a564db376931a8ed28621e8abdac03e37a12",
  "margin": 0.2,
- "plan_id": "20261208-015200",
+ "plan_id": "20261208-020700",
  "stale_after_hours": 48,
  "suggest": {
   "star": [
@@ -14809,7 +14819,7 @@
    },
    {
     "item": 4338,
-    "why": "made 40g 45s in 30 days"
+    "why": "made 40g 48s in 30 days"
    },
    {
     "item": 2592,
@@ -14825,7 +14835,7 @@
    },
    {
     "item": 2838,
-    "why": "made 19g 41s in 30 days"
+    "why": "made 19g 61s in 30 days"
    },
    {
     "item": 4306,
