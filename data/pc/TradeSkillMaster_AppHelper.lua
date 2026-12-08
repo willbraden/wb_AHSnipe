@@ -2,8 +2,8 @@
 TradeSkillMaster_AppHelperDB = {
 ["blackMarket"] = {
 ["PvP"] = {
-["key"] = 23067,
 ["data"] = "[[230,16678,1,4,400,0,0,0,1795358763],[233,13342,1,4,100,0,0,0,1795358763],[231,16674,1,4,400,0,0,0,1795358763]]",
+["key"] = 23067,
 ["updateTime"] = 1795358763,
 },
 },
@@ -13,10 +13,7 @@ TradeSkillMaster_AppHelperDB = {
 },
 ["updateTime"] = 1795112198.338987,
 },
-["fullScan"] = {
-["data"] = {
-},
-["updateTime"] = 0,
+["groupImports"] = {
 },
 ["analytics"] = {
 ["data"] = {
@@ -2079,9 +2076,14 @@ TradeSkillMaster_AppHelperDB = {
 "[\"AC\",\"v4.15.12\",1796740412288,1796740390,3,\"UI_NAVIGATION\",\"\",\"mailing/inbox\"]",
 "[\"AC\",\"v4.15.12\",1796740412418,1796740390,4,\"UI_NAVIGATION\",\"mailing/inbox\",\"mailing\"]",
 "[\"AC\",\"v4.15.12\",1796740420872,1796740390,5,\"UI_NAVIGATION\",\"mailing\",\"\"]",
+"[\"AC\",\"v4.15.12\",1796740483728,1796740483,1,\"ADDON_INITIALIZE\",0.4]",
+"[\"AC\",\"v4.15.12\",1796740491743,1796740483,2,\"ADDON_ENABLE\",0.2]",
 },
-["updateTime"] = 1796740420.872375,
+["updateTime"] = 1796740491.743954,
 },
-["groupImports"] = {
+["fullScan"] = {
+["data"] = {
+},
+["updateTime"] = 0,
 },
 }
