@@ -159,7 +159,8 @@ def main(argv=None):
     missed.sort(key=lambda x: -(x["under_max_profit_g"] + x["max_to_model_profit_g"]))
 
     gold = gold_rows(facts, a.tsm_db, day)
-    experiments = experiment_rows(facts, a.sync, nm, day)
+    experiments = experiment_rows(facts, a.sync, nm, day,
+                                  {i: p["fair"] for i, p in plan["items"].items() if p.get("fair")})
 
     os.makedirs(a.out, exist_ok=True)
     meta = {"plan": plan["plan_id"], "built": datetime.datetime.now(tz).strftime("%Y-%m-%d %H:%M")}
@@ -205,7 +206,7 @@ def experiment_specs(sync_dir):
     return list(specs.values())
 
 
-def experiment_rows(facts, sync_dir, nm, day):
+def experiment_rows(facts, sync_dir, nm, day, fairs=None):
     """One row per arm of every experiment, scored with the planner's own math."""
     out = []
     specs = sorted(experiment_specs(sync_dir), key=lambda r: (r.get("status", "running") != "running",
@@ -215,7 +216,7 @@ def experiment_rows(facts, sync_dir, nm, day):
         e = planner.valid_experiment(dict(raw, status="running"))
         if not e:
             continue
-        per = planner.arm_results(facts, e)
+        per = planner.arm_results(facts, e, fairs)
         _, p = planner.arm_weights(per, e["id"])
         scored = {n: p[n] for n in p if p[n] is not None}
         lead = max(scored, key=scored.get) if scored else None

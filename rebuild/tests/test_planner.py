@@ -215,7 +215,7 @@ try:
         a = F(NOW - 2 * H + k, "attempt", item=7, qty_asked=5, buy_pct=0.35 if arm == "35%" else 0.66, exp="e1", arm=arm)
         tries.append(a)
         if (arm == "35%" and k % 6 != 0) or (arm == "66%" and k % 10 == 1):
-            tries.append(F(NOW - 2 * H + k + 0.5, "bought", attempt=a["id"], item=7, qty=4 if arm == "35%" else 6, total=400))
+            tries.append(F(NOW - 2 * H + k + 0.5, "bought", attempt=a["id"], item=7, qty=4 if arm == "35%" else 6, total=(4 if arm == "35%" else 6) * 50))
     factlog.write_facts(base + tries, sync_dir)
     lua_path = os.path.join(tmp, "Plan.lua")
     planner.main(["--sync", sync_dir, "--out-lua", lua_path, "--now", str(NOW)])
@@ -264,7 +264,9 @@ a1 = F(NOW - H, "attempt", item=7, qty_asked=5, buy_pct=0.5, exp="e3", arm="1s",
 a2 = F(NOW - H + 1, "attempt", item=7, qty_asked=5, buy_pct=0.5, exp="e3", arm="3s", list_age=2.6)
 won = F(NOW - H + 0.5, "bought", attempt=a1["id"], item=7, qty=4, total=400)
 per = planner.arm_results([a1, a2, won], ve)
-check(per == {"1s": [4], "3s": [0]}, f"list_age arms scored on units won: {per}")
+check(per == {"1s": [4], "3s": [0]}, f"no fair price: arms scored on units won: {per}")
+per = planner.arm_results([a1, a2, won], ve, {7: 200})
+check(per == {"1s": [3.6], "3s": [0.0]}, f"with a fair price: arms scored on profit won, in silver: {per}")
 tmp = tempfile.mkdtemp()
 try:
     sync_dir = os.path.join(tmp, "sync")

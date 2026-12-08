@@ -141,18 +141,27 @@ def valid_experiment(e):
             "min_tries": int(e.get("min_tries") or 40), "started": e.get("started")}
 
 
-def arm_results(facts, e):
-    """Per arm: the score of each try (buy_pct, list_age: units won; sell: 1 + markup if it didn't expire, else 0)."""
+def arm_results(facts, e, fairs=None):
+    """Per arm: the score of each try. buy_pct and list_age: profit won in silver (units x fair after
+    the AH cut, minus what was paid; 0 for a lost try), or units won where an item has no fair price.
+    Sell: 1 + markup if it didn't expire, else 0.
+
+    Profit, not win rate: a smaller ask wins more often by design, so win rate always favors it.
+    Profit, not units: a bigger ask buys deeper, pricier units, which units alone counts as equal."""
+    fairs = fairs or {}
     per = {a["name"]: [] for a in e["arms"]}
     value = {a["name"]: a["value"] for a in e["arms"]}
     if e["setting"] in ("buy_pct", "list_age"):
         won = {}
         for f in facts:
             if f.get("kind") == "bought" and f.get("attempt"):
-                won[f["attempt"]] = won.get(f["attempt"], 0) + (f.get("qty") or 0)
+                q, t = won.get(f["attempt"], (0, 0))
+                won[f["attempt"]] = (q + (f.get("qty") or 0), t + (f.get("total") or 0))
         for f in facts:
             if f.get("kind") == "attempt" and f.get("exp") == e["id"] and f.get("arm") in per:
-                per[f["arm"]].append(won.get(f["id"], 0))
+                q, t = won.get(f["id"], (0, 0))
+                fair = fairs.get(f.get("item"))
+                per[f["arm"]].append(round((q * fair * (1 - AH_CUT) - t) / 100, 2) if fair else q)
     else:
         posts = sorted((f for f in facts if f.get("kind") == "posted" and f.get("exp") == e["id"]
                         and f.get("arm") in per), key=lambda f: f["t"])
@@ -191,7 +200,7 @@ def arm_weights(per, seed):
     return {n: w[n] / tot for n in names}, p
 
 
-def loop_block(facts, sync_dir):
+def loop_block(facts, sync_dir, fairs=None):
     raw, status = read_loop(sync_dir) if sync_dir else (None, None)
     out = {}
     if isinstance(status, dict) and status.get("line"):
@@ -199,7 +208,7 @@ def loop_block(facts, sync_dir):
         out["status_at"] = status.get("updated")
     e = valid_experiment(raw)
     if e:
-        per = arm_results(facts, e)
+        per = arm_results(facts, e, fairs)
         w, p = arm_weights(per, e["id"])
         arms = []
         for a in e["arms"]:
@@ -580,7 +589,7 @@ def build_plan(facts, tsm, tsm_as_of=None, now=None, sync_dir=None):
                     "unstar": [{"item": i, "why": ", ".join(report[i]["reasons"])} for i in drop]},
         "items": plan_items,
         "appear_hours": report_hours,  # cheap units showing up per minute watched, by hour
-        "loop": loop_block(facts, sync_dir),  # the agents' status and running experiment
+        "loop": loop_block(facts, sync_dir, {i: p["fair"] for i, p in plan_items.items() if p.get("fair")}),  # the agents' status and running experiment
         "loop_src": loop_digest(sync_dir) if sync_dir else None,
     }
     return plan, report

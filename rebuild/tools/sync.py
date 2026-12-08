@@ -198,6 +198,12 @@ def mine(path, machine):
 
 # ---------------------------------------------------------------- one run
 
+def installed_copy():
+    """Only the installed copy updates itself, never a checkout of the repo."""
+    installed = os.path.abspath(HERE).startswith(os.path.abspath(config_dir()))
+    return installed or HERE != os.path.dirname(os.path.abspath(__file__))
+
+
 def run(machine, wow, remote, home, now=None, update_code=True, log=print):
     now = now or time.time()
     sync_dir = os.path.join(home, "sync")
@@ -222,6 +228,13 @@ def run(machine, wow, remote, home, now=None, update_code=True, log=print):
             inputs += 1  # new facts, prices or an agent's experiment: worth a new plan
     if pulled:
         notes.append(f"pulled {pulled} files")
+
+    # Tools update first, before anything here can fail: a half-updated set (a new planner.py
+    # with an old factlog.py) used to crash every later run before it reached the update.
+    if update_code and installed_copy():
+        n = update_from_repo(remote, remote_files, TOOLS_DIR, HERE, only=TOOL_FILES)
+        if n:
+            notes.append(f"updated {n} tool files (used from the next run)")
 
     svdir = saved_folder(wow)
     changed = False
@@ -297,10 +310,7 @@ def run(machine, wow, remote, home, now=None, update_code=True, log=print):
         n = update_from_repo(remote, remote_files, ADDON_DIR, addon, skip=GENERATED)
         if n:
             notes.append(f"updated {n} addon files")
-        # Only the installed copy updates itself, never a checkout of the repo.
-        installed = os.path.abspath(HERE).startswith(os.path.abspath(config_dir()))
-        if installed or HERE != os.path.dirname(os.path.abspath(__file__)):
-            update_from_repo(remote, remote_files, TOOLS_DIR, HERE, only=TOOL_FILES)
+
     if os.path.isdir(addon) and os.path.exists(latest):
         with open(latest, encoding="utf-8") as fh:
             plan = planner.int_keys(json.load(fh))
