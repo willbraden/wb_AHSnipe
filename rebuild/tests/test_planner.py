@@ -301,5 +301,22 @@ factlog.fill_expired_qty([xe])
 per = planner.arm_results([p1, p2, xe], sell_exp)
 check(per == {"0": [1.0], "3": [0.0]}, f"filled expired mail scores its post as expired: {per}")
 
+# ---------------------------------------------------------------- full-market scan leads
+scan = {"t": 1000, "machine": "pc", "read": 50, "items": {
+    "1": {"u": 100, "a": 5, "t": [[50, 10], [65, 20], [90, 70]]},   # TSM 100: 30 cheap
+    "2": {"u": 10, "a": 1, "t": [[10, 10]]},                         # sells too little
+    "3": {"u": 5, "a": 1, "t": [[95, 5]]},                           # nothing cheap
+    "4": {"u": 3, "a": 1, "t": [[1, 3]]},                            # no TSM price
+}}
+tsmS = {1: {"sale": 100, "sold": 500}, 2: {"sale": 1000, "sold": 5}, 3: {"sale": 100, "sold": 500}}
+leads = planner.scan_leads(scan, tsmS, {1: {"enabled": True}})
+check(len(leads) == 1 and leads[0]["item"] == 1 and leads[0]["units"] == 30, f"scan leads: only cheap, liquid items: {leads}")
+check(leads and leads[0]["gain"] == int(10 * (95 - 50) + 20 * (95 - 65)) and leads[0]["plan"] == "on",
+      f"scan leads: gold on the table after the cut: {leads}")
+lines = planner.scan_lines(scan, leads, {1: "Thing"}, now=1000 + 3600)
+check(any("Market scan (pc, 1h old" in x for x in lines) and any(x.strip().startswith("Thing") for x in lines),
+      f"scan report lines: {lines}")
+check(planner.scan_lines(None, [], {}) == [], "no scan: no section")
+
 print("all passed" if not failures else f"{len(failures)} failed")
 sys.exit(1 if failures else 0)

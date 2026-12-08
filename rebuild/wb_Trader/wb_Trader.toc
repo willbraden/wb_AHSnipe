@@ -4,12 +4,13 @@
 ## IconTexture: 133784
 ## Author: Will
 ## Version: 0.1
-## SavedVariables: wb_TraderFacts, wb_TraderNames, wb_TraderSettings
+## SavedVariables: wb_TraderFacts, wb_TraderNames, wb_TraderSettings, wb_TraderScan
 
 Machine.lua
 Plan.lua
 core.lua
 facts.lua
 shell.lua
+scan.lua
 ui.lua
 cover.lua

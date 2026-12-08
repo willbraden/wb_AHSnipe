@@ -17,6 +17,7 @@ Will prefers concise, plain language and no em dashes, in code comments, chat te
 | The spec: observations, actions, facts, the plan, live rules | `rebuild/CONTRACTS.md` |
 | Every decision a press makes (pure, no WoW API) | `rebuild/wb_Trader/core.lua` |
 | Game shell, window, fact log | `rebuild/wb_Trader/shell.lua`, `ui.lua`, `facts.lua` |
+| Full-market scan (`/trader scan`) and its uploads | `rebuild/wb_Trader/scan.lua`, `sync/scan/` |
 | The plan from facts and TSM prices | `rebuild/tools/planner.py` |
 | The 15-minute sync on each machine | `rebuild/tools/sync.py` (with `factlog.py`, `import_v1.py`, `luadata.py`) |
 | Dashboard data | `rebuild/tools/dashboard_data.py` |

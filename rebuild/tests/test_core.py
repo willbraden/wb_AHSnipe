@@ -869,6 +869,44 @@ check(Core.RecentAvg(TL, 9, 20) == 200, "holding 20: both batches")
 check(Core.RecentAvg(TL, 9, 15) == (3000 + 500) / 15, "holding 15: newest 10 plus 5 older")
 check(Core.RecentAvg(TL, 8, 5) is None, "no buys on record: nothing")
 
+# Server quote lifetime (GetQuoteDurationRemaining): confirm inside it, cancel after it.
+def quoted(left, t_quote=2.5):
+    st = fresh()
+    Core.step(st, tbl({"kind": "screen", "view": "commodity", "item": 101, "t": 2}))
+    Core.step(st, tbl({"kind": "listings", "item": 101, "t": 2, "tiers": [{"price": 100, "qty": 10, "mine": 0}]}))
+    press(st, 2.1)
+    q = {"kind": "quote", "item": 101, "qty": 6, "total": 600, "t": t_quote}
+    if left is not None:
+        q["left"] = left
+    Core.step(st, tbl(q))
+    return st
+
+st = quoted(3)
+a, d, _ = press(st, 4.0)
+check(a["kind"] == "confirm", f"1.5 s into a 3 s quote: confirm: {a}")
+st = quoted(3)
+_, d, _ = Core.step(st, tbl({"kind": "tick", "t": 5.4}))
+a, _, f = press(st, 5.4)
+check(py(d)["next"].startswith("Cancel") and a["kind"] == "cancel_quote" and a.get("reason") == "expired",
+      f"2.9 s into a 3 s quote: let it go, window and key agree: {py(d)['next']} / {a}")
+lost = [x for x in f if x["kind"] == "lost"]
+check(lost and lost[0]["reason"] == "expired" and lost[0].get("quote_s") == 3, f"expired quote is a lost try with its lifetime: {f}")
+a2, _, _ = press(st, 5.6)
+check(a2["kind"] == "search", f"after an expired quote, refresh first: {a2}")
+st = quoted(None)
+a, _, _ = press(st, 9.0)
+check(a["kind"] == "confirm", f"no lifetime from the server: the old 10 s rule: {a}")
+st = quoted(0)
+a, _, _ = press(st, 9.0)
+check(a["kind"] == "confirm", f"a lifetime of 0 is ignored, never blocks buys: {a}")
+st = quoted(4)
+press(st, 3.0)
+_, _, f = Core.step(st, tbl({"kind": "buy_result", "item": 101, "qty": 5, "total": 500, "ok": True, "asked": 6, "t": 3.5}))
+f = py(f)
+b = [x for x in f if x["kind"] == "bought"]
+check(b and b[0]["qty"] == 5 and b[0].get("asked") == 6 and b[0].get("quote_s") == 4,
+      f"bought fact keeps the real units, what was asked and the quote lifetime: {f}")
+
 for msg in failures:
     print("FAIL", msg)
 print("all passed" if not failures else f"{len(failures)} failed")

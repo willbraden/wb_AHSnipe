@@ -292,7 +292,7 @@ C_AuctionHouse = {
       local total = BookTotal(item, qty)
       if not total then FIRE("COMMODITY_PRICE_UNAVAILABLE") return end
       total = total + SIM.move_quote
-      SIM.quote = { item = item, qty = qty, total = total }
+      SIM.quote = { item = item, qty = qty, total = total, at = NOW }
       FIRE("COMMODITY_PRICE_UPDATED", math.floor(total / qty), total)
     end)
   end,
@@ -311,13 +311,32 @@ C_AuctionHouse = {
         MONEY = MONEY - (SIM.quote and SIM.quote.total or 0)
         GIVE(item, qty)
         if SIM.busy_after_buy then SIM.ready = false; After(SIM.busy_after_buy, function() SIM.ready = true end) end
-        FIRE("COMMODITY_PURCHASE_SUCCEEDED")
+        -- SIM.purchased: also send COMMODITY_PURCHASED (first) with this many units, or true for all
+        if SIM.purchased then FIRE("COMMODITY_PURCHASED", item, SIM.purchased == true and qty or SIM.purchased) end
+        if not SIM.no_succeeded then FIRE("COMMODITY_PURCHASE_SUCCEEDED") end
         FIRE("BAG_UPDATE_DELAYED")
       end
     end)
     SIM.confirming = { item = item, qty = qty } -- after Send, so the call itself isn't counted as waiting on itself
   end,
   CancelCommoditiesPurchase = function() Note("CancelCommoditiesPurchase", {}) SIM.quote = nil end,
+  -- SIM.quote_secs: how long the server holds a quote (nil: this client doesn't say)
+  GetQuoteDurationRemaining = function()
+    if SIM.quote_secs == nil then return nil end
+    if not (SIM.quote and SIM.quote.at) then return 0 end
+    return math.max(0, SIM.quote_secs - (NOW - SIM.quote.at))
+  end,
+  CancelSell = function() Note("CancelSell", {}) end,
+  -- Full-market scan. SIM.replicate: { {item, count, buyout}, ... }; read 0-based like the client.
+  ReplicateItems = function()
+    Send("ReplicateItems", {}, function() SIM.replicated = true FIRE("REPLICATE_ITEM_LIST_UPDATE") end)
+  end,
+  GetNumReplicateItems = function() return SIM.replicated and #(SIM.replicate or {}) or 0 end,
+  GetReplicateItemInfo = function(i)
+    local r = SIM.replicated and SIM.replicate[i + 1]
+    if not r then return nil end
+    return "name", 1, r[2], 1, true, 1, nil, 0, 0, r[3], 0, nil, nil, "Seller", "Seller", 0, r[1], true
+  end,
   -- Like the real client: counts the item across all bags, not just this slot.
   GetAvailablePostCount = function(loc)
     local s = SIM.bags[loc.bag] and SIM.bags[loc.bag][loc.slot]
@@ -326,6 +345,10 @@ C_AuctionHouse = {
   CalculateCommodityDeposit = function(_, _, qty) return 3 * qty end,
   PostCommodity = function(loc, duration, qty, price)
     local s = SIM.bags[loc.bag] and SIM.bags[loc.bag][loc.slot]
+    if SIM.post_needs_confirm then
+      Note("PostCommodity", { s and s.itemID, qty, price, loc.bag, loc.slot, duration })
+      return true
+    end
     local posting = { item = s and s.itemID, qty = qty, price = price, bag = loc.bag, slot = loc.slot }
     Send("PostCommodity", { s and s.itemID, qty, price, loc.bag, loc.slot, duration }, function()
       local p = posting

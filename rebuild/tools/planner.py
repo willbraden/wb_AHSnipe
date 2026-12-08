@@ -23,6 +23,7 @@ Plus the basis (what's held and its cost, across machines) and star suggestions.
 """
 import argparse
 import datetime
+import glob
 import hashlib
 import json
 import math
@@ -646,7 +647,73 @@ def coins(c):
     return sign + " ".join(parts[:2] if g else parts)
 
 
-def report_text(plan, report, names=None):
+# ---------------------------------------------------------------- full-market scan (/trader scan)
+
+SCAN_LEAD_PCT = 0.70   # a unit is "cheap" at or under this share of TSM's sale average
+SCAN_MIN_SOLD = 20     # ...on items the region sells at least this many of per day
+SCAN_LEADS = 15        # rows in the report
+
+
+def read_scans(sync_dir):
+    """The newest scan in sync/scan/ (any machine), or None."""
+    best = None
+    for path in glob.glob(os.path.join(sync_dir, "scan", "*.json")):
+        try:
+            with open(path, encoding="utf-8") as fh:
+                s = json.load(fh)
+        except (OSError, ValueError):
+            continue
+        if s.get("items") and (best is None or (s.get("t") or 0) > (best.get("t") or 0)):
+            best = s
+    return best
+
+
+def scan_leads(scan, tsm, plan_items, limit=SCAN_LEADS):
+    """Items with units listed well under TSM's sale average, by gold on the table after the
+    cut. Only the cheapest tiers are scanned, so the units and gold are at least this much."""
+    out = []
+    for key, it in (scan or {}).get("items", {}).items():
+        item = int(key)
+        ts = tsm.get(item) or {}
+        sale, sold = ts.get("sale"), ts.get("sold") or 0
+        if not sale or sold < SCAN_MIN_SOLD:
+            continue
+        worth = sale * (1 - AH_CUT)
+        units = gain = 0
+        for price, qty in it.get("t") or []:
+            if price > SCAN_LEAD_PCT * sale:
+                break
+            units += qty
+            gain += qty * (worth - price)
+        if units:
+            p = plan_items.get(item)
+            out.append({"item": item, "units": units, "gain": int(gain), "min": it["t"][0][0],
+                        "pct": it["t"][0][0] / sale, "listed": it.get("u"), "sold": sold,
+                        "plan": "off" if p and not p.get("enabled") else ("on" if p else "")})
+    out.sort(key=lambda r: -r["gain"])
+    return out[:limit]
+
+
+def scan_lines(scan, leads, names, now=None):
+    if not scan:
+        return []
+    now = now or time.time()
+    age = (now - (scan.get("t") or now)) / 3600
+    lines = ["", f"Market scan ({scan.get('machine') or '?'}, {age:.0f}h old, {scan.get('read') or 0} listings"
+             f"{', partial' if scan.get('partial') else ''}): units under {int(SCAN_LEAD_PCT * 100)}% of TSM's "
+             f"sale average, on items selling {SCAN_MIN_SOLD}+ a day in the region. Leads to look at, not buys."]
+    if not leads:
+        return lines + ["  none"]
+    lines.append(f"  {'item':28} {'cheap':>6} {'cheapest':>9} {'of tsm':>6} {'on table':>10} {'listed':>7} "
+                 f"{'sold/day':>8}  plan")
+    for r in leads:
+        nm = names.get(r["item"]) or f"item {r['item']}"
+        lines.append(f"  {nm[:28]:28} {r['units']:>6} {coins(r['min']):>9} {int(r['pct'] * 100):>5}% "
+                     f"{coins(r['gain']):>10} {r['listed'] or 0:>7} {r['sold']:>8}  {r['plan']}")
+    return lines
+
+
+def report_text(plan, report, names=None, extra=None):
     names = names or {}
 
     def nm(i):
@@ -685,6 +752,7 @@ def report_text(plan, report, names=None):
         lines += ["", "Worth starring: " + ", ".join(f"{nm(x['item'])} ({x['why']})" for x in s["star"])]
     if s["unstar"]:
         lines += ["", "Worth unstarring: " + ", ".join(f"{nm(x['item'])} ({x['why']})" for x in s["unstar"])]
+    lines += extra or []
     return "\n".join(lines) + "\n"
 
 
@@ -712,7 +780,9 @@ def main(argv=None):
         with open(os.path.join(d, name), "w", encoding="utf-8", newline="\n") as fh:
             json.dump(plan, fh, indent=1, sort_keys=True)
     with open(os.path.join(d, "report.txt"), "w", encoding="utf-8", newline="\n") as fh:
-        fh.write(report_text(plan, report, names))
+        scan = read_scans(a.sync)
+        extra = scan_lines(scan, scan_leads(scan, tsm, plan["items"]), names, a.now) if scan else None
+        fh.write(report_text(plan, report, names, extra))
     if a.out_lua:
         write_lua(plan, a.out_lua)
     print(f"Plan {plan['plan_id']}: {len(plan['items'])} items, "

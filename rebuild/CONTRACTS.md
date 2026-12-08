@@ -35,8 +35,8 @@ Every observation has `kind` and `t` (time). The core never reads the game itsel
 | `screen` | `view` (`favorites`, `commodity`, `sell`, `none`), `item?` | what the AH is showing changed |
 | `favorites` | `rows: [{item, min_price, qty}]` | the favorites list loaded |
 | `listings` | `item`, `tiers: [{price, qty, mine}]` (cheapest first, up to 40), `full`, `total?` (every unit listed) | a commodity search returned |
-| `quote` | `item`, `qty`, `total` | the server confirmed a commodity price |
-| `buy_result` | `item`, `qty`, `total`, `ok`, `reason?` | a purchase finished (`reason`: `beaten`, `moved`, `sold_out`, `no_answer`, `error`) |
+| `quote` | `item`, `qty`, `total`, `left?` (seconds the server holds the price, from `GetQuoteDurationRemaining`; ignored if 0 or missing) | the server confirmed a commodity price |
+| `buy_result` | `item`, `qty`, `total`, `ok`, `reason?`, `asked?` | a purchase finished (`reason`: `beaten`, `moved`, `expired`, `sold_out`, `no_answer`, `error`). `COMMODITY_PURCHASED` or `COMMODITY_PURCHASE_SUCCEEDED` ends a buy, whichever comes first; when the server gave fewer units than asked, `qty` is what arrived and `asked` what was quoted |
 | `queue` | `state` (`queued`, `sent`, `ready`, `busy`) | the AH message queue changed |
 | `post_result` | `item`, `slot`, `qty`, `price`, `deposit`, `ok`, `reason?` | an auction post finished |
 | `bags` | `items: [{item, count, deposit_each, stacks: [{slot, count}]}]` (`deposit_each`: the deposit per unit for the shortest auction, 2 hours in this client) | bag contents changed (only items the plan knows) |
@@ -96,7 +96,7 @@ The only thing saved during play. Append-only. Every fact has:
 | `session` | `machine`, `addon_version`, `plan_id`, `start` / `end` | AH open and close (gives AH time) |
 | `seen` | `item`, `tiers` (others' only, cheapest 20), `total?` (every unit listed, all sellers) | a `listings` observation, at most once per item per 60 s |
 | `attempt` | `item`, `qty_asked`, `buy_pct`, `max`, `plan_max`, `live_cap`, `list_age` (seconds old the list was), `exp?`, `arm?` | a `quote` action |
-| `bought` / `lost` | `attempt`, `qty`, `total`, `reason?` | a `buy_result` |
+| `bought` / `lost` | `attempt`, `qty`, `total`, `reason?`, `quote_s?` (the server's quote lifetime), `asked?` | a `buy_result`, or a quote let go (`moved` over max, `expired` past its lifetime) |
 | `posted` | `item`, `qty`, `price`, `deposit`, `exp?`, `arm?` | a successful `post_result` |
 | `sold` | `mail_id`, `item` (or `name` when no id was found), `qty`, `gross`, `cut`, `deposit_back` | a `mail` row, once per `mail_id`. The planner fills a missing `item` in memory from the name cache (`--names`), else the oldest unmatched earlier post of the ids sharing that name (`factlog.fill_mail_items`) |
 | `expired` | `mail_id`, `item` (or `name`), `qty` | a `mail` row, once per `mail_id`; a missing `item` is filled like `sold`. The planner gives old facts with `qty` 0 the "(N)" in their `mail_id`, else 1 |
@@ -177,7 +177,10 @@ sync/
   tsm/AppData.lua                  TSM's region prices, from the PC
   plans/latest.json                the newest plan (with its basis)
   plans/report.txt                 the plan as a table, for reading
+  scan/<machine>.json              the latest /trader scan from that machine (units and cheapest tiers per item)
 ```
+
+**Full-market scan.** `/trader scan` (`wb_Trader/scan.lua`) asks for every listing once (`ReplicateItems`), only when the AH is idle and at most every 15 minutes; the shell holds back every other send until it's read. Saved as `wb_TraderScan` = `{ t, machine, listings, read, skipped, items = { [item] = { u = units, a = listings, t = { {price, qty}, ... cheapest 8 } }, sample }`. The sync uploads it and the planner's report lists items with units under 70% of TSM's sale average (`planner.scan_leads`). It changes no plan value.
 
 `rebuild/tools/sync.py` does one whole run on either machine: pull `sync/`, copy new facts out of the saved data, import wb_AHSnipe's saved data again whenever it changed (you may still trade with it), copy TSM prices (PC), rebuild the plan when facts or prices changed or it's 6+ hours old, upload this machine's files in one commit, then, only where wb_Trader is installed, write its `Plan.lua` and `Machine.lua` and update its files from the repo; the tools update themselves too. With `--data-upload` (the schedule passes it) it also runs `tools/upload-data.py` for wb_AHSnipe's files.
 

@@ -40,6 +40,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import factlog  # noqa: E402
 import import_v1  # noqa: E402
+import luadata  # noqa: E402
 import planner  # noqa: E402
 
 REPO, BRANCH = "willbraden/wb_AHSnipe", "main"
@@ -191,9 +192,28 @@ def mine(path, machine):
     """Files this machine may upload: its own facts, TSM prices (PC) and the plan."""
     if path.startswith((f"sync/facts/{machine}/", f"sync/facts/v1.{machine}/")):
         return True
+    if path == f"sync/scan/{machine}.json":
+        return True
     if path == "sync/tsm/AppData.lua":
         return machine == "pc"
     return path in ("sync/plans/latest.json", "sync/plans/report.txt")
+
+
+def write_scan(scan, sync_dir, machine):
+    """The game's latest scan to sync/scan/<machine>.json, when it's newer. True if written."""
+    if not (isinstance(scan, dict) and scan.get("t") and scan.get("items")):
+        return False
+    path = os.path.join(sync_dir, "scan", f"{machine}.json")
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as fh:
+            try:
+                if (json.load(fh).get("t") or 0) >= scan["t"]:
+                    return False
+            except ValueError:
+                pass
+    keep = {k: scan.get(k) for k in ("t", "machine", "listings", "read", "skipped", "partial", "sample")}
+    keep["items"] = {str(i): v for i, v in scan["items"].items()}
+    return write_if_changed(path, json.dumps(keep, sort_keys=True, separators=(",", ":")).encode())
 
 
 # ---------------------------------------------------------------- one run
@@ -224,7 +244,7 @@ def run(machine, wow, remote, home, now=None, update_code=True, log=print):
             continue
         write_if_changed(local, remote.get(path))
         pulled += 1
-        if path.startswith(("sync/facts/", "sync/tsm/", "sync/loop/")):
+        if path.startswith(("sync/facts/", "sync/tsm/", "sync/loop/", "sync/scan/")):
             inputs += 1  # new facts, prices or an agent's experiment: worth a new plan
     if pulled:
         notes.append(f"pulled {pulled} files")
@@ -239,12 +259,17 @@ def run(machine, wow, remote, home, now=None, update_code=True, log=print):
     svdir = saved_folder(wow)
     changed = False
 
-    # 2. new facts from the game
+    # 2. new facts from the game, and its latest full-market scan (/trader scan)
     if svdir and os.path.exists(os.path.join(svdir, "wb_Trader.lua")):
-        n = factlog.write_facts(factlog.read_saved(os.path.join(svdir, "wb_Trader.lua")), sync_dir)
+        saved_path = os.path.join(svdir, "wb_Trader.lua")
+        data = luadata.load(saved_path)
+        n = factlog.write_facts(factlog.read_saved(saved_path, data), sync_dir)
         if n:
             changed = True
             notes.append(f"{n} new facts")
+        if write_scan(data.get("wb_TraderScan"), sync_dir, machine):
+            changed = True
+            notes.append("new market scan")
 
     # 3. wb_AHSnipe's history: imported again whenever its saved data changed, since you
     # may still trade with it. The import file is rebuilt whole; its ids are only read offline.

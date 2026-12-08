@@ -74,9 +74,9 @@ def day_of(t):
 # ---------------------------------------------------------------- reading and writing
 
 
-def read_saved(path):
-    """Facts from the game's saved data file (wb_TraderFacts)."""
-    saved = luadata.load(path).get("wb_TraderFacts")
+def read_saved(path, data=None):
+    """Facts from the game's saved data file (wb_TraderFacts). data: the file already loaded."""
+    saved = (data if data is not None else luadata.load(path)).get("wb_TraderFacts")
     if not isinstance(saved, dict):
         return []
     rows = saved.get("rows") or []

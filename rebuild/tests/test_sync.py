@@ -2,6 +2,7 @@
 the Deck. Checks the first run (import, plan, install), that nothing is uploaded
 twice, that each machine uploads only its own files, that the two converge
 instead of trading commits, and that the installed Plan.lua works in the game."""
+import json
 import os
 import shutil
 import sys
@@ -185,6 +186,22 @@ try:
     check(not os.path.exists(os.path.join(pc_home, "sync.lock")), "lock released")
 finally:
     shutil.rmtree(tmp)
+
+# ---------------------------------------------------------------- full-market scan upload
+tmp2 = tempfile.mkdtemp()
+try:
+    sc = {"t": 500, "machine": "pc", "read": 3, "items": {101: {"u": 3, "a": 1, "t": [[10, 3]]}}}
+    check(sync.write_scan(sc, tmp2, "pc"), "scan: written the first time")
+    check(not sync.write_scan(sc, tmp2, "pc"), "scan: the same scan isn't written again")
+    with open(os.path.join(tmp2, "scan", "pc.json")) as fh:
+        got = json.load(fh)
+    check(got["items"]["101"]["t"] == [[10, 3]] and got["t"] == 500, f"scan: saved as JSON: {got}")
+    check(not sync.write_scan({"t": 400, "items": {1: {}}}, tmp2, "pc"), "scan: an older scan never replaces a newer")
+    check(not sync.write_scan(None, tmp2, "pc"), "scan: no scan, nothing written")
+    check(sync.mine("sync/scan/pc.json", "pc") and not sync.mine("sync/scan/deck.json", "pc"),
+          "scan: each machine uploads only its own")
+finally:
+    shutil.rmtree(tmp2)
 
 print("all passed" if not failures else f"{len(failures)} failed")
 sys.exit(1 if failures else 0)

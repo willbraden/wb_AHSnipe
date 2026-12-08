@@ -598,6 +598,8 @@ SlashCmdList.WBTRADER = function(arg)
   local st = S.st
   if arg == "probe" then
     wb_Trader_Probe()
+  elseif arg == "scan" then
+    if wb_Trader_Scan then wb_Trader_Scan() end
   elseif arg == "cover" then
     if wb_Trader_Cover then wb_Trader_Cover() end
   elseif arg == "window" then
@@ -617,6 +619,7 @@ SlashCmdList.WBTRADER = function(arg)
     print("  /trader window   show or hide the window      /trader ping   jump sound on or off")
     print("  /trader probe    list the textures of the frame under the mouse")
     print("  /trader cover    spreadsheet over the game (the trade key still works)")
+    print("  /trader scan     read the whole AH once (every 15 min at most) for the planner's report")
   end
 end
 

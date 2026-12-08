@@ -27,7 +27,8 @@ local K = {
                            -- result or a rejected quote marks the list out of date at once, as wb_AHSnipe did)
   QUOTE_FRESH = 2,         -- ...but a quote needs a list this fresh: older ones mostly lost to "price moved"
                            -- (Deck, 2026-11-29: 26% won under 2 s old, 13% at 2 s or more), so refresh first
-  QUOTE_TTL = 10,          -- seconds a quote may be confirmed
+  QUOTE_TTL = 10,          -- seconds a quote may be confirmed (shorter if the server says so)
+  QUOTE_MARGIN = 0.3,      -- a quote with less than this left is treated as run out (the confirm needs time to land)
   GOLD_EVERY = 300,        -- at most one gold fact per character per 5 minutes
   WAIT = 2.5,              -- seconds before a search or quote in flight is given up (answers take ~0.7 s)
   CONFIRM_WAIT = 10,       -- seconds before a confirm in flight counts as no answer
@@ -318,6 +319,11 @@ local function DecideCommodity(st)
 
   -- A quote is back: confirm only at or under max, else cancel.
   local q = st.quote
+  if q and q.item == item and q.expires and st.t >= q.expires - K.QUOTE_MARGIN then
+    -- The server's hold on this price is over (or nearly): let it go and look again.
+    return { kind = "cancel_quote", item = item, reason = "expired" },
+      D("Cancel: the quote ran out", "stop", "Quotes last " .. q.left .. " s here")
+  end
   if q and q.item == item and st.t - q.t < K.QUOTE_TTL then
     local L = st.listings[item]
     local m = Core.EffectiveMax(st, item, L and L.tiers)
@@ -678,7 +684,10 @@ function Apply.listings(st, obs, out)
 end
 
 function Apply.quote(st, obs)
-  st.quote = { item = obs.item, qty = obs.qty, total = obs.total, t = st.t }
+  -- left: seconds the server will hold this price (GetQuoteDurationRemaining), when it says.
+  local left = type(obs.left) == "number" and obs.left > 0 and obs.left or nil
+  st.quote = { item = obs.item, qty = obs.qty, total = obs.total, t = st.t, left = left,
+    expires = left and st.t + left or nil }
   ClearInflight(st, "quote", obs.item)
 end
 
@@ -687,6 +696,7 @@ function Apply.buy_result(st, obs, out, disp)
   ClearInflight(st, "quote", obs.item) -- a quote the server couldn't give (sold out) ends here too
   -- Whatever the result, the list the buy came from is out of date: refresh before quoting again.
   if obs.item and st.listings[obs.item] then st.listings[obs.item].t = -1e9 end
+  local quote_s = st.quote and st.quote.left
   st.quote = nil
   local s = Session(st, obs.item)
   s.tries = s.tries + 1
@@ -702,13 +712,14 @@ function Apply.buy_result(st, obs, out, disp)
     b.count = b.count + obs.qty
     st.bags[obs.item] = b
     Core.Account(st.costs, st.mail_seen,
-      Fact(st, out, "bought", { attempt = ref, item = obs.item, qty = obs.qty, total = obs.total }))
+      Fact(st, out, "bought", { attempt = ref, item = obs.item, qty = obs.qty, total = obs.total, quote_s = quote_s,
+        asked = obs.asked }))
     st.flips[obs.item] = true
     Core.AddLot(st.lots, obs.item, obs.qty, obs.total)
     disp.chat = { kind = "bought", item = obs.item, qty = obs.qty, total = obs.total, profit = profit,
       session_total = st.session_profit }
   else
-    Fact(st, out, "lost", { attempt = ref, item = obs.item, qty = obs.qty, reason = obs.reason })
+    Fact(st, out, "lost", { attempt = ref, item = obs.item, qty = obs.qty, reason = obs.reason, quote_s = quote_s })
     disp.chat = { kind = "failed", item = obs.item, reason = obs.reason }
   end
 end
@@ -866,14 +877,15 @@ local function Press(st, obs, out)
     if st.item then st.left[st.item] = st.t end
     st.empty_presses, st.bait_presses = 0, 0
   elseif action.kind == "cancel_quote" then
-    -- The quote came back over max: someone took the cheap units first. It counts as a
-    -- lost try, and the list it was built from is out of date, so the next press refreshes.
+    -- The quote came back over max (someone took the cheap units first), or ran out before
+    -- a confirm. It counts as a lost try, and the list it was built from is out of date,
+    -- so the next press refreshes.
     local q = st.quote
     st.quote = nil
     local s = Session(st, action.item)
     s.tries = s.tries + 1
     Fact(st, out, "lost", { attempt = st.attempt and st.attempt.id, item = action.item, qty = q and q.qty,
-      total = q and q.total, reason = "moved" })
+      total = q and q.total, reason = action.reason or "moved", quote_s = q and q.left })
     st.attempt = nil
     if st.listings[action.item] then st.listings[action.item].t = -1e9 end
   elseif action.kind == "hold" then

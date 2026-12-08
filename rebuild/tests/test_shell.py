@@ -419,5 +419,98 @@ check(tl and tl.qty == 1 and tl.mail_id.startswith("mailx:Thick Leather|0|"),
 check(sc and sc.qty == 20 and sc.mail_id.startswith("mailx:Silk Cloth (29)|20|"),
       f"a count from the item wins over the subject: {sc and (sc.qty, sc.mail_id)}")
 
+# ---------------------------------------------------------------- 10. the server's quote lifetime
+def to_quote(seed, setup=""):
+    L, ns = new_game(seed)
+    G = L.globals()
+    L.execute("SIM.win_chance = 1 " + setup)
+    G.OPEN_AH()
+    for _ in range(3):
+        G.PRESS("main"); G.PUMP(1)
+    return L, G, G.wb_Trader_State
+
+L, G, S = to_quote(10, "SIM.quote_secs = 5")
+check(calls(L, "StartCommoditiesPurchase") and S.st.quote and S.st.quote.left, "quote carries the server's lifetime")
+L.execute("SIM.quote.at = NOW - 10")  # the server dropped it early; the core still thinks it's good
+G.PRESS("main"); G.PUMP(1)
+check(not calls(L, "ConfirmCommoditiesPurchase"), "edge: no confirm on a quote the server no longer holds")
+check(calls(L, "CancelCommoditiesPurchase"), "edge: that quote is cancelled")
+lost = [f for f in facts(L) if f.kind == "lost"]
+check(lost and lost[-1].reason == "expired", f"edge: counted as expired: {[f.reason for f in lost]}")
+
+L, G, S = to_quote(11, "SIM.quote_secs = 0")
+G.PRESS("main"); G.PUMP(1)
+check(calls(L, "ConfirmCommoditiesPurchase"), "a client that always says 0 never blocks a buy")
+
+L, G, S = to_quote(12)
+G.PRESS("main"); G.PUMP(1)
+check(calls(L, "ConfirmCommoditiesPurchase"), "no quote lifetime API: buys as before")
+
+# ---------------------------------------------------------------- 11. COMMODITY_PURCHASED
+L, G, S = to_quote(13, "SIM.purchased = true; SIM.no_succeeded = true")
+G.PRESS("main"); G.PUMP(1)
+b = [f for f in facts(L) if f.kind == "bought"]
+check(len(b) == 1 and b[0].qty == 19 and not [f for f in facts(L) if f.kind == "lost"],
+      f"COMMODITY_PURCHASED alone counts the buy: {[(f.kind, f.qty) for f in facts(L) if f.kind in ('bought', 'lost')]}")
+G.PUMP(12)
+check(not [f for f in facts(L) if f.kind == "lost"], "and no 'no answer' loss 10 s later")
+
+L, G, S = to_quote(14, "SIM.purchased = true")
+G.PRESS("main"); G.PUMP(1)
+b = [f for f in facts(L) if f.kind == "bought"]
+check(len(b) == 1, f"both events: one buy, not two: {len(b)}")
+
+L, G, S = to_quote(15, "SIM.purchased = 10")
+G.PRESS("main"); G.PUMP(1)
+b = [f for f in facts(L) if f.kind == "bought"]
+check(b and b[0].qty == 10 and b[0].asked == 19 and b[0].total == round(19 * 120 * 10 / 19),
+      f"a short fill counts what arrived: {b and (b[0].qty, b[0].asked, b[0].total)}")
+
+# ---------------------------------------------------------------- 12. a post the client wants a second OK for
+L, ns = new_game(16)
+G = L.globals()
+S = G.wb_Trader_State
+L.execute("GIVE(301, 250); SIM.post_needs_confirm = true")
+G.OPEN_AH()
+G.OPEN_SELL_TAB()
+for _ in range(3):
+    G.PRESS("main"); G.PUMP(1)
+check(calls(L, "PostCommodity") and calls(L, "CancelSell"), "post that needs a second OK: let go at once")
+check(S.pendingPost is None, "nothing left waiting for an answer")
+check(not [f for f in facts(L) if f.kind == "posted"], "and not logged as posted")
+
+# ---------------------------------------------------------------- 13. full-market scan
+L, ns = new_game(17)
+G = L.globals()
+S = G.wb_Trader_State
+G.SlashCmdList.WBTRADER("scan")
+check(not calls(L, "ReplicateItems"), "scan: not with the AH closed")
+G.OPEN_AH()
+L.execute("""SIM.replicate = { {301, 10, 1000}, {301, 5, 600}, {301, 1, 99}, {302, 20, 9000}, {999, 0, 50},
+  {303, 3, 300}, {303, 2, 200} }""")
+G.SlashCmdList.WBTRADER("scan")
+check(len(calls(L, "ReplicateItems")) == 1 and S.scanning, "scan: asked once, trading paused")
+n0 = len(calls(L))
+G.PRESS("main")
+check(len(calls(L)) == n0, "scan: a press while it waits sends nothing")
+G.PUMP(1); G.PUMP(0.1); G.PUMP(0.1)
+sc = G.wb_TraderScan
+check(sc and sc["items"] and not S.scanning, "scan: saved, trading back on")
+i301 = sc["items"][301]
+check(i301.u == 16 and i301.a == 3 and i301.t[1][1] == 99 and i301.t[1][2] == 1 and i301.t[2][1] == 100 and i301.t[3][1] == 120,
+      f"scan: units, listings, unit prices cheapest first: {i301.u} {i301.a} {[(i301.t[k][1], i301.t[k][2]) for k in (1, 2, 3)]}")
+check(sc["items"][303].t[1][1] == 100 and sc["items"][303].t[1][2] == 5, "scan: same unit price from two listings is one tier")
+check(sc["items"][999] is None and sc.skipped == 1 and sc.read == 6, f"scan: a bad row is skipped: {sc.skipped} {sc.read}")
+check(sc.sample and sc.sample[1].item == 301 and sc.sample[1].buyout == 1000, "scan: raw sample kept for checking")
+G.SlashCmdList.WBTRADER("scan")
+check(len(calls(L, "ReplicateItems")) == 1, "scan: no second scan inside 15 minutes")
+G.PRESS("main"); G.PUMP(1)
+check(len(calls(L)) > n0, "scan: trading sends again after it")
+L.execute("NOW = NOW + 901")
+G.SlashCmdList.WBTRADER("scan")
+check(len(calls(L, "ReplicateItems")) == 2, "scan: allowed again after 15 minutes")
+G.CLOSE_AH()
+check(not S.scanning, "scan: the AH closing before the list comes ends the wait")
+
 print("all passed" if not failures else f"{len(failures)} failed")
 sys.exit(1 if failures else 0)

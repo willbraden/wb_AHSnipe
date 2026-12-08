@@ -7,7 +7,8 @@
 --   * quote, confirm and post only run on a key press (Core.NEEDS_PRESS)
 --   * nothing that talks to the AH goes out while a message is queued, a buy or
 --     post is in flight, or the AH says it isn't ready
---   * a confirm only goes out if the server's quote is at or under max_total
+--   * a confirm only goes out if the server's quote is at or under max_total, and
+--     while the server still holds that price (when it says how long)
 
 local ADDON, ns = ...
 local Core, Facts = ns.Core, ns.Facts
@@ -26,7 +27,7 @@ local S = {
   queued = false,         -- an AH message is waiting its turn
   ready = true,           -- the AH's throttle says it can take a message
   pendingQuote = nil,     -- { item, qty }: StartCommoditiesPurchase sent
-  quoteTotal = nil,       -- { item, qty, total }: the server's latest quote
+  quoteTotal = nil,       -- { item, qty, total, left }: the server's latest quote
   pendingConfirm = nil,   -- { item, qty, total }: ConfirmCommoditiesPurchase sent
   pendingPost = nil,      -- { item, slot, qty, price, deposit, at }
   slots = {},             -- slot number -> { bag, slot } from the last bag scan
@@ -130,12 +131,19 @@ local function Ready()
   return not ok or r ~= false
 end
 
+-- Seconds the server will still hold the current commodity quote, or nil if it doesn't say.
+local function QuoteLeft()
+  if not (C_AuctionHouse and C_AuctionHouse.GetQuoteDurationRemaining) then return nil end
+  local ok, s = pcall(C_AuctionHouse.GetQuoteDurationRemaining)
+  if ok and type(s) == "number" then return s end
+end
+
 -- Your auctions: once per AH visit, ask which of your units are still listed, so the
 -- stock list counts what's really there (bags + listed), not units already sold whose
 -- mail is unread. Sent only when the AH is idle; a press that comes meanwhile is held
 -- back by the usual check, like any other request in flight.
 local function SendOwned()
-  if not S.ownedWanted or S.queued or not Ready() then return end
+  if not S.ownedWanted or S.queued or S.scanning or not Ready() then return end
   if S.pendingQuote or S.pendingConfirm or S.pendingPost or (S.st and S.st.inflight) then return end
   if not (C_AuctionHouse and C_AuctionHouse.QueryOwnedAuctions) then S.ownedWanted = false return end
   if pcall(C_AuctionHouse.QueryOwnedAuctions, {}) then
@@ -316,7 +324,7 @@ Do = function(a, fromPress)
   local ah = AH()
   if not ah then return end
   if (Core.NEEDS_PRESS[a.kind] and not fromPress)
-      or (SENDS[a.kind] and (S.queued or not Ready() or S.pendingConfirm or S.pendingPost
+      or (SENDS[a.kind] and (S.queued or not Ready() or S.pendingConfirm or S.pendingPost or S.scanning
         or (S.ownedAt and Now() - S.ownedAt < 2))) then
     -- Held back here: tell the core nothing went out, so it doesn't wait for an answer.
     S.ready = Ready()
@@ -366,6 +374,14 @@ Do = function(a, fromPress)
       BuyFailed("over_max")
       return
     end
+    -- Only when the quote came with a lifetime: a client that always says 0 can't block buys.
+    local left = QuoteLeft()
+    if q.left and q.left > 0 and left and left <= 0 then
+      pcall(C_AuctionHouse.CancelCommoditiesPurchase)
+      S.pendingConfirm = { item = a.item, qty = a.qty, total = q.total }
+      BuyFailed("expired")
+      return
+    end
     if GetMoney() < q.total then
       pcall(C_AuctionHouse.CancelCommoditiesPurchase)
       S.pendingConfirm = { item = a.item, qty = a.qty, total = q.total }
@@ -392,8 +408,15 @@ Do = function(a, fromPress)
     local okd, dep = pcall(C_AuctionHouse.CalculateCommodityDeposit, a.item, DURATION, qty)
     S.pendingPost = { item = a.item, slot = a.slot, qty = qty, price = a.price, deposit = okd and dep or 0, at = GetTime() }
     if qty < 1 then PostFailed("gone") return end
-    local ok, err = pcall(C_AuctionHouse.PostCommodity, loc, DURATION, qty, a.price)
-    if not ok then PostFailed(tostring(err)) end
+    local ok, res = pcall(C_AuctionHouse.PostCommodity, loc, DURATION, qty, a.price)
+    if not ok then
+      PostFailed(tostring(res))
+    elseif res == true then
+      -- The client wants a second OK (its "price is far below" warning), so nothing went
+      -- out. Say so now instead of waiting 10 s for an answer that won't come.
+      pcall(C_AuctionHouse.CancelSell)
+      PostFailed("needs_confirm")
+    end
   elseif a.kind == "sound" then
     if PlaySound then pcall(PlaySound, (SOUNDKIT and SOUNDKIT.MAP_PING) or 3175) end
   end
@@ -448,8 +471,8 @@ local EVENTS = {
   "AUCTION_HOUSE_THROTTLED_MESSAGE_RESPONSE_RECEIVED",
   "AUCTION_HOUSE_BROWSE_RESULTS_UPDATED", "AUCTION_HOUSE_BROWSE_RESULTS_ADDED",
   "COMMODITY_SEARCH_RESULTS_UPDATED", "COMMODITY_PRICE_UPDATED", "COMMODITY_PRICE_UNAVAILABLE",
-  "COMMODITY_PURCHASE_SUCCEEDED", "COMMODITY_PURCHASE_FAILED",
-  "AUCTION_HOUSE_AUCTION_CREATED", "UI_ERROR_MESSAGE",
+  "COMMODITY_PURCHASE_SUCCEEDED", "COMMODITY_PURCHASE_FAILED", "COMMODITY_PURCHASED",
+  "AUCTION_HOUSE_AUCTION_CREATED", "AUCTION_HOUSE_POST_ERROR", "UI_ERROR_MESSAGE",
   "BAG_UPDATE_DELAYED", "PLAYER_MONEY", "MAIL_SHOW", "MAIL_INBOX_UPDATE", "PLAYER_ENTERING_WORLD",
   "OWNED_AUCTIONS_UPDATED",
 }
@@ -557,17 +580,28 @@ ev:SetScript("OnEvent", function(_, e, a1, a2)
     local q = S.pendingQuote
     if q then
       S.pendingQuote = nil
-      S.quoteTotal = { item = q.item, qty = q.qty, total = a2 }
-      Step({ kind = "quote", item = q.item, qty = q.qty, total = a2 })
+      local left = QuoteLeft()
+      S.quoteTotal = { item = q.item, qty = q.qty, total = a2, left = left }
+      Step({ kind = "quote", item = q.item, qty = q.qty, total = a2, left = left })
     end
   elseif e == "COMMODITY_PRICE_UNAVAILABLE" then
     local q = S.pendingQuote
     S.pendingQuote, S.quoteTotal = nil, nil
     if q then Step({ kind = "buy_result", item = q.item, qty = q.qty, ok = false, reason = "sold_out" }) end
-  elseif e == "COMMODITY_PURCHASE_SUCCEEDED" then
+  elseif e == "COMMODITY_PURCHASED" or e == "COMMODITY_PURCHASE_SUCCEEDED" then
+    -- Either one ends the buy, whichever comes first. COMMODITY_PURCHASED carries the item
+    -- and the units the server really gave, so a buy whose SUCCEEDED never shows up still
+    -- counts, and a short fill is counted as what arrived.
     local c = S.pendingConfirm
+    if not c then return end
+    if e == "COMMODITY_PURCHASED" and a1 ~= c.item then return end
     S.pendingConfirm = nil
-    if c then Step({ kind = "buy_result", item = c.item, qty = c.qty, total = c.total, ok = true }) end
+    local qty, total, asked = c.qty, c.total, nil
+    if e == "COMMODITY_PURCHASED" and type(a2) == "number" and a2 > 0 and a2 ~= c.qty then
+      qty, asked = a2, c.qty
+      total = c.total and math.floor(c.total * a2 / c.qty + 0.5)
+    end
+    Step({ kind = "buy_result", item = c.item, qty = qty, total = total, ok = true, asked = asked })
   elseif e == "COMMODITY_PURCHASE_FAILED" then
     BuyFailed("beaten")
   elseif e == "AUCTION_HOUSE_AUCTION_CREATED" then
@@ -576,6 +610,8 @@ ev:SetScript("OnEvent", function(_, e, a1, a2)
     if p then
       Step({ kind = "post_result", item = p.item, slot = p.slot, qty = p.qty, price = p.price, deposit = p.deposit, ok = true })
     end
+  elseif e == "AUCTION_HOUSE_POST_ERROR" then
+    if S.pendingPost then PostFailed("post_error") end
   elseif e == "UI_ERROR_MESSAGE" then
     if S.pendingPost and GetTime() - (S.pendingPost.at or 0) < POST_ERROR_WINDOW then PostFailed(tostring(a2)) end
   elseif e == "BAG_UPDATE_DELAYED" then
