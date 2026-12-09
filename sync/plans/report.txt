@@ -1,4 +1,4 @@
-Plan 20261209-202200  (385 items, TSM from 2026-12-09)
+Plan 20261209-202907  (385 items, TSM from 2026-12-09)
 
 Holding 2480 units that cost 734g 87s
 
@@ -25,7 +25,7 @@ Dense Stone                  *       2s 7c    2s 7c   3s 92c   3s 60c   4s 96c  
 Gold Bar                     *      6s 63c   6s 63c   8s 94c   9s 45c  11s 30c  50%    20          0c  
 Medium Hide                  *      3s 32c        -   5s 23c   3s 32c   6s 61c  50%    20      3s 88c  
 Bolt of Silk Cloth           *      6s 57c   6s 57c   6s 78c   7s 44c   8s 56c  50%    20          0c  
-Elemental Fire               *     28s 68c  28s 68c  39s 53c  37s 62c  49s 94c  50%    20          0c  
+Elemental Fire               *     28s 68c  28s 68c  39s 52c  37s 62c  49s 93c  50%    20          0c  
 Greater Eternal Essence      *      2g 99s        -   2g 99s   3g 25s   3g 77s  50%    20          0c  
 Wool Cloth                          1s 15c   1s 15c   1s 38c   1s 44c   1s 75c  85%   313     20g 67s  
 Waylaid Crate: Journeyman He       10s 55c  10s 55c  17s 81c  17s 10c  22s 50c  50%    20          0c  slow
@@ -33,16 +33,16 @@ Solid Stone                         1s 21c   1s 21c   1s 63c   1s 51c    2s 6c  
 Copper Ore                           1s 8c    1s 8c   1s 22c   1s 24c   1s 55c  66%   103      4g 38s  
 Bronze Bar                          1s 28c   1s 28c   1s 68c   1s 71c   2s 12c  66%    20     43s 25c  
 Copper Bar                          1s 11c   1s 11c   1s 27c   1s 30c   1s 61c  66%    20     72s 62c  
-Frilled Lichen                     27s 77c  27s 77c   32s 1c  28s 18c  40s 44c  50%    20     79s 33c  
+Frilled Lichen                     27s 77c  27s 77c      32s  28s 18c  40s 43c  50%    20     79s 33c  
 Tin Ore                              1s 6c    1s 6c   1s 63c   1s 53c    2s 7c  85%    34     94s 88c  
 Waylaid Crate: Artisan Fabri       75s 17c  75s 17c    1g 4s   1g 19s   1g 31s  50%    20          0c  slow
 Medium Leather                         67c      67c      80c      85c    1s 1c  50%   110      1s 52c  
 Wild Steelbloom                        87c        -      87c      95c   1s 10c  50%    20          0c  
-Gromsblood                         37s 86c        -  38s 14c  37s 86c  48s 18c  50%    20     97s 57c  
+Gromsblood                         37s 86c        -  38s 13c  37s 86c  48s 18c  50%    20     97s 57c  
 Tin Bar                              1s 7c    1s 7c   1s 88c   1s 59c   2s 38c  50%    20      8s 21c  
 Greater Mystic Essence             18s 50c        -  18s 50c  21s 35c  23s 38c  50%    20          0c  slow
-Blindweed                          21s 69c        -  22s 52c  21s 69c  28s 45c  50%    20    -24s 56c  losing
-Sungrass                               13s      13s  18s 70c  16s 13c  23s 63c  50%    20     30s 14c  
+Blindweed                          21s 69c        -  22s 51c  21s 69c  28s 44c  50%    20    -24s 56c  losing
+Sungrass                               13s      13s  18s 70c  16s 13c  23s 62c  50%    20     30s 14c  
 Heart of Fire                      57s 16c  72s 93c  57s 16c  66s 38c  72s 21c  50%    41          0c  
 Lesser Eternal Essence             98s 49c        -  98s 49c    1g 7s   1g 24s  50%    20          0c  
 Mana Potion                         1s 58c        -   1s 58c   1s 80c    2s 1c  50%    20          0c  
@@ -70,7 +70,7 @@ Waylaid Crate: Expert Fabric       10s 59c  10s 59c   49s 2c  55s 62c  61s 92c  
 Blackmaw Pouch                     38s 72c        -  38s 72c   45s 6c  48s 92c  50%    20     -1g 11s  
 Golden Pearl                         1g 3s   2g 45s    1g 3s    1g 6s   1g 30s  50%    20     -2g 35s  slow
 Stranglevine                        6s 36c        -   6s 36c  10s 17c    8s 4c  50%    20          0c  falling
-Arcanite Bar                       26g 87s        -  26g 87s  31g 14s  33g 95s  50%    20     -3g 75s  slow
+Arcanite Bar                       26g 88s        -  26g 88s  31g 14s  33g 95s  50%    20     -3g 75s  slow
 
 Time on item pages (last 14 days): earnings per minute, and refreshes to stay with nothing to buy
   Rugged Leather                   1g 12s/min  stay 11
