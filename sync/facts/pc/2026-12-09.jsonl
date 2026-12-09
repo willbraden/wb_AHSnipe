@@ -845,3 +845,38 @@
 {"action_kind":"none","id":"pc:59477","key":"main","kind":"press","rep":22,"t":1796848313.92,"tone":"wait"}
 {"char":"Send Funds-","copper":625257,"id":"pc:59478","kind":"gold","t":1796848314.542}
 {"event":"end","id":"pc:59479","kind":"session","machine":"pc","t":1796848314.542}
+{"char":"Will Braden-","copper":4466330,"id":"pc:59480","kind":"gold","t":1796850199.815}
+{"event":"start","id":"pc:59481","kind":"session","machine":"pc","plan_id":"20261209-205200","t":1796850876.427}
+{"id":"pc:59482","items":[12359,12360,12363,13463,13467,249391,249399,249409,249410],"kind":"favorites","t":1796850876.645}
+{"id":"pc:59483","kind":"listed","rows":[{"item":12359,"price":1474,"qty":3410},{"item":249391,"price":1820,"qty":3109},{"item":13467,"price":2070,"qty":5736},{"item":249410,"price":4684,"qty":670},{"item":13463,"price":6442,"qty":11388},{"item":249399,"price":9527,"qty":738},{"item":249409,"price":20317,"qty":987},{"item":12363,"price":105479,"qty":672},{"item":12360,"price":312400,"qty":435}],"t":1796850876.645}
+{"id":"pc:59484","items":{},"kind":"favorites","t":1796850879.049}
+{"event":"end","id":"pc:59485","kind":"session","machine":"pc","t":1796851030.991}
+{"char":"Will Braden-","copper":4465583,"id":"pc:59486","kind":"gold","t":1796851075.275}
+{"char":"Will Braden-","copper":4465918,"id":"pc:59487","kind":"gold","t":1796851483.084}
+{"char":"Will Braden-","copper":4469081,"id":"pc:59488","kind":"gold","t":1796851793.013}
+{"char":"Will Braden-","copper":4471834,"id":"pc:59489","kind":"gold","t":1796852139.045}
+{"char":"Will Braden-","copper":4475332,"id":"pc:59490","kind":"gold","t":1796852446.836}
+{"char":"Will Braden-","copper":4478255,"id":"pc:59491","kind":"gold","t":1796852763.81}
+{"char":"Will Braden-","copper":4481378,"id":"pc:59492","kind":"gold","t":1796853139.159}
+{"char":"Will Braden-","copper":4484166,"id":"pc:59493","kind":"gold","t":1796853453.766}
+{"char":"Will Braden-","copper":4486502,"id":"pc:59494","kind":"gold","t":1796853770.441}
+{"char":"Will Braden-","copper":4488687,"id":"pc:59495","kind":"gold","t":1796854217.346}
+{"event":"start","id":"pc:59496","kind":"session","machine":"pc","plan_id":"20261209-205200","t":1796854524.042}
+{"char":"Will Braden-","copper":4487193,"id":"pc:59497","kind":"gold","t":1796854524.042}
+{"id":"pc:59498","items":[12359,12360,12363,13463,13467,249391,249399,249409,249410],"kind":"favorites","t":1796854524.234}
+{"id":"pc:59499","kind":"listed","rows":[{"item":12359,"price":1725,"qty":5762},{"item":249391,"price":2199,"qty":982},{"item":13467,"price":2259,"qty":5067},{"item":249410,"price":4675,"qty":1431},{"item":13463,"price":6519,"qty":12619},{"item":249399,"price":9580,"qty":638},{"item":249409,"price":20319,"qty":627},{"item":12363,"price":105497,"qty":594},{"item":12360,"price":308095,"qty":578}],"t":1796854524.234}
+{"id":"pc:59500","items":{},"kind":"favorites","t":1796854529.075}
+{"id":"pc:59501","item":13457,"kind":"seen","t":1796854545.089,"tiers":[{"price":15440,"qty":105},{"price":15443,"qty":179},{"price":15444,"qty":264},{"price":15446,"qty":13},{"price":15447,"qty":5},{"price":15450,"qty":50},{"price":15499,"qty":20},{"price":15500,"qty":25},{"price":15699,"qty":216},{"price":15705,"qty":18},{"price":15796,"qty":67},{"price":15797,"qty":7},{"price":15798,"qty":59},{"price":15799,"qty":35},{"price":15850,"qty":2},{"price":15855,"qty":24},{"price":15888,"qty":10},{"price":15889,"qty":16},{"price":15890,"qty":32},{"price":15895,"qty":40}],"total":2041}
+{"char":"Will Braden-","copper":4425433,"id":"pc:59502","kind":"gold","t":1796854550.08}
+{"event":"end","id":"pc:59503","kind":"session","machine":"pc","t":1796854550.08}
+{"char":"Will Braden-","copper":4425091,"id":"pc:59504","kind":"gold","t":1796855480.685}
+{"char":"Send Funds-","copper":625257,"id":"pc:59505","kind":"gold","t":1796855575.834}
+{"event":"start","id":"pc:59506","kind":"session","machine":"pc","plan_id":"20261209-222200","t":1796855592.547}
+{"id":"pc:59507","items":[2772,2838,3356,3575,3577,3858,3860,4232,4234,4304,4305,4306,4338,4339,7068,8170,10620,11176,11370,12359,12365,13463,14047,16203],"kind":"favorites","t":1796855592.659}
+{"id":"pc:59508","kind":"listed","rows":[{"item":4306,"price":195,"qty":14483},{"item":2838,"price":340,"qty":3837},{"item":14047,"price":465,"qty":11959},{"item":2772,"price":477,"qty":11136},{"item":3575,"price":544,"qty":5631},{"item":4304,"price":554,"qty":12496},{"item":4234,"price":557,"qty":6670},{"item":4338,"price":598,"qty":1718},{"item":3356,"price":667,"qty":2169},{"item":12365,"price":850,"qty":3414},{"item":4305,"price":870,"qty":2729},{"item":8170,"price":1093,"qty":1789},{"item":3858,"price":1096,"qty":1098},{"item":4232,"price":1122,"qty":479},{"item":3860,"price":1219,"qty":4330},{"item":10620,"price":1400,"qty":12501},{"item":11370,"price":1685,"qty":3806},{"item":12359,"price":1704,"qty":7330},{"item":3577,"price":1829,"qty":698},{"item":11176,"price":1874,"qty":4824},{"item":4339,"price":2971,"qty":1419},{"item":7068,"price":6412,"qty":3764},{"item":13463,"price":6790,"qty":10387},{"item":16203,"price":47590,"qty":963}],"t":1796855592.659}
+{"id":"pc:59509","items":{},"kind":"favorites","t":1796855601.559}
+{"id":"pc:59510","item":8836,"kind":"seen","t":1796855602.739,"tiers":[{"price":7460,"qty":46},{"price":7480,"qty":63},{"price":7500,"qty":63},{"price":7700,"qty":144},{"price":7725,"qty":87},{"price":7747,"qty":392},{"price":7749,"qty":32},{"price":7750,"qty":127},{"price":7790,"qty":56},{"price":7800,"qty":37},{"price":7900,"qty":114},{"price":7969,"qty":128},{"price":7970,"qty":72},{"price":7989,"qty":20},{"price":7991,"qty":4},{"price":7992,"qty":93},{"price":7993,"qty":218},{"price":7994,"qty":113},{"price":7996,"qty":40},{"price":7997,"qty":195}],"total":3389}
+{"id":"pc:59511","item":8831,"kind":"seen","t":1796855616.964,"tiers":[{"price":1395,"qty":496},{"price":1398,"qty":6},{"price":1399,"qty":66},{"price":1468,"qty":23},{"price":1469,"qty":20},{"price":1499,"qty":16},{"price":1500,"qty":5},{"price":1533,"qty":8},{"price":1534,"qty":6},{"price":1535,"qty":22},{"price":1544,"qty":53},{"price":1549,"qty":80},{"price":1550,"qty":28},{"price":1598,"qty":28},{"price":1599,"qty":23},{"price":1617,"qty":3},{"price":1618,"qty":16},{"price":1619,"qty":5},{"price":1633,"qty":56},{"price":1675,"qty":15}],"total":2097}
+{"char":"Send Funds-","copper":535737,"id":"pc:59512","kind":"gold","t":1796855622.018}
+{"event":"end","id":"pc:59513","kind":"session","machine":"pc","t":1796855622.018}
+{"event":"end","id":"pc:59514","kind":"session","machine":"pc","t":1796855622.018}
