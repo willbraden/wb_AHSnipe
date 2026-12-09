@@ -5394,3 +5394,16 @@
 {"id":"pc:58617","item":248691,"kind":"seen","t":1796766997.943,"tiers":[{"price":10,"qty":9},{"price":43,"qty":23},{"price":44,"qty":23},{"price":45,"qty":1},{"price":46,"qty":15},{"price":47,"qty":23},{"price":48,"qty":13},{"price":49,"qty":5},{"price":50,"qty":32},{"price":55,"qty":89},{"price":86,"qty":8},{"price":87,"qty":7},{"price":93,"qty":1},{"price":94,"qty":25},{"price":96,"qty":15},{"price":97,"qty":2},{"price":98,"qty":1},{"price":100,"qty":7},{"price":107,"qty":4},{"price":108,"qty":4}],"total":432}
 {"event":"end","id":"pc:58618","kind":"session","machine":"pc","t":1796767051.208}
 {"event":"end","id":"pc:58619","kind":"session","machine":"pc","t":1796767051.208}
+{"char":"Will Braden-","copper":4072800,"id":"pc:58620","kind":"gold","t":1796767056}
+{"event":"start","id":"pc:58621","kind":"session","machine":"pc","plan_id":"20261208-215200","t":1796767062.278}
+{"id":"pc:58622","items":[12359,12360,12363,13463,13467,249391,249399,249409,249410],"kind":"favorites","t":1796767062.509}
+{"id":"pc:58623","kind":"listed","rows":[{"item":249391,"price":799,"qty":1171},{"item":12359,"price":1374,"qty":5852},{"item":249410,"price":1863,"qty":399},{"item":13467,"price":2049,"qty":3307},{"item":13463,"price":5996,"qty":7428},{"item":249399,"price":9300,"qty":790},{"item":249409,"price":19820,"qty":433},{"item":12363,"price":118405,"qty":530},{"item":12360,"price":324919,"qty":239}],"t":1796767062.509}
+{"id":"pc:58624","items":{},"kind":"favorites","t":1796767124.084}
+{"id":"pc:58625","item":248686,"kind":"seen","t":1796767318.432,"tiers":[{"price":3462,"qty":6},{"price":3464,"qty":5},{"price":3465,"qty":20},{"price":3500,"qty":12},{"price":3900,"qty":3},{"price":4000,"qty":19},{"price":4200,"qty":16},{"price":4300,"qty":10},{"price":4369,"qty":36},{"price":4999,"qty":14},{"price":5000,"qty":7},{"price":5300,"qty":14},{"price":5397,"qty":2},{"price":5399,"qty":3},{"price":14369,"qty":1}],"total":168}
+{"id":"pc:58626","item":2453,"kind":"seen","t":1796767320.642,"tiers":[{"price":110,"qty":99},{"price":117,"qty":143},{"price":119,"qty":660},{"price":120,"qty":448},{"price":121,"qty":113},{"price":122,"qty":149},{"price":123,"qty":62},{"price":124,"qty":116},{"price":125,"qty":104},{"price":128,"qty":144},{"price":129,"qty":37},{"price":130,"qty":128},{"price":132,"qty":24},{"price":133,"qty":20},{"price":134,"qty":2023},{"price":135,"qty":20},{"price":139,"qty":20},{"price":140,"qty":65},{"price":149,"qty":402},{"price":150,"qty":427}],"total":6924}
+{"char":"Will Braden-","copper":4027217,"id":"pc:58627","kind":"gold","t":1796767356.455}
+{"event":"end","id":"pc:58628","kind":"session","machine":"pc","t":1796767356.455}
+{"event":"start","id":"pc:58629","kind":"session","machine":"pc","plan_id":"20261208-215200","t":1796767399.545}
+{"event":"end","id":"pc:58630","kind":"session","machine":"pc","t":1796767604.891}
+{"event":"start","id":"pc:58631","kind":"session","machine":"pc","plan_id":"20261208-215200","t":1796767615.071}
+{"event":"end","id":"pc:58632","kind":"session","machine":"pc","t":1796767685.28}
