@@ -155,3 +155,90 @@
 {"char":"Will Braden-","copper":4414999,"id":"pc:58787","kind":"gold","t":1796844036.155}
 {"char":"Will Braden-","copper":4464146,"id":"pc:58788","kind":"gold","t":1796844395.824}
 {"char":"Will Braden-","copper":4463399,"id":"pc:58789","kind":"gold","t":1796844791.994}
+{"char":"Will Braden-","copper":4463399,"id":"pc:58790","kind":"gold","t":1796845366}
+{"char":"Will Braden-","copper":4461716,"id":"pc:58791","kind":"gold","t":1796846130.325}
+{"char":"Will Braden-","copper":4464716,"id":"pc:58792","kind":"gold","t":1796846433.202}
+{"char":"Will Braden-","copper":4466330,"id":"pc:58793","kind":"gold","t":1796847437.092}
+{"char":"Send Funds-","copper":630292,"id":"pc:58794","kind":"gold","t":1796847685.114}
+{"event":"start","id":"pc:58795","kind":"session","machine":"pc","plan_id":"20261209-200700","t":1796847691.428}
+{"id":"pc:58796","items":[2772,2838,3356,3575,3577,3858,3860,4232,4234,4304,4305,4306,4338,4339,7068,8170,10620,11176,11370,12359,12365,13463,14047,16203],"kind":"favorites","t":1796847691.515}
+{"id":"pc:58797","kind":"listed","rows":[{"item":4306,"price":174,"qty":14057},{"item":2838,"price":332,"qty":2034},{"item":4234,"price":449,"qty":5871},{"item":2772,"price":456,"qty":15143},{"item":14047,"price":471,"qty":13352},{"item":4338,"price":510,"qty":3507},{"item":3356,"price":540,"qty":1179},{"item":3575,"price":548,"qty":6738},{"item":4304,"price":666,"qty":7801},{"item":4305,"price":800,"qty":2184},{"item":12365,"price":864,"qty":4695},{"item":3858,"price":956,"qty":4455},{"item":4232,"price":1115,"qty":805},{"item":10620,"price":1198,"qty":6251},{"item":3860,"price":1200,"qty":7897},{"item":8170,"price":1444,"qty":5665},{"item":3577,"price":1455,"qty":430},{"item":12359,"price":1473,"qty":3675},{"item":11370,"price":1600,"qty":3247},{"item":11176,"price":1900,"qty":5040},{"item":4339,"price":2950,"qty":2383},{"item":7068,"price":6458,"qty":3135},{"item":13463,"price":6844,"qty":11956},{"item":16203,"price":41500,"qty":995}],"t":1796847691.515}
+{"action_kind":"open_item","id":"pc:58798","key":"main","kind":"press","t":1796847693.365,"tone":"go"}
+{"action_kind":"none","id":"pc:58799","key":"main","kind":"press","rep":37,"t":1796847693.389,"tone":"wait"}
+{"id":"pc:58800","item":11370,"kind":"seen","t":1796847693.512,"tiers":[{"price":1600,"qty":162},{"price":1699,"qty":125},{"price":1700,"qty":288},{"price":1755,"qty":129},{"price":1777,"qty":12},{"price":1800,"qty":108},{"price":1860,"qty":71},{"price":1865,"qty":70},{"price":1866,"qty":323},{"price":1867,"qty":52},{"price":1869,"qty":85},{"price":1878,"qty":15},{"price":1900,"qty":87},{"price":2000,"qty":511},{"price":2009,"qty":73},{"price":2019,"qty":33},{"price":2047,"qty":68},{"price":2048,"qty":63},{"price":2050,"qty":9},{"price":2053,"qty":46}],"total":3247}
+{"action_kind":"back_to_favorites","id":"pc:58801","key":"main","kind":"press","t":1796847694.031,"tone":"idle"}
+{"action_kind":"none","id":"pc:58802","key":"main","kind":"press","rep":35,"t":1796847694.031,"tone":"wait"}
+{"action_kind":"refresh_favorites","id":"pc:58803","key":"main","kind":"press","t":1796847694.658,"tone":"idle"}
+{"action_kind":"none","id":"pc:58804","key":"main","kind":"press","rep":42,"t":1796847694.658,"tone":"wait"}
+{"action_kind":"open_item","id":"pc:58805","key":"main","kind":"press","t":1796847695.291,"tone":"go"}
+{"action_kind":"none","id":"pc:58806","key":"main","kind":"press","rep":45,"t":1796847695.291,"tone":"wait"}
+{"action_kind":"back_to_favorites","id":"pc:58807","key":"main","kind":"press","t":1796847695.921,"tone":"idle"}
+{"action_kind":"refresh_favorites","id":"pc:58808","key":"main","kind":"press","t":1796847695.921,"tone":"idle"}
+{"action_kind":"none","id":"pc:58809","key":"main","kind":"press","rep":38,"t":1796847695.958,"tone":"wait"}
+{"action_kind":"open_item","id":"pc:58810","key":"main","kind":"press","t":1796847696.593,"tone":"go"}
+{"action_kind":"none","id":"pc:58811","key":"main","kind":"press","rep":35,"t":1796847696.619,"tone":"wait"}
+{"action_kind":"back_to_favorites","id":"pc:58812","key":"main","kind":"press","t":1796847697.206,"tone":"idle"}
+{"action_kind":"refresh_favorites","id":"pc:58813","key":"main","kind":"press","t":1796847697.206,"tone":"idle"}
+{"action_kind":"none","id":"pc:58814","key":"main","kind":"press","rep":33,"t":1796847697.243,"tone":"wait"}
+{"action_kind":"open_item","id":"pc:58815","key":"main","kind":"press","t":1796847697.869,"tone":"go"}
+{"action_kind":"none","id":"pc:58816","key":"main","kind":"press","rep":26,"t":1796847697.869,"tone":"wait"}
+{"action_kind":"back_to_favorites","id":"pc:58817","key":"main","kind":"press","t":1796847698.533,"tone":"idle"}
+{"action_kind":"refresh_favorites","id":"pc:58818","key":"main","kind":"press","t":1796847698.533,"tone":"idle"}
+{"action_kind":"none","id":"pc:58819","key":"main","kind":"press","rep":35,"t":1796847698.533,"tone":"wait"}
+{"action_kind":"open_item","id":"pc:58820","key":"main","kind":"press","t":1796847699.19,"tone":"go"}
+{"action_kind":"none","id":"pc:58821","key":"main","kind":"press","rep":34,"t":1796847699.19,"tone":"wait"}
+{"action_kind":"back_to_favorites","id":"pc:58822","key":"main","kind":"press","t":1796847699.806,"tone":"idle"}
+{"action_kind":"refresh_favorites","id":"pc:58823","key":"main","kind":"press","t":1796847699.806,"tone":"idle"}
+{"action_kind":"none","id":"pc:58824","key":"main","kind":"press","rep":38,"t":1796847699.806,"tone":"wait"}
+{"action_kind":"open_item","id":"pc:58825","key":"main","kind":"press","t":1796847700.559,"tone":"go"}
+{"action_kind":"none","id":"pc:58826","key":"main","kind":"press","rep":34,"t":1796847700.559,"tone":"wait"}
+{"action_kind":"back_to_favorites","id":"pc:58827","key":"main","kind":"press","t":1796847701.2,"tone":"idle"}
+{"action_kind":"refresh_favorites","id":"pc:58828","key":"main","kind":"press","t":1796847701.2,"tone":"idle"}
+{"action_kind":"none","id":"pc:58829","key":"main","kind":"press","rep":37,"t":1796847701.2,"tone":"wait"}
+{"action_kind":"open_item","id":"pc:58830","key":"main","kind":"press","t":1796847701.909,"tone":"go"}
+{"action_kind":"none","id":"pc:58831","key":"main","kind":"press","rep":31,"t":1796847701.909,"tone":"wait"}
+{"action_kind":"back_to_favorites","id":"pc:58832","key":"main","kind":"press","t":1796847702.516,"tone":"idle"}
+{"action_kind":"refresh_favorites","id":"pc:58833","key":"main","kind":"press","t":1796847702.516,"tone":"idle"}
+{"action_kind":"none","id":"pc:58834","key":"main","kind":"press","rep":32,"t":1796847702.516,"tone":"wait"}
+{"action_kind":"open_item","id":"pc:58835","key":"main","kind":"press","t":1796847703.159,"tone":"go"}
+{"action_kind":"none","id":"pc:58836","key":"main","kind":"press","rep":44,"t":1796847703.159,"tone":"wait"}
+{"action_kind":"back_to_favorites","id":"pc:58837","key":"main","kind":"press","t":1796847703.879,"tone":"idle"}
+{"action_kind":"refresh_favorites","id":"pc:58838","key":"main","kind":"press","t":1796847703.879,"tone":"idle"}
+{"action_kind":"none","id":"pc:58839","key":"main","kind":"press","rep":40,"t":1796847703.879,"tone":"wait"}
+{"action_kind":"open_item","id":"pc:58840","key":"main","kind":"press","t":1796847704.532,"tone":"go"}
+{"action_kind":"none","id":"pc:58841","key":"main","kind":"press","rep":32,"t":1796847704.532,"tone":"wait"}
+{"action_kind":"back_to_favorites","id":"pc:58842","key":"main","kind":"press","t":1796847705.134,"tone":"idle"}
+{"action_kind":"refresh_favorites","id":"pc:58843","key":"main","kind":"press","t":1796847705.134,"tone":"idle"}
+{"action_kind":"none","id":"pc:58844","key":"main","kind":"press","rep":27,"t":1796847705.134,"tone":"wait"}
+{"action_kind":"open_item","id":"pc:58845","key":"main","kind":"press","t":1796847705.824,"tone":"go"}
+{"action_kind":"none","id":"pc:58846","key":"main","kind":"press","rep":29,"t":1796847705.824,"tone":"wait"}
+{"action_kind":"back_to_favorites","id":"pc:58847","key":"main","kind":"press","t":1796847706.426,"tone":"idle"}
+{"action_kind":"refresh_favorites","id":"pc:58848","key":"main","kind":"press","t":1796847706.426,"tone":"idle"}
+{"action_kind":"none","id":"pc:58849","key":"main","kind":"press","rep":28,"t":1796847706.426,"tone":"wait"}
+{"action_kind":"open_item","id":"pc:58850","key":"main","kind":"press","t":1796847707.081,"tone":"go"}
+{"action_kind":"none","id":"pc:58851","key":"main","kind":"press","rep":29,"t":1796847707.081,"tone":"wait"}
+{"action_kind":"back_to_favorites","id":"pc:58852","key":"main","kind":"press","t":1796847707.719,"tone":"idle"}
+{"action_kind":"refresh_favorites","id":"pc:58853","key":"main","kind":"press","t":1796847707.719,"tone":"idle"}
+{"action_kind":"none","id":"pc:58854","key":"main","kind":"press","rep":27,"t":1796847707.719,"tone":"wait"}
+{"action_kind":"open_item","id":"pc:58855","key":"main","kind":"press","t":1796847708.334,"tone":"go"}
+{"action_kind":"none","id":"pc:58856","key":"main","kind":"press","rep":33,"t":1796847708.334,"tone":"wait"}
+{"action_kind":"back_to_favorites","id":"pc:58857","key":"main","kind":"press","t":1796847708.988,"tone":"idle"}
+{"action_kind":"refresh_favorites","id":"pc:58858","key":"main","kind":"press","t":1796847708.988,"tone":"idle"}
+{"action_kind":"none","id":"pc:58859","key":"main","kind":"press","rep":28,"t":1796847708.988,"tone":"wait"}
+{"action_kind":"open_item","id":"pc:58860","key":"main","kind":"press","t":1796847709.66,"tone":"go"}
+{"action_kind":"none","id":"pc:58861","key":"main","kind":"press","rep":6,"t":1796847709.66,"tone":"wait"}
+{"action_kind":"back_to_favorites","id":"pc:58862","key":"main","kind":"press","t":1796847711.03,"tone":"idle"}
+{"action_kind":"refresh_favorites","id":"pc:58863","key":"main","kind":"press","t":1796847711.03,"tone":"idle"}
+{"action_kind":"none","id":"pc:58864","key":"main","kind":"press","rep":30,"t":1796847711.03,"tone":"wait"}
+{"action_kind":"open_item","id":"pc:58865","key":"main","kind":"press","t":1796847711.637,"tone":"go"}
+{"action_kind":"none","id":"pc:58866","key":"main","kind":"press","rep":23,"t":1796847711.637,"tone":"wait"}
+{"action_kind":"back_to_favorites","id":"pc:58867","key":"main","kind":"press","t":1796847713.742,"tone":"idle"}
+{"action_kind":"refresh_favorites","id":"pc:58868","key":"main","kind":"press","t":1796847714.302,"tone":"idle"}
+{"action_kind":"none","id":"pc:58869","key":"main","kind":"press","rep":38,"t":1796847714.331,"tone":"wait"}
+{"action_kind":"open_item","id":"pc:58870","key":"main","kind":"press","t":1796847714.967,"tone":"go"}
+{"action_kind":"none","id":"pc:58871","key":"main","kind":"press","rep":37,"t":1796847714.967,"tone":"wait"}
+{"action_kind":"back_to_favorites","id":"pc:58872","key":"main","kind":"press","t":1796847715.642,"tone":"idle"}
+{"action_kind":"refresh_favorites","id":"pc:58873","key":"main","kind":"press","t":1796847715.642,"tone":"idle"}
+{"action_kind":"none","id":"pc:58874","key":"main","kind":"press","rep":25,"t":1796847715.642,"tone":"wait"}
+{"event":"end","id":"pc:58875","kind":"session","machine":"pc","t":1796847716.041}
+{"event":"end","id":"pc:58876","kind":"session","machine":"pc","t":1796847716.041}
