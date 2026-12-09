@@ -1,17 +1,17 @@
 # Ideas not yet tried (best first)
 
-1. Runecloth is drying up for every arm: profit per try 9.8s (12-04, 47%) to 7.9s (12-07, 50%) to 3.1s (12-08 00-04 UTC, 50%, 320 tries), win 9%, 1.2 units/try. 35% and 66% fell the same way, so it is competition, not the arm. Spread presses to other items (next idea) and judge e1 on same-day pairs only.
-2. e1 only tests Runecloth: 1234 of 1252 e1 tries this week are Runecloth, Thick Leather 38 tries all week (107 the week before), Wool 0. Next test should pick items that get tries: Silk 187, Mageweave 127, Thorium Ore 26 (65% win, 19.1s/try at 50%).
-3. Quote size per item, not one answer: same-day 12-05 Runecloth 95% made 5.3s/try (72 tries) vs 47.5% 8.3s (213), so 95% loses on Runecloth. Silk 95% 4.5s/try (113) vs 33% 2.0s (71) and Mageweave 95% 13.8s (103) vs 35% 4.0s (21) win. Test Silk and Mageweave at 80% vs 95%.
-4. Cut Runecloth fair and max as the wall falls: cheapest 20+ tier 510c (12-01) to 440c (12-08), -14%; plan fair still 488c, realized 470c (12-07). Max 337c, paid 195c a unit, so margin is safe but fair overstates profit per try.
-5. Seller fix (be5a6ed) works: Mageweave expired 191 on 12-06 at posts near 600c, then 12-07 posts at 514c sold all 82; Runecloth sell-through 98% (5043 sold, 90 expired). Test sell_markup +3% on Runecloth and Silk (95% sell-through), not Mageweave (77%).
-6. "moved" losses keep leading "beaten": 232 vs 154 on 12-08, 267 vs 224 on 12-07, with average list age already 0.33 to 0.43 s. A shorter list age has little room; look at what moves (bait share of appeared units is 65%: 298 of 458 on 12-08).
-7. Thick Leather smaller quotes: 25% won 6.4 units/try (12 tries) vs 50% 4.2 (69) and 95% 0.8 (23, 2.2s/try). Few tries this week (38), so it needs more presses on it first.
-8. Star Wool Cloth: made 36g 97s in 30 days, 454 held, 0 tries again this week. Solid Stone (10g 25s) and Copper Ore (5g 44s) also flagged worth starring.
-9. Cut max or unstar losers: item 273050 -1g 11s over 14 days, Golden Pearl -2g 35s, item 279964 -9s, Strange Dust -15s, item 3820 losing.
-10. Undercut harder on slow sellers: Cerulean Dye 33% sell-through (10 sold, 20 expired) though it sells at 139% of fair; Dark Iron Ale Mug 33%.
-11. List age is mostly solved: average list age at quote 0.33 to 0.43 s every day this week. A list_age test would move few tries; low priority.
-12. Stay longer where cheap units keep reappearing: 30.8 per minute watched at 12:00 vs 4 to 9.6 in other hours.
-13. Post before the evening peak: hold posts until 5 to 7pm (units leave 1.5x faster at 8 to 9pm).
-14. Halve hold limits while an item's price is falling (Thick Leather, Runecloth wall -14% this week).
-15. Give up on bait after 150 presses instead of 400.
+1. Spend press time where it pays: earnings per minute on item pages (14d) Rugged Leather 1g 13s, Heavy Stone 99s, Wool 77s, Thorium Ore 61s, Mageweave 58s, Runecloth only 40s, yet Runecloth took 1792 of 2196 tries this week (82%). Needs a Builder spec (item order or time share by earnings per minute), not an arm.
+2. Runecloth is drying up for every arm: win 20% (12-04) to 15% (12-07) to 9% (12-08), units per try 3.3 to 1.2, profit per try 9.5s to 3.4s, while paid per unit stays 191c to 196c. It is competition, not the arm; judge e1 on same-day pairs only.
+3. Score the all-in run (ends 12-11 07:00 UTC) against the 13.4g per AH hour baseline, per item, before e1 resumes. No all_in attempts in the facts yet (last 33 tries still tagged e1), so it starts at the next reload.
+4. Drop doubled sales: wb_AHSnipe's PC sales import repeats live sold facts with the same mail_id, 7 of 13 imported sales this week (189 units, 7g 52s gross, e.g. Runecloth 62 for 2g 94s on 12-07). Builder: skip a v1 sold fact whose mail_id a live fact has.
+5. Fair is stale on falling leathers: Thick Leather wall (cheapest 20+ tier, daily median) 636c on 12-02 to 501c on 12-08 and 460c on 12-09; plan fair 587c, realized 522c (0.89 of fair). Rugged Leather wall 1456c to 1310c, fair 1542c, realized 1399c (0.91). Runecloth is fine (wall 508c to 485c, realized 493c vs fair 489c).
+6. e1 only tests Runecloth: 1792 Runecloth tries vs Thick Leather 17, Rugged Leather 9, Wool 0 this week. Next buy test should use items that get tries: Silk 185, Mageweave 133, Thorium Ore 26 (65% win, 19.1s per try).
+7. Quote size per item: same-day 12-05 Runecloth 95% made 5.3s per try (72 tries) vs 47.5% 8.3s (213), Silk 95% 4.5s (113) vs 33% 2.0s (71), Mageweave 95% 13.8s (103) vs 35% 4.0s (21). Test Silk and Mageweave at 80% vs 95%. Mageweave made 15.0s per try this week, Silk 3.3s.
+8. sell_markup +3% on Runecloth and Silk: sell-through 99% (5126 sold, 35 expired) and 100% (1201, 0), selling at 1.00 of fair. Not Mageweave (93%, 649 vs 51).
+9. "moved" losses lead "beaten": Runecloth 846 vs 706 this week, Silk 92 vs 53. List age is already 0.25 to 0.43s, so a list_age test has little room; look at what moves first.
+10. Thick Leather smaller quotes: 15.8 units per try and 15.9s per try (17 tries); earlier 25% won 6.4 units per try (12) vs 50% 4.2 (69) and 95% 0.8 (23). Needs more presses on it first.
+11. Star Wool Cloth (36g 97s in 30 days, 0 tries this week), Solid Stone (10g 25s) and Copper Ore (5g 44s).
+12. Cut max or unstar losers: Blindweed -24s 56c and Goldthorn -1s 82c over 14 days; earlier item 273050, Golden Pearl, Strange Dust also lost.
+13. Undercut harder on slow sellers: Cerulean Dye 50% sell-through this week (10 sold, 10 expired) though it sells at 1.28 of fair.
+14. Stay longer where cheap units keep reappearing: 30.8 per minute watched at 12:00 vs 1.9 to 9.0 in other hours.
+15. Halve hold limits while an item's wall is falling (Thick Leather -21%, Rugged Leather -10% this week).
