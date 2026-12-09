@@ -2,8 +2,8 @@
 TradeSkillMaster_AppHelperDB = {
 ["blackMarket"] = {
 ["PvP"] = {
-["key"] = 23067,
 ["data"] = "[[230,16678,1,4,400,0,0,0,1795358763],[233,13342,1,4,100,0,0,0,1795358763],[231,16674,1,4,400,0,0,0,1795358763]]",
+["key"] = 23067,
 ["updateTime"] = 1795358763,
 },
 },
@@ -13,25 +13,10 @@ TradeSkillMaster_AppHelperDB = {
 },
 ["updateTime"] = 1795112198.338987,
 },
-["fullScan"] = {
-["data"] = {
-},
-["updateTime"] = 0,
+["groupImports"] = {
 },
 ["analytics"] = {
 ["data"] = {
-"[\"AC\",\"v4.15.9\",1795566612878,1795566612,1,\"ADDON_INITIALIZE\",0.4]",
-"[\"AC\",\"v4.15.9\",1795566621552,1795566612,2,\"ADDON_ENABLE\",0.2]",
-"[\"AC\",\"v4.15.9\",1795566948740,1795566948,1,\"ADDON_INITIALIZE\",0.4]",
-"[\"AC\",\"v4.15.9\",1795566949920,1795566948,2,\"ADDON_ENABLE\",0.2]",
-"[\"AC\",\"v4.15.9\",1795566952774,1795566948,3,\"UI_NAVIGATION\",\"\",\"mailing/inbox\"]",
-"[\"AC\",\"v4.15.9\",1795566952922,1795566948,4,\"UI_NAVIGATION\",\"mailing/inbox\",\"mailing\"]",
-"[\"AC\",\"v4.15.9\",1795566967829,1795566948,5,\"UI_NAVIGATION\",\"mailing\",\"\"]",
-"[\"AC\",\"v4.15.9\",1795567322715,1795567322,1,\"ADDON_INITIALIZE\",0.4]",
-"[\"AC\",\"v4.15.9\",1795567329129,1795567322,2,\"ADDON_ENABLE\",0.2]",
-"[\"AC\",\"v4.15.9\",1795567332301,1795567322,3,\"UI_NAVIGATION\",\"\",\"mailing/inbox\"]",
-"[\"AC\",\"v4.15.9\",1795567332458,1795567322,4,\"UI_NAVIGATION\",\"mailing/inbox\",\"mailing\"]",
-"[\"AC\",\"v4.15.9\",1795567335539,1795567322,5,\"UI_NAVIGATION\",\"mailing\",\"\"]",
 "[\"AC\",\"v4.15.9\",1795610640830,1795610640,1,\"ADDON_INITIALIZE\",0.4]",
 "[\"AC\",\"v4.15.9\",1795610649454,1795610640,2,\"ADDON_ENABLE\",0.2]",
 "[\"AC\",\"v4.15.9\",1795610653990,1795610640,3,\"UI_NAVIGATION\",\"\",\"mailing/inbox\"]",
@@ -2229,9 +2214,32 @@ TradeSkillMaster_AppHelperDB = {
 "[\"AC\",\"v4.15.12\",1796767606081,1796767055,7,\"UI_NAVIGATION\",\"crafting\",\"crafting/crafting\"]",
 "[\"AC\",\"v4.15.12\",1796775678812,1796775678,1,\"ADDON_INITIALIZE\",0.4]",
 "[\"AC\",\"v4.15.12\",1796775687070,1796775678,2,\"ADDON_ENABLE\",0.2]",
+"[\"AC\",\"v4.15.12\",1796780116688,1796780116,1,\"ADDON_INITIALIZE\",0.3]",
+"[\"AC\",\"v4.15.12\",1796780124099,1796780116,2,\"ADDON_ENABLE\",0.1]",
+"[\"AC\",\"v4.15.12\",1796780129611,1796780116,3,\"UI_NAVIGATION\",\"\",\"mailing/inbox\"]",
+"[\"AC\",\"v4.15.12\",1796780129751,1796780116,4,\"UI_NAVIGATION\",\"mailing/inbox\",\"mailing\"]",
+"[\"AC\",\"v4.15.12\",1796780142370,1796780116,5,\"UI_NAVIGATION\",\"mailing\",\"\"]",
+"[\"AC\",\"v4.15.12\",1796780143860,1796780116,6,\"UI_NAVIGATION\",\"\",\"auction\"]",
+"[\"AC\",\"v4.15.12\",1796780143868,1796780116,7,\"UI_NAVIGATION\",\"auction\",\"auction/shopping\"]",
+"[\"AC\",\"v4.15.12\",1796780143868,1796780116,8,\"UI_NAVIGATION\",\"auction/shopping\",\"auction/shopping/selection\"]",
+"[\"AC\",\"v4.15.12\",1796780146765,1796780116,9,\"UI_NAVIGATION\",\"auction/shopping/selection\",\"auction/shopping/scan\"]",
+"[\"AC\",\"v4.15.12\",1796780148336,1796780116,10,\"UI_NAVIGATION\",\"auction/shopping/scan\",\"auction/shopping/selection\"]",
+"[\"AC\",\"v4.15.12\",1796780148800,1796780116,11,\"UI_NAVIGATION\",\"auction/shopping/selection\",\"auction/auctioning\"]",
+"[\"AC\",\"v4.15.12\",1796780148800,1796780116,12,\"UI_NAVIGATION\",\"auction/auctioning\",\"auction/auctioning/selection\"]",
+"[\"AC\",\"v4.15.12\",1796780149516,1796780116,13,\"UI_NAVIGATION\",\"auction/auctioning/selection\",\"auction/auctioning/postScan\"]",
+"[\"AC\",\"v4.15.12\",1796780182602,1796780116,14,\"UI_NAVIGATION\",\"auction/auctioning/postScan\",\"auction/auctioning/selection\"]",
+"[\"AC\",\"v4.15.12\",1796780183832,1796780116,15,\"UI_NAVIGATION\",\"auction/auctioning/selection\",\"auction/shopping\"]",
+"[\"AC\",\"v4.15.12\",1796780183833,1796780116,16,\"UI_NAVIGATION\",\"auction/shopping\",\"auction/shopping/selection\"]",
+"[\"AC\",\"v4.15.12\",1796780186673,1796780116,17,\"UI_NAVIGATION\",\"auction/shopping/selection\",\"auction/shopping/scan\"]",
+"[\"AC\",\"v4.15.12\",1796780190560,1796780116,18,\"UI_NAVIGATION\",\"auction/shopping/scan\",\"auction/shopping/selection\"]",
+"[\"AC\",\"v4.15.12\",1796780193102,1796780116,19,\"UI_NAVIGATION\",\"auction/shopping/selection\",\"auction/shopping/scan\"]",
+"[\"AC\",\"v4.15.12\",1796780203428,1796780116,20,\"UI_NAVIGATION\",\"auction/shopping/scan\",\"\"]",
 },
-["updateTime"] = 1796775687.070662,
+["updateTime"] = 1796780203.428479,
 },
-["groupImports"] = {
+["fullScan"] = {
+["data"] = {
+},
+["updateTime"] = 0,
 },
 }
