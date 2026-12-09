@@ -193,6 +193,14 @@ local function Hash(s, n)
   return h / 4294967296
 end
 
+-- The plan's all-in test: buy every unit under max (bait too) and leave a page as soon as
+-- nothing is under max. Never pays over the max: only how many and how long change.
+local function AllIn(st)
+  local u = st.plan and st.plan.all_in_until
+  return u ~= nil and (st.t or 0) < u
+end
+Core.AllIn = AllIn
+
 local function TestOn(st, item)
   local pi = PlanItem(st, item)
   return pi and pi.test_buy_pct and pi.test_until and (st.t or 0) < pi.test_until
@@ -203,7 +211,7 @@ function Core.Arm(st, item, kind)
   if not (item and e and e.id and e.arms and #e.arms >= 2 and SETTING_KIND[e.setting] == kind) then return nil end
   local inExp = e.all
   for _, i in ipairs(e.items or {}) do if i == item then inExp = true end end
-  if not inExp or TestOn(st, item) then return nil end
+  if not inExp or TestOn(st, item) or AllIn(st) then return nil end
   local total = 0
   for _, a in ipairs(e.arms) do total = total + math.max(0, tonumber(a.weight) or 1) end
   if total <= 0 then return nil end
@@ -225,6 +233,7 @@ end
 -- Returns the Buy % and, when an experiment set it, the arm.
 local function BuyPct(st, item)
   local pi = PlanItem(st, item)
+  if AllIn(st) then return 1 end
   -- A time-limited test from the plan: its % until then, with no back-off.
   if TestOn(st, item) then
     return math.min(pi.test_buy_pct, 0.95)
@@ -350,7 +359,7 @@ local function DecideCommodity(st)
   -- EMPTY_BACK refreshes (EMPTY_BACK_FAST if nothing was ever under max here), unless Stay.
   if units == 0 then
     -- The plan can keep you longer on pages that earn well per minute (pi.stay).
-    local limit = pi.stay or (st.saw_under and K.EMPTY_BACK or K.EMPTY_BACK_FAST)
+    local limit = AllIn(st) and 1 or pi.stay or (st.saw_under and K.EMPTY_BACK or K.EMPTY_BACK_FAST)
     if st.stay ~= item and st.empty_presses + 1 >= limit then
       return { kind = "back_to_favorites" }, D("Back to favorites", "idle", "Nothing under " .. C(m))
     end
@@ -359,7 +368,7 @@ local function DecideCommodity(st)
 
   local minQty = pi.min_qty or 1
   local giveUp = st.bait_presses + 1 >= K.BAIT_GIVEUP
-  if units < minQty and not giveUp then
+  if units < minQty and not giveUp and not AllIn(st) then
     return { kind = "search", item = item },
       D("Refresh " .. Name(st, item), "idle", "Only " .. units .. " cheap (bait); buying it in " .. (K.BAIT_GIVEUP - st.bait_presses - 1))
   end
@@ -371,8 +380,8 @@ local function DecideCommodity(st)
   local avgPrice = cost / units
   local afford = st.gold and math.floor(st.gold / avgPrice) or math.huge
   local want
-  if units < minQty then
-    want = units -- the bait give-up: the one time every cheap unit is bought
+  if units < minQty or AllIn(st) then
+    want = units -- the bait give-up, or the all-in test: every cheap unit
   else
     want = math.max(1, math.floor(units * BuyPct(st, item)))
     want = math.min(want, units - K.LEAVE)
@@ -871,7 +880,7 @@ local function Press(st, obs, out)
     st.attempt = Fact(st, out, "attempt", { item = action.item, qty_asked = action.qty, buy_pct = pct,
       max = action.max, plan_max = pi and pi.max, live_cap = live,
       list_age = math.floor((st.t - st.listings[action.item].t) * 100 + 0.5) / 100,
-      exp = arm and st.plan.loop.exp.id, arm = arm and arm.name })
+      exp = arm and st.plan.loop.exp.id, arm = arm and arm.name, all_in = AllIn(st) or nil })
     if arm then st.exp_n.buy = (st.exp_n.buy or 0) + 1 end
   elseif action.kind == "back_to_favorites" then
     if st.item then st.left[st.item] = st.t end

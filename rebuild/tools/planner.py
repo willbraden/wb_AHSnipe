@@ -70,6 +70,10 @@ STAY_MAX = 20
 # Hand-set Buy % tests from before the agent loop: these items ask for this share until the
 # time given (epoch), then go back on their own. New tests go through the loop's
 # experiments (rebuild/LOOP.md) instead; an item in one of these is left out of experiments.
+# All-in test until this time (epoch), then off on its own: buy every unit under max, bait
+# included, and leave a page as soon as nothing is under max. Measures gold per hour without
+# the waiting. Will asked for it 2026-12-08; runs through Thursday 2026-12-10, Denver.
+ALL_IN_UNTIL = 1796972400
 BUY_PCT_TESTS = [
     # 2026-12-04: Silk and Mageweave, through Sunday 2026-12-06 midnight Denver. Delete after.
     {"items": [4306, 4338], "buy_pct": 0.95, "until": 1796626800},
@@ -585,6 +589,7 @@ def build_plan(facts, tsm, tsm_as_of=None, now=None, sync_dir=None):
         "from_facts_until": max((f.get("t") or 0) for f in facts) if facts else None,
         "tsm_as_of": tsm_as_of, "stale_after_hours": STALE_AFTER_HOURS, "margin": MARGIN,
         "default_buy_pct": settings["buy_pct"] / 100,
+        "all_in_until": ALL_IN_UNTIL if now < ALL_IN_UNTIL else None,
         "basis": factlog.basis(facts, now),
         "suggest": {"star": [{"item": i, "why": f"made {coins(report[i]['profit30'])} in 30 days"} for i in add[:10]],
                     "unstar": [{"item": i, "why": ", ".join(report[i]["reasons"])} for i in drop]},
