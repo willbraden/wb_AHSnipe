@@ -931,6 +931,23 @@ check(Core.BuyPct(st, 101) == 1, "all-in Buy % is 100%")
 st.t = 150
 check(Core.BuyPct(st, 101) != 1, f"all-in ends on its own: {Core.BuyPct(st, 101)}")
 
+# A cheap tier under the plan max but over the page's live cap (a wall just above it) shows
+# as a deal in favorites. After leaving that page, favorites don't jump back to it at once.
+st = fresh()
+st.plan["all_in_until"] = 100
+mx = st.plan["items"][101]["max"]
+Core.step(st, tbl({"kind": "screen", "view": "commodity", "item": 101, "t": 2}))
+Core.step(st, tbl({"kind": "listings", "item": 101, "t": 3, "tiers": [{"price": mx - 5, "qty": 50, "mine": 0}, {"price": mx + 5, "qty": 50, "mine": 0}]}))
+a, _, _ = press(st, 3.1)
+check(a["kind"] == "back_to_favorites", f"live cap: nothing to buy, leave: {dict(a) if a else a}")
+Core.step(st, tbl({"kind": "screen", "view": "favorites", "t": 4}))
+Core.step(st, tbl({"kind": "favorites", "t": 5, "rows": [{"item": 101, "min_price": mx - 5, "qty": 100}]}))
+a, _, _ = press(st, 5.1)
+check(a["kind"] != "open_item", f"no jump back over the live cap: {dict(a) if a else a}")
+Core.step(st, tbl({"kind": "favorites", "t": 70, "rows": [{"item": 101, "min_price": mx - 5, "qty": 100}]}))
+a, _, _ = press(st, 70.1)
+check(a["kind"] == "open_item", f"after a minute, look again: {dict(a) if a else a}")
+
 for msg in failures:
     print("FAIL", msg)
 print("all passed" if not failures else f"{len(failures)} failed")

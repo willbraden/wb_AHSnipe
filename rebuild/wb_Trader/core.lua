@@ -42,6 +42,8 @@ local K = {
   ARM_MARKUP_MAX = 0.10,   -- experiments: a post can go at most 10% over the usual price
   ARM_AGE_MIN = 1,         -- experiments and plan: a list may be quoted from when 1 to 5 s old
   ARM_AGE_MAX = 5,
+  LEFT_CAP_SECS = 60,      -- after leaving a page, its live cap (from the wall seen there) keeps
+                           -- the favorites list from jumping back in for this long
   PRESS_FOLD = 10,         -- repeats of the same press outcome within this many seconds fold into one fact
   AH_CUT = 0.05,
   BAIT_UNITS = 20,         -- selling: the cheapest units of others that don't set the price
@@ -299,6 +301,10 @@ local function BestFavorite(st)
     local skip = left and (st.favorites_t or 0) <= left
     if pi and pi.enabled ~= false and pi.max and r.min_price and not skip then
       local m = Core.EffectiveMax(st, r.item, nil)
+      -- The favorites list shows no walls, so a cheap tier the page's live cap rules out
+      -- would look like a deal again: use the cap seen there for a while.
+      local lc = st.left_cap[r.item]
+      if m and lc and st.t - lc.t < K.LEFT_CAP_SECS and lc.m < m then m = lc.m end
       local room = (pi.hold_limit or math.huge) - Holding(st, r.item)
       if m and r.min_price <= m and room > 0 then
         local under = (m - r.min_price) / m
@@ -883,7 +889,12 @@ local function Press(st, obs, out)
       exp = arm and st.plan.loop.exp.id, arm = arm and arm.name, all_in = AllIn(st) or nil })
     if arm then st.exp_n.buy = (st.exp_n.buy or 0) + 1 end
   elseif action.kind == "back_to_favorites" then
-    if st.item then st.left[st.item] = st.t end
+    if st.item then
+      st.left[st.item] = st.t
+      local L = st.listings[st.item]
+      local m, live = Core.EffectiveMax(st, st.item, L and L.tiers)
+      st.left_cap[st.item] = live and m and { m = m, t = st.t } or nil
+    end
     st.empty_presses, st.bait_presses = 0, 0
   elseif action.kind == "cancel_quote" then
     -- The quote came back over max (someone took the cheap units first), or ran out before
@@ -948,6 +959,7 @@ function Core.new(plan, opts)
     selling = { done = {}, posted_slots = {}, item = nil, posted = 0 },
     empty_presses = 0, bait_presses = 0, saw_under = false, stay = nil,
     left = {},                          -- [item] = when we went back from it (no jump back until favorites refresh)
+    left_cap = {},                      -- [item] = { m, t }: the live-capped max seen when we left it
     exp_n = {},                         -- experiment tries and posts sent this session, by "buy" / "sell"
   }
 end
