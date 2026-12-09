@@ -1,4 +1,4 @@
-Plan 20261209-152200  (385 items, TSM from 2026-12-09)
+Plan 20261209-153700  (385 items, TSM from 2026-12-09)
 
 Holding 2480 units that cost 734g 87s
 
@@ -19,13 +19,13 @@ Mithril Ore                  *      6s 67c   6s 67c   7s 57c   8s 38c   9s 57c  
 Thorium Bar                  *     11s 14c  11s 14c  12s 21c  15s 39c  15s 43c  50%    20     93s 89c  
 Dark Iron Ore                *     16s 95c        -  17s 73c  16s 95c  22s 40c  50%    28     82s 48c  
 Bolt of Mageweave            *     19s 14c  19s 14c  21s 37c  22s 99c      27s  50%    20          0c  
-Mithril Bar                  *      7s 26c   7s 26c   8s 44c   9s 37c  10s 67c  50%    51          0c  
+Mithril Bar                  *      7s 26c   7s 26c   8s 44c   9s 37c  10s 66c  50%    51          0c  
 Iron Bar                     *       2s 7c    2s 7c   2s 54c   2s 75c   3s 21c  50%    20     54s 33c  
 Dense Stone                  *       2s 7c    2s 7c   3s 94c   3s 60c   4s 98c  50%    56      8s 29c  
 Gold Bar                     *      6s 63c   6s 63c   8s 96c   9s 45c  11s 33c  50%    20          0c  
 Medium Hide                  *      3s 32c        -   5s 29c   3s 32c   6s 69c  50%    20      3s 88c  
 Bolt of Silk Cloth           *      6s 57c   6s 57c   6s 78c   7s 44c   8s 57c  50%    20          0c  
-Elemental Fire               *     28s 68c  28s 68c  39s 72c  37s 62c  50s 18c  50%    20          0c  
+Elemental Fire               *     28s 68c  28s 68c  39s 71c  37s 62c  50s 17c  50%    20          0c  
 Greater Eternal Essence      *      2g 99s        -   2g 99s   3g 25s   3g 78s  50%    20          0c  
 Wool Cloth                          1s 15c   1s 15c   1s 38c   1s 44c   1s 75c  85%   313     20g 67s  
 Waylaid Crate: Journeyman He       10s 55c  10s 55c  17s 90c  17s 10c  22s 62c  50%    20          0c  slow
@@ -33,16 +33,16 @@ Solid Stone                         1s 21c   1s 21c   1s 63c   1s 51c    2s 6c  
 Copper Ore                           1s 8c    1s 8c   1s 22c   1s 24c   1s 55c  66%   103      4g 38s  
 Bronze Bar                          1s 28c   1s 28c   1s 68c   1s 71c   2s 13c  66%    20     43s 25c  
 Copper Bar                          1s 11c   1s 11c   1s 27c   1s 30c   1s 61c  66%    20     72s 62c  
-Frilled Lichen                     27s 77c  27s 77c  32s 29c  28s 18c  40s 79c  50%    20     79s 33c  
+Frilled Lichen                     27s 77c  27s 77c  32s 27c  28s 18c  40s 77c  50%    20     79s 33c  
 Tin Ore                              1s 6c    1s 6c   1s 64c   1s 53c    2s 8c  85%    34     94s 88c  
 Waylaid Crate: Artisan Fabri       75s 17c  75s 17c    1g 4s   1g 19s   1g 31s  50%    20          0c  slow
 Medium Leather                         67c      67c      80c      85c    1s 1c  50%   110      1s 52c  
 Wild Steelbloom                        87c        -      87c      95c   1s 10c  50%    20          0c  
-Gromsblood                         37s 86c        -  38s 27c  37s 86c  48s 35c  50%    20     97s 57c  
+Gromsblood                         37s 86c        -  38s 26c  37s 86c  48s 34c  50%    20     97s 57c  
 Tin Bar                              1s 7c    1s 7c   1s 90c   1s 59c   2s 40c  50%    20      8s 21c  
 Greater Mystic Essence             18s 49c        -  18s 49c  21s 35c  23s 37c  50%    20          0c  slow
-Blindweed                          21s 69c        -  22s 64c  21s 69c  28s 60c  50%    20    -24s 56c  losing
-Sungrass                               13s      13s  18s 81c  16s 13c  23s 77c  50%    20     30s 14c  
+Blindweed                          21s 69c        -  22s 63c  21s 69c  28s 60c  50%    20    -24s 56c  losing
+Sungrass                               13s      13s  18s 81c  16s 13c  23s 76c  50%    20     30s 14c  
 Heart of Fire                      57s 13c  72s 93c  57s 13c  66s 38c  72s 17c  50%    41          0c  
 Lesser Eternal Essence             98s 64c        -  98s 64c    1g 7s   1g 24s  50%    20          0c  
 Mana Potion                         1s 58c        -   1s 58c   1s 80c    2s 1c  50%    20          0c  
@@ -52,7 +52,7 @@ Liferoot                            2s 75c        -   2s 75c    3s 7c   3s 48c  
 Firefin Snapper                        22c        -      37c      22c      47c  50%    36          0c  
 Purple Lotus                        5s 80c        -   5s 80c   5s 86c   7s 33c  50%    20      2s 93c  
 Stonescale Eel                      1s 34c        -   1s 34c   1s 44c   1s 70c  50%    20      2s 78c  
-Pyrite                                  2s        -   4s 30c       2s   5s 43c  50%    20      1s 65c  
+Pyrite                                  2s        -   4s 29c       2s   5s 43c  50%    20      1s 65c  
 Linen Cloth                            21c        -      22c      21c      28c  50%    20         30c  
 Coarse Stone                           81c        -      89c      81c   1s 13c  50%    54          0c  
 Linen Reagent Bag                   3s 76c        -   3s 76c   4s 27c   4s 75c  50%    20          0c  slow
