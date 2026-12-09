@@ -1,4 +1,4 @@
-Plan 20261209-005200  (377 items, TSM from 2026-12-08)
+Plan 20261209-010700  (377 items, TSM from 2026-12-08)
 
 Holding 2481 units that cost 736g 83s
 
@@ -8,10 +8,10 @@ Thick Leather                       4s 67c   4s 87c   4s 67c   5s 27c   5s 91c  
 Mageweave Cloth                      4s 9c    4s 9c   4s 49c   4s 30c   5s 68c  95%   168     26g 75s  
 Wool Cloth                          1s 15c   1s 15c   1s 38c   1s 44c   1s 75c  85%   313     20g 67s  
 Rugged Leather                     10s 48c  10s 48c  12s 22c  15s 11c  15s 45c  50%    41     16g 60s  
-Dreamfoil                              16s      16s  28s 67c  34s 52c  36s 23c  66%    20     87s 28c  
+Dreamfoil                              16s      16s  28s 68c  34s 52c  36s 23c  66%    20     87s 28c  
 Heavy Stone                         2s 41c   2s 41c   2s 85c   2s 97c   3s 60c  85%   159     19g 61s  
 Silk Cloth                          1s 34c   1s 34c   1s 58c   1s 70c       2s  95%   333     15g 98s  
-Waylaid Crate: Journeyman He       10s 55c  10s 55c  18s 13c   17s 1c  22s 91c  50%    20          0c  slow
+Waylaid Crate: Journeyman He       10s 55c  10s 55c  18s 13c   17s 1c  22s 90c  50%    20          0c  slow
 Kingsblood                          1s 44c   1s 70c   2s 20c   1s 44c   2s 79c  66%    20     90s 80c  
 Dream Dust                          9s 83c   9s 83c  13s 86c  15s 50c  17s 52c  35%    20     92s 31c  
 Solid Stone                         1s 21c   1s 21c   1s 64c   1s 52c    2s 8c  50%    47      1g 93s  
@@ -21,23 +21,23 @@ Copper Ore                           1s 8c    1s 8c   1s 22c   1s 23c   1s 55c  
 Thorium Ore                         9s 89c   9s 89c  10s 16c   14s 6c  12s 84c  50%    20       4g 2s  
 Bronze Bar                          1s 28c   1s 28c   1s 69c   1s 70c   2s 14c  66%    20     43s 25c  
 Copper Bar                          1s 11c   1s 11c   1s 28c   1s 30c   1s 63c  66%    20     72s 62c  
-Frilled Lichen                     27s 77c  27s 77c  33s 14c  28s 18c  41s 86c  50%    20     79s 33c  
+Frilled Lichen                     27s 77c  27s 77c  33s 12c  28s 18c  41s 84c  50%    20     79s 33c  
 Tin Ore                              1s 6c    1s 6c   1s 66c   1s 53c   2s 10c  85%    34     94s 88c  
 Waylaid Crate: Artisan Fabri       75s 17c  75s 17c    1g 4s   1g 19s   1g 31s  50%    20          0c  slow
 Medium Leather                         67c      67c      80c      85c    1s 2c  50%    88      1s 52c  
 Mithril Ore                         6s 67c   6s 67c   7s 58c   8s 37c   9s 58c  50%    20      1g 11s  
 Wild Steelbloom                        87c        -      87c      95c   1s 11c  50%    20          0c  
 Thorium Bar                        11s 14c  11s 14c  12s 23c  15s 66c  15s 45c  50%    20     93s 89c  
-Dark Iron Ore                      16s 71c        -  17s 84c  16s 71c  22s 54c  50%    24     82s 48c  
-Bolt of Mageweave                  19s 14c  19s 14c  21s 46c  22s 99c  27s 12c  50%    20          0c  
+Dark Iron Ore                      16s 71c        -  17s 83c  16s 71c  22s 53c  50%    24     82s 48c  
+Bolt of Mageweave                  19s 14c  19s 14c  21s 46c  22s 99c  27s 11c  50%    20          0c  
 Mithril Bar                         7s 26c   7s 26c   8s 40c   9s 27c  10s 62c  50%    68          0c  
 Iron Bar                             2s 7c    2s 7c   2s 55c   2s 75c   3s 22c  50%    20     54s 33c  
 Tin Bar                              1s 7c    1s 7c   1s 94c   1s 59c   2s 46c  50%    20      8s 21c  
 Greater Mystic Essence             18s 47c        -  18s 47c  21s 37c  23s 34c  50%    20          0c  
-Blindweed                           18s 7c        -   18s 7c  21s 15c  22s 84c  50%    20    -24s 56c  losing
-Sungrass                               13s      13s  17s 34c  15s 82c  21s 91c  50%    20     30s 14c  
+Blindweed                           18s 8c        -   18s 8c  21s 15c  22s 84c  50%    20    -24s 56c  losing
+Sungrass                               13s      13s  17s 33c  15s 82c  21s 90c  50%    20     30s 14c  
 Heart of Fire                      57s 17c  72s 93c  57s 17c  66s 69c  72s 22c  50%    41          0c  
-Lesser Eternal Essence             97s 55c        -  97s 55c    1g 5s   1g 23s  50%    20          0c  
+Lesser Eternal Essence             97s 54c        -  97s 54c    1g 5s   1g 23s  50%    20          0c  
 Mana Potion                         1s 58c        -   1s 58c   1s 80c    2s 1c  50%    20          0c  
 Soul Dust                           3s 34c   3s 34c   3s 63c   3s 79c   4s 60c  50%    20         51c  
 Dense Stone                          2s 7c    2s 7c       4s   3s 60c    5s 6c  50%    59      8s 29c  
@@ -48,7 +48,7 @@ Firefin Snapper                        20c        -      20c      21c      25c  
 Medium Hide                         3s 27c        -   5s 45c   3s 27c   6s 89c  50%    20      3s 88c  
 Purple Lotus                        5s 84c        -   5s 85c   5s 84c   7s 40c  50%    20      2s 93c  
 Stonescale Eel                      1s 25c        -   1s 25c   1s 42c   1s 58c  50%    20      2s 78c  
-Pyrite                              1s 97c        -   4s 56c   1s 97c   5s 77c  50%    20      1s 65c  
+Pyrite                              1s 97c        -   4s 56c   1s 97c   5s 76c  50%    20      1s 65c  
 Linen Cloth                            21c        -      22c      21c      28c  50%    20         30c  
 Coarse Stone                           81c        -      91c      81c   1s 15c  50%    47          0c  
 Linen Reagent Bag                   3s 76c        -   3s 76c   4s 27c   4s 75c  50%    20          0c  slow
@@ -58,9 +58,9 @@ Firebloom                          11s 13c        -  11s 13c  12s 81c   14s 7c  
 Thick Spider's Silk                 5s 91c        -   5s 91c   6s 71c   7s 48c  50%    20     -2s 36c  
 Small Silk Pack                    16s 61c        -  16s 61c  18s 80c  20s 99c  50%    20     -3s 24c  slow
 Green Silk Pack                    47s 84c        -  47s 84c  51s 97c  60s 44c  50%    20     -3s 51c  slow
-Stranglekelp                        1s 70c   1s 70c   1s 99c   2s 22c   2s 53c  50%    20       1s 5c  
+Stranglekelp                        1s 70c   1s 70c   1s 99c   2s 22c   2s 52c  50%    20       1s 5c  
 Khadgar's Whisker                   3s 48c   3s 89c   3s 48c   3s 87c   4s 40c  50%    28        -75c  
-Greenhouse                         30s 13c        -  30s 20c  30s 13c  38s 15c  50%    20     -9s 20c  slow
+Greenhouse                         30s 13c        -  30s 19c  30s 13c  38s 15c  50%    20     -9s 20c  slow
 Strange Dust                           84c      84c    1s 2c      95c   1s 29c  50%    20     -15s 7c  losing
 Waylaid Crate: Expert Fabric       10s 59c  10s 59c      49s  55s 57c  61s 90c  50%    20          0c  slow
 Blackmaw Pouch                     38s 56c        -  38s 56c   45s 6c  48s 71c  50%    20     -1g 11s  
