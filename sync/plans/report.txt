@@ -1,13 +1,13 @@
-Plan 20261209-020910  (376 items, TSM from 2026-12-08)
+Plan 20261209-021304  (376 items, TSM from 2026-12-08)
 
 Holding 2444 units that cost 734g 65s
 
 item                         star      max    yours    model  tsm cap     fair  pct  hold  14d profit  notes
 Dreamfoil                    *         16s      16s  31s 46c  34s 52c  39s 74c  66%    20     87s 28c  
-Frilled Lichen               *     27s 77c  27s 77c   33s 6c  28s 18c  41s 76c  50%    20     79s 33c  
+Frilled Lichen               *     27s 77c  27s 77c   33s 5c  28s 18c  41s 76c  50%    20     79s 33c  
 Thorium Bar                  *      11s 1c  11s 14c   11s 1c  15s 66c  13s 91c  50%    20     93s 89c  falling
-Pyrite                       *      1s 97c        -   4s 54c   1s 97c   5s 74c  50%    20      1s 65c  
-Cerulean Dye                 *     59s 99c  59s 99c  95s 79c  62s 52c   1g 21s  50%    20          0c  slow
+Pyrite                       *      1s 97c        -   4s 53c   1s 97c   5s 73c  50%    20      1s 65c  
+Cerulean Dye                 *     59s 99c  59s 99c  95s 78c  62s 52c   1g 20s  50%    20          0c  slow
 Sulfuric Acid                *       6s 8c        -   7s 50c    6s 8c   9s 48c  50%    20          0c  
 Icecap                       *     10s 36c  10s 36c  13s 73c  14s 15c  17s 34c  50%    20          0c  
 Arcane Crystal               *      6g 59s   6g 59s   9g 71s  11g 31s  12g 27s  50%    20          0c  
@@ -26,7 +26,7 @@ Solid Stone                         1s 21c   1s 21c   1s 64c   1s 52c    2s 8c  
 Heavy Leather                        2s 5c   2s 57c   2s 73c    2s 5c   3s 46c  85%    78      2g 29s  
 Iron Ore                            1s 81c   1s 81c   2s 23c   2s 42c   2s 83c  85%    66      3g 64s  
 Copper Ore                           1s 8c    1s 8c   1s 22c   1s 23c   1s 55c  66%   107      4g 50s  
-Thorium Ore                         9s 89c   9s 89c  10s 16c   14s 6c  12s 84c  50%    20       4g 2s  
+Thorium Ore                         9s 89c   9s 89c  10s 16c   14s 6c  12s 85c  50%    20       4g 2s  
 Bronze Bar                          1s 28c   1s 28c   1s 69c   1s 70c   2s 14c  66%    20     43s 25c  
 Copper Bar                          1s 11c   1s 11c   1s 28c   1s 30c   1s 63c  66%    20     72s 62c  
 Tin Ore                              1s 6c    1s 6c   1s 66c   1s 53c   2s 10c  85%    34     94s 88c  
@@ -40,9 +40,9 @@ Bolt of Mageweave                  19s 14c  19s 14c  21s 45c  22s 99c  27s 11c  
 Mithril Bar                         7s 26c   7s 26c   8s 40c   9s 27c  10s 61c  50%    68          0c  
 Iron Bar                             2s 7c    2s 7c   2s 55c   2s 75c   3s 22c  50%    20     54s 33c  
 item 8839                          21s 15c        -  22s 74c  21s 15c  28s 73c  50%    20      2s 86c  
-Tin Bar                              1s 7c    1s 7c   1s 94c   1s 59c   2s 46c  50%    20      8s 21c  
+Tin Bar                              1s 7c    1s 7c   1s 94c   1s 59c   2s 45c  50%    20      8s 21c  
 item 11135                         18s 48c        -  18s 48c  21s 37c  23s 34c  50%    20          0c  
-Sungrass                               13s      13s  18s 98c  15s 82c  23s 99c  50%    20     30s 14c  
+Sungrass                               13s      13s  18s 98c  15s 82c  23s 98c  50%    20     30s 14c  
 Heart of Fire                      57s 18c  72s 93c  57s 18c  66s 69c  72s 23c  50%    41          0c  
 item 16202                         97s 50c        -  97s 50c    1g 5s   1g 23s  50%    20          0c  
 item 3827                           1s 58c        -   1s 58c   1s 80c    2s 1c  50%    20          0c  
@@ -51,10 +51,10 @@ Dense Stone                          2s 7c    2s 7c       4s   3s 60c    5s 5c  
 Gold Bar                            6s 63c   6s 63c   8s 94c   9s 30c  11s 29c  50%    20          0c  
 item 7071                           1s 55c        -   1s 74c   1s 55c   2s 20c  50%    20      6s 95c  
 item 3357                           2s 74c        -   2s 74c    3s 6c   3s 47c  50%    20      2s 37c  
-item 6359                              21c        -      38c      21c      49c  50%    66          0c  
+Firefin Snapper                        21c        -      38c      21c      49c  50%    66          0c  
 Medium Hide                         3s 27c        -   5s 44c   3s 27c   6s 87c  50%    20      3s 88c  
 item 8831                           5s 84c        -   5s 85c   5s 84c   7s 39c  50%    20      2s 93c  
-item 13422                          1s 33c        -   1s 33c   1s 42c   1s 68c  50%    20      2s 78c  
+Stonescale Eel                      1s 33c        -   1s 33c   1s 42c   1s 68c  50%    20      2s 78c  
 item 2589                              21c        -      22c      21c      28c  50%    20         30c  
 item 2836                              81c        -      90c      81c   1s 15c  50%    47          0c  
 item 253664                         3s 76c        -   3s 76c   4s 27c   4s 75c  50%    20          0c  slow
@@ -77,7 +77,7 @@ Time on item pages (last 14 days): earnings per minute, and refreshes to stay wi
   Rugged Leather                   1g 17s/min  stay 11
   Heavy Stone                     99s 17c/min  stay 10
   Wool Cloth                      77s 65c/min  stay 10
-  Thorium Ore                     61s 19c/min  stay 14
+  Thorium Ore                     61s 33c/min  stay 14
   Mageweave Cloth                 51s 97c/min  stay 15
   Runecloth                        40s 1c/min  stay 17
   Silk Cloth                      38s 67c/min  stay 11
