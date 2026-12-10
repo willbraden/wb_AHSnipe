@@ -220,3 +220,19 @@
 {"id":"pc:59739","item":3356,"kind":"seen","t":1796918760.161,"tiers":[{"price":796,"qty":48},{"price":797,"qty":9},{"price":798,"qty":78},{"price":799,"qty":45},{"price":828,"qty":12},{"price":829,"qty":3},{"price":830,"qty":69},{"price":833,"qty":16},{"price":840,"qty":13},{"price":875,"qty":320},{"price":940,"qty":68},{"price":945,"qty":53},{"price":953,"qty":48},{"price":954,"qty":59},{"price":968,"qty":20},{"price":1025,"qty":36},{"price":1057,"qty":55},{"price":1058,"qty":18},{"price":1084,"qty":23},{"price":1099,"qty":8}],"total":1882}
 {"event":"end","id":"pc:59740","kind":"session","machine":"pc","t":1796918769.459}
 {"char":"Will Braden-","copper":3953397,"id":"pc:59741","kind":"gold","t":1796919320.413}
+{"char":"Kill Braden-","copper":25188,"id":"pc:59742","kind":"gold","t":1796919800.978}
+{"char":"Kill Braden-","copper":25188,"id":"pc:59743","kind":"gold","t":1796919870}
+{"char":"Ill Braden-","copper":9666,"id":"pc:59744","kind":"gold","t":1796919934.716}
+{"cut":576,"deposit_back":11,"gross":11528,"id":"pc:59745","item":11083,"kind":"sold","mail_id":"mail:Soul Dust|22|11528|2994866","qty":22,"t":1796919941.236}
+{"cut":655,"deposit_back":11,"gross":13110,"id":"pc:59746","item":11137,"kind":"sold","mail_id":"mail:Vision Dust|19|13110|2994866","qty":19,"t":1796919941.236}
+{"cut":40,"deposit_back":1,"gross":816,"id":"pc:59747","item":10998,"kind":"sold","mail_id":"mail:Lesser Astral Essence|1|816|2994866","qty":1,"t":1796919941.236}
+{"cut":724,"deposit_back":0,"gross":14495,"id":"pc:59748","item":11082,"kind":"sold","mail_id":"mail:Greater Astral Essence|5|14495|2994866","qty":5,"t":1796919941.236}
+{"cut":1439,"deposit_back":0,"gross":28788,"id":"pc:59749","item":11174,"kind":"sold","mail_id":"mail:Lesser Nether Essence|4|28788|2994866","qty":4,"t":1796919941.292}
+{"cut":163,"deposit_back":1,"gross":3266,"id":"pc:59750","item":16204,"kind":"sold","mail_id":"mail:Illusion Dust|2|3266|2994866","qty":2,"t":1796919941.292}
+{"cut":112,"deposit_back":1,"gross":2244,"id":"pc:59751","item":10939,"kind":"sold","mail_id":"mail:Greater Magic Essence|4|2244|2994866","qty":4,"t":1796919941.292}
+{"cut":459,"deposit_back":1,"gross":9181,"id":"pc:59752","item":11177,"kind":"sold","mail_id":"mail:Small Radiant Shard|1|9181|2994866","qty":1,"t":1796919941.292}
+{"cut":663,"deposit_back":4,"gross":13272,"id":"pc:59753","item":11176,"kind":"sold","mail_id":"mail:Dream Dust|7|13272|2994866","qty":7,"t":1796919941.292}
+{"id":"pc:59754","item":14343,"kind":"expired","mail_id":"mailx:Small Brilliant Shard|1|2994617","qty":1,"t":1796919941.292}
+{"id":"pc:59755","item":253667,"kind":"expired","mail_id":"mailx:Woolen Reagent Bag|1|2994581","qty":1,"t":1796919941.292}
+{"id":"pc:59756","kind":"expired","mail_id":"mailx:Woolen Reagent Bag|0|2994581","name":"Woolen Reagent Bag","qty":1,"t":1796919954.265}
+{"id":"pc:59757","item":14343,"kind":"expired","mail_id":"mailx:Small Brilliant Shard|0|2994617","qty":1,"t":1796919954.391}
