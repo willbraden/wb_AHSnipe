@@ -2582,8 +2582,15 @@ TradeSkillMaster_AppHelperDB = {
 "[\"AC\",\"v4.15.12\",1796932148058,1796931306,13,\"UI_NAVIGATION\",\"main/ledger\",\"main/ledger/inventory\"]",
 "[\"AC\",\"v4.15.12\",1796932152234,1796931306,14,\"UI_NAVIGATION\",\"main/ledger/inventory\",\"main/ledger/revenue/purchases\"]",
 "[\"AC\",\"v4.15.12\",1796932180108,1796931306,15,\"UI_NAVIGATION\",\"main/ledger/revenue/purchases\",\"\"]",
+"[\"AC\",\"v4.15.12\",1796934261823,1796934261,1,\"ADDON_INITIALIZE\",0.3]",
+"[\"AC\",\"v4.15.12\",1796934263860,1796934261,2,\"ADDON_ENABLE\",0.2]",
+"[\"AC\",\"v4.15.12\",1796937127043,1796937126,1,\"ADDON_INITIALIZE\",0.5]",
+"[\"AC\",\"v4.15.12\",1796937136190,1796937126,2,\"ADDON_ENABLE\",0.2]",
+"[\"AC\",\"v4.15.12\",1796937140143,1796937126,3,\"UI_NAVIGATION\",\"\",\"mailing/inbox\"]",
+"[\"AC\",\"v4.15.12\",1796937140290,1796937126,4,\"UI_NAVIGATION\",\"mailing/inbox\",\"mailing\"]",
+"[\"AC\",\"v4.15.12\",1796937145952,1796937126,5,\"UI_NAVIGATION\",\"mailing\",\"\"]",
 },
-["updateTime"] = 1796932180.108984,
+["updateTime"] = 1796937145.952364,
 },
 ["fullScan"] = {
 ["data"] = {
