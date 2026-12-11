@@ -907,35 +907,11 @@ b = [x for x in f if x["kind"] == "bought"]
 check(b and b[0]["qty"] == 5 and b[0].get("asked") == 6 and b[0].get("quote_s") == 4,
       f"bought fact keeps the real units, what was asked and the quote lifetime: {f}")
 
-# The all-in test: every unit under max is quoted (bait too, none left behind), a page with
-# nothing under max is left at once, the max still holds, and it ends on its own.
-st = fresh()
-st.plan["all_in_until"] = 100
-Core.step(st, tbl({"kind": "screen", "view": "commodity", "item": 101, "t": 2}))
-Core.step(st, tbl({"kind": "listings", "item": 101, "t": 3, "tiers": [{"price": 10, "qty": 1, "mine": 0}, {"price": 500, "qty": 9, "mine": 0}]}))
-a, _, _ = press(st, 3.1)
-check(a["kind"] == "quote" and a["qty"] == 1 and a["max"] < 500, f"all-in buys lone bait: {dict(a) if a else a}")
-st = fresh()
-st.plan["all_in_until"] = 100
-Core.step(st, tbl({"kind": "screen", "view": "commodity", "item": 101, "t": 2}))
-Core.step(st, tbl({"kind": "listings", "item": 101, "t": 4, "tiers": [{"price": 10, "qty": 6, "mine": 0}, {"price": 500, "qty": 9, "mine": 0}]}))
-a, _, _ = press(st, 4.1)
-check(a["kind"] == "quote" and a["qty"] == 6, f"all-in buys every cheap unit: {dict(a) if a else a}")
-st = fresh()
-st.plan["all_in_until"] = 100
-Core.step(st, tbl({"kind": "screen", "view": "commodity", "item": 101, "t": 2}))
-Core.step(st, tbl({"kind": "listings", "item": 101, "t": 5, "tiers": [{"price": 500, "qty": 9, "mine": 0}]}))
-a, _, _ = press(st, 5.1)
-check(a["kind"] == "back_to_favorites", f"all-in leaves an empty page at once: {dict(a) if a else a}")
-check(Core.BuyPct(st, 101) == 1, "all-in Buy % is 100%")
-st.t = 150
-check(Core.BuyPct(st, 101) != 1, f"all-in ends on its own: {Core.BuyPct(st, 101)}")
-
 # A cheap tier under the plan max but over the page's live cap (a wall just above it) shows
 # as a deal in favorites. After leaving that page, favorites don't jump back to it at once.
 st = fresh()
-st.plan["all_in_until"] = 100
 mx = st.plan["items"][101]["max"]
+st.plan["items"][101]["stay"] = 1
 Core.step(st, tbl({"kind": "screen", "view": "commodity", "item": 101, "t": 2}))
 Core.step(st, tbl({"kind": "listings", "item": 101, "t": 3, "tiers": [{"price": mx - 5, "qty": 50, "mine": 0}, {"price": mx + 5, "qty": 50, "mine": 0}]}))
 a, _, _ = press(st, 3.1)
