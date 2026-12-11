@@ -61,3 +61,32 @@
 {"event":"start","id":"pc:60000","kind":"session","machine":"pc","plan_id":"20261211-000700","t":1796948438.638}
 {"char":"Send Funds-","copper":413701,"id":"pc:60001","kind":"gold","t":1796948452.033}
 {"event":"end","id":"pc:60002","kind":"session","machine":"pc","t":1796948452.033}
+{"char":"Send Funds-","copper":413701,"id":"pc:60003","kind":"gold","t":1796948793.07}
+{"event":"start","id":"pc:60004","kind":"session","machine":"pc","plan_id":"20261211-002259","t":1796948801.139}
+{"id":"pc:60005","items":[2772,2838,3356,3575,3577,3858,3860,4232,4234,4304,4305,4306,4338,4339,7068,8170,10620,11176,11370,12359,12365,13463,14047,16203],"kind":"favorites","t":1796948801.349}
+{"id":"pc:60006","kind":"listed","rows":[{"item":4306,"price":196,"qty":9206},{"item":2772,"price":339,"qty":14077},{"item":4234,"price":354,"qty":7325},{"item":2838,"price":369,"qty":5087},{"item":3575,"price":425,"qty":15408},{"item":14047,"price":475,"qty":18826},{"item":4304,"price":497,"qty":6638},{"item":4338,"price":550,"qty":17382},{"item":12365,"price":758,"qty":8091},{"item":4305,"price":866,"qty":2203},{"item":3858,"price":989,"qty":7035},{"item":4232,"price":1055,"qty":841},{"item":3860,"price":1094,"qty":4871},{"item":10620,"price":1171,"qty":7445},{"item":3356,"price":1200,"qty":828},{"item":12359,"price":1253,"qty":13818},{"item":3577,"price":1300,"qty":1275},{"item":11370,"price":1465,"qty":4163},{"item":8170,"price":1499,"qty":8647},{"item":11176,"price":2495,"qty":6794},{"item":4339,"price":2854,"qty":1748},{"item":7068,"price":4400,"qty":4835},{"item":13463,"price":6960,"qty":5005},{"item":16203,"price":42969,"qty":840}],"t":1796948801.349}
+{"action_kind":"none","id":"pc:60007","key":"main","kind":"press","t":1796948802.567,"tone":"wait"}
+{"action_kind":"refresh_favorites","id":"pc:60008","key":"main","kind":"press","t":1796948803.007,"tone":"idle"}
+{"action_kind":"none","id":"pc:60009","key":"main","kind":"press","rep":3,"t":1796948803.091,"tone":"wait"}
+{"action_kind":"refresh_favorites","id":"pc:60010","key":"main","kind":"press","t":1796948805.783,"tone":"idle"}
+{"action_kind":"none","id":"pc:60011","key":"main","kind":"press","rep":44,"t":1796948805.972,"tone":"wait"}
+{"action_kind":"refresh_favorites","id":"pc:60012","key":"main","kind":"press","t":1796948806.679,"tone":"idle"}
+{"action_kind":"none","id":"pc:60013","key":"main","kind":"press","rep":34,"t":1796948806.703,"tone":"wait"}
+{"action_kind":"refresh_favorites","id":"pc:60014","key":"main","kind":"press","t":1796948807.338,"tone":"idle"}
+{"action_kind":"none","id":"pc:60015","key":"main","kind":"press","rep":33,"t":1796948807.361,"tone":"wait"}
+{"action_kind":"refresh_favorites","id":"pc:60016","key":"main","kind":"press","t":1796948807.967,"tone":"idle"}
+{"action_kind":"none","id":"pc:60017","key":"main","kind":"press","rep":36,"t":1796948807.967,"tone":"wait"}
+{"action_kind":"refresh_favorites","id":"pc:60018","key":"main","kind":"press","t":1796948808.654,"tone":"idle"}
+{"action_kind":"none","id":"pc:60019","key":"main","kind":"press","rep":33,"t":1796948808.679,"tone":"wait"}
+{"action_kind":"refresh_favorites","id":"pc:60020","key":"main","kind":"press","t":1796948809.285,"tone":"idle"}
+{"action_kind":"none","id":"pc:60021","key":"main","kind":"press","rep":43,"t":1796948809.285,"tone":"wait"}
+{"action_kind":"refresh_favorites","id":"pc:60022","key":"main","kind":"press","t":1796948809.932,"tone":"idle"}
+{"action_kind":"none","id":"pc:60023","key":"main","kind":"press","rep":42,"t":1796948809.932,"tone":"wait"}
+{"action_kind":"refresh_favorites","id":"pc:60024","key":"main","kind":"press","t":1796948810.583,"tone":"idle"}
+{"action_kind":"none","id":"pc:60025","key":"main","kind":"press","rep":113,"t":1796948810.583,"tone":"wait"}
+{"action_kind":"refresh_favorites","id":"pc:60026","key":"main","kind":"press","t":1796948812.591,"tone":"idle"}
+{"action_kind":"none","id":"pc:60027","key":"main","kind":"press","rep":39,"t":1796948812.591,"tone":"wait"}
+{"action_kind":"refresh_favorites","id":"pc:60028","key":"main","kind":"press","t":1796948813.275,"tone":"idle"}
+{"action_kind":"none","id":"pc:60029","key":"main","kind":"press","rep":15,"t":1796948813.298,"tone":"wait"}
+{"event":"end","id":"pc:60030","kind":"session","machine":"pc","t":1796948813.892}
+{"char":"Give Clothes-","copper":0,"id":"pc:60031","kind":"gold","t":1796948853.387}
