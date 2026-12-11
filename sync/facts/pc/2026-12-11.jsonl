@@ -1285,3 +1285,5 @@
 {"id":"pc:61224","item":13510,"kind":"seen","t":1796998990.011,"tiers":[{"price":407997,"qty":30},{"price":407998,"qty":28},{"price":407999,"qty":5},{"price":410000,"qty":5},{"price":420000,"qty":3},{"price":447080,"qty":3},{"price":464000,"qty":2},{"price":467996,"qty":7},{"price":474400,"qty":1},{"price":498864,"qty":15},{"price":505533,"qty":1},{"price":517969,"qty":1}],"total":101}
 {"char":"Send Funds-","copper":580095,"id":"pc:61225","kind":"gold","t":1796998996.128}
 {"event":"end","id":"pc:61226","kind":"session","machine":"pc","t":1796998996.128}
+{"char":"Send Funds-","copper":580095,"id":"pc:61227","kind":"gold","t":1797021320.616}
+{"cut":2265,"deposit_back":700,"gross":45304,"id":"pc:61228","item":11370,"kind":"sold","mail_id":"mail:Dark Iron Ore|28|45304|2995035","qty":28,"t":1797021428.972}
