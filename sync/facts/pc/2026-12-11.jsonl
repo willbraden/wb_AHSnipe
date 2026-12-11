@@ -1,0 +1,63 @@
+{"char":"Send Funds-","copper":572396,"id":"pc:59940","kind":"gold","t":1796948034.577}
+{"event":"start","id":"pc:59941","kind":"session","machine":"pc","plan_id":"20261211-000700","t":1796948080.062}
+{"id":"pc:59942","items":[2772,2838,3356,3575,3577,3858,3860,4232,4234,4304,4305,4306,4338,4339,7068,8170,10620,11176,11370,12359,12365,13463,14047,16203],"kind":"favorites","t":1796948080.179}
+{"id":"pc:59943","kind":"listed","rows":[{"item":4306,"price":199,"qty":8500},{"item":2772,"price":352,"qty":13360},{"item":4234,"price":369,"qty":7722},{"item":2838,"price":385,"qty":3628},{"item":3575,"price":429,"qty":15799},{"item":14047,"price":486,"qty":18493},{"item":4304,"price":507,"qty":8052},{"item":4338,"price":547,"qty":17505},{"item":12365,"price":760,"qty":7637},{"item":4305,"price":864,"qty":1806},{"item":3356,"price":909,"qty":1789},{"item":3858,"price":998,"qty":6616},{"item":3860,"price":1098,"qty":3936},{"item":10620,"price":1099,"qty":11088},{"item":4232,"price":1122,"qty":710},{"item":12359,"price":1248,"qty":17020},{"item":3577,"price":1334,"qty":1670},{"item":8170,"price":1394,"qty":9495},{"item":11370,"price":1449,"qty":4637},{"item":11176,"price":2495,"qty":6470},{"item":4339,"price":2856,"qty":1700},{"item":7068,"price":4618,"qty":4729},{"item":13463,"price":7100,"qty":3800},{"item":16203,"price":42969,"qty":910}],"t":1796948080.179}
+{"event":"end","id":"pc:59944","kind":"session","machine":"pc","t":1796948081.476}
+{"id":"pc:59945","item":5634,"kind":"expired","mail_id":"mailx:Free Action Potion (30)|5|2994907","qty":5,"t":1796948082.97}
+{"id":"pc:59946","item":5634,"kind":"expired","mail_id":"mailx:Free Action Potion (30)|0|2994907","qty":30,"t":1796948084.857}
+{"event":"start","id":"pc:59947","kind":"session","machine":"pc","plan_id":"20261211-000700","t":1796948087.061}
+{"action_kind":"open_item","id":"pc:59948","key":"main","kind":"press","t":1796948088.159,"tone":"go"}
+{"action_kind":"none","id":"pc:59949","key":"main","kind":"press","rep":32,"t":1796948088.159,"tone":"wait"}
+{"id":"pc:59950","item":11370,"kind":"seen","t":1796948088.353,"tiers":[{"price":1449,"qty":9},{"price":1499,"qty":181},{"price":1500,"qty":109},{"price":1515,"qty":163},{"price":1521,"qty":243},{"price":1522,"qty":35},{"price":1566,"qty":36},{"price":1567,"qty":157},{"price":1579,"qty":59},{"price":1593,"qty":24},{"price":1594,"qty":264},{"price":1595,"qty":450},{"price":1597,"qty":8},{"price":1598,"qty":5},{"price":1599,"qty":54},{"price":1600,"qty":127},{"price":1601,"qty":24},{"price":1603,"qty":24},{"price":1604,"qty":158},{"price":1605,"qty":132}],"total":4641}
+{"all_in":true,"buy_pct":1,"id":"pc:59951","item":11370,"kind":"attempt","list_age":0.25,"max":1716,"plan_max":1716,"qty_asked":35,"t":1796948088.872}
+{"action_kind":"quote","id":"pc:59952","key":"main","kind":"press","t":1796948088.872,"tone":"go"}
+{"action_kind":"none","id":"pc:59953","key":"main","kind":"press","rep":34,"t":1796948088.872,"tone":"wait"}
+{"action_kind":"confirm","id":"pc:59954","key":"main","kind":"press","t":1796948089.528,"tone":"go"}
+{"action_kind":"none","id":"pc:59955","key":"main","kind":"press","rep":143,"t":1796948089.55,"tone":"wait"}
+{"attempt":"pc:59951","id":"pc:59956","item":11370,"kind":"bought","qty":35,"quote_s":30,"t":1796948090.513,"total":52015}
+{"action_kind":"search","id":"pc:59957","key":"main","kind":"press","t":1796948092.34,"tone":"idle"}
+{"action_kind":"none","id":"pc:59958","key":"main","kind":"press","rep":36,"t":1796948092.34,"tone":"wait"}
+{"action_kind":"back_to_favorites","id":"pc:59959","key":"main","kind":"press","t":1796948092.975,"tone":"stop"}
+{"action_kind":"none","id":"pc:59960","key":"main","kind":"press","rep":33,"t":1796948092.975,"tone":"wait"}
+{"action_kind":"refresh_favorites","id":"pc:59961","key":"main","kind":"press","t":1796948093.627,"tone":"idle"}
+{"action_kind":"none","id":"pc:59962","key":"main","kind":"press","rep":35,"t":1796948093.627,"tone":"wait"}
+{"action_kind":"refresh_favorites","id":"pc:59963","key":"main","kind":"press","t":1796948094.282,"tone":"idle"}
+{"action_kind":"none","id":"pc:59964","key":"main","kind":"press","rep":35,"t":1796948094.282,"tone":"wait"}
+{"action_kind":"refresh_favorites","id":"pc:59965","key":"main","kind":"press","t":1796948094.99,"tone":"idle"}
+{"action_kind":"none","id":"pc:59966","key":"main","kind":"press","rep":33,"t":1796948095.013,"tone":"wait"}
+{"action_kind":"refresh_favorites","id":"pc:59967","key":"main","kind":"press","t":1796948095.602,"tone":"idle"}
+{"action_kind":"none","id":"pc:59968","key":"main","kind":"press","rep":50,"t":1796948095.602,"tone":"wait"}
+{"char":"Send Funds-","copper":520381,"id":"pc:59969","kind":"gold","t":1796948097.728}
+{"event":"end","id":"pc:59970","kind":"session","machine":"pc","t":1796948097.728}
+{"event":"end","id":"pc:59971","kind":"session","machine":"pc","t":1796948097.728}
+{"event":"start","id":"pc:59972","kind":"session","machine":"pc","plan_id":"20261211-000700","t":1796948101.486}
+{"action_kind":"none","id":"pc:59973","key":"main","kind":"press","rep":206,"t":1796948116.327,"tone":"wait"}
+{"action_kind":"open_item","id":"pc:59974","key":"main","kind":"press","t":1796948122.144,"tone":"go"}
+{"all_in":true,"buy_pct":1,"id":"pc:59975","item":11370,"kind":"attempt","list_age":0.25,"max":1716,"plan_max":1716,"qty_asked":35,"t":1796948122.863}
+{"action_kind":"quote","id":"pc:59976","key":"main","kind":"press","t":1796948122.863,"tone":"go"}
+{"action_kind":"none","id":"pc:59977","key":"main","kind":"press","t":1796948123.055,"tone":"wait"}
+{"action_kind":"confirm","id":"pc:59978","key":"main","kind":"press","t":1796948123.748,"tone":"go"}
+{"attempt":"pc:59975","id":"pc:59979","item":11370,"kind":"bought","qty":35,"quote_s":30,"t":1796948124.615,"total":52465}
+{"char":"Send Funds-","copper":467041,"id":"pc:59980","kind":"gold","t":1796948378.633}
+{"event":"end","id":"pc:59981","kind":"session","machine":"pc","t":1796948378.633}
+{"event":"end","id":"pc:59982","kind":"session","machine":"pc","t":1796948378.633}
+{"char":"Send Funds-","copper":467041,"id":"pc:59983","kind":"gold","t":1796948382}
+{"event":"start","id":"pc:59984","kind":"session","machine":"pc","plan_id":"20261211-000700","t":1796948386.838}
+{"id":"pc:59985","items":[2772,2838,3356,3575,3577,3858,3860,4232,4234,4304,4305,4306,4338,4339,7068,8170,10620,11176,11370,12359,12365,13463,14047,16203],"kind":"favorites","t":1796948386.965}
+{"id":"pc:59986","kind":"listed","rows":[{"item":4306,"price":171,"qty":9525},{"item":2772,"price":325,"qty":14302},{"item":4234,"price":369,"qty":7416},{"item":2838,"price":381,"qty":4348},{"item":3575,"price":427,"qty":15875},{"item":14047,"price":480,"qty":15360},{"item":4304,"price":500,"qty":7773},{"item":4338,"price":550,"qty":17337},{"item":12365,"price":760,"qty":7472},{"item":4305,"price":800,"qty":2181},{"item":3858,"price":931,"qty":6662},{"item":3356,"price":940,"qty":616},{"item":3860,"price":1094,"qty":5049},{"item":4232,"price":1095,"qty":787},{"item":10620,"price":1155,"qty":10310},{"item":8170,"price":1211,"qty":9026},{"item":12359,"price":1248,"qty":16428},{"item":3577,"price":1299,"qty":1784},{"item":11370,"price":1474,"qty":4540},{"item":11176,"price":2495,"qty":6359},{"item":4339,"price":2856,"qty":1731},{"item":7068,"price":4414,"qty":4638},{"item":13463,"price":7077,"qty":5188},{"item":16203,"price":42969,"qty":900}],"t":1796948386.965}
+{"action_kind":"none","id":"pc:59987","key":"main","kind":"press","t":1796948388.142,"tone":"wait"}
+{"action_kind":"open_item","id":"pc:59988","key":"main","kind":"press","t":1796948388.529,"tone":"go"}
+{"id":"pc:59989","item":11370,"kind":"seen","t":1796948388.644,"tiers":[{"price":1474,"qty":66},{"price":1475,"qty":17},{"price":1499,"qty":36},{"price":1500,"qty":109},{"price":1515,"qty":163},{"price":1521,"qty":243},{"price":1522,"qty":35},{"price":1566,"qty":36},{"price":1567,"qty":157},{"price":1579,"qty":59},{"price":1593,"qty":24},{"price":1594,"qty":264},{"price":1595,"qty":450},{"price":1597,"qty":8},{"price":1598,"qty":5},{"price":1599,"qty":54},{"price":1600,"qty":127},{"price":1601,"qty":24},{"price":1603,"qty":24},{"price":1604,"qty":158}],"total":4540}
+{"action_kind":"none","id":"pc:59990","key":"main","kind":"press","rep":3,"t":1796948388.683,"tone":"wait"}
+{"action_kind":"search","id":"pc:59991","key":"main","kind":"press","t":1796948392.801,"tone":"idle"}
+{"all_in":true,"buy_pct":1,"id":"pc:59992","item":11370,"kind":"attempt","list_age":1.92,"max":1716,"plan_max":1716,"qty_asked":35,"t":1796948394.804}
+{"action_kind":"quote","id":"pc:59993","key":"main","kind":"press","t":1796948394.804,"tone":"go"}
+{"action_kind":"confirm","id":"pc:59994","key":"main","kind":"press","t":1796948396.876,"tone":"go"}
+{"attempt":"pc:59992","id":"pc:59995","item":11370,"kind":"bought","qty":35,"quote_s":30,"t":1796948397.554,"total":51590}
+{"action_kind":"search","id":"pc:59996","key":"main","kind":"press","t":1796948400.563,"tone":"idle"}
+{"char":"Send Funds-","copper":415451,"id":"pc:59997","kind":"gold","t":1796948434.344}
+{"event":"end","id":"pc:59998","kind":"session","machine":"pc","t":1796948434.344}
+{"event":"end","id":"pc:59999","kind":"session","machine":"pc","t":1796948434.344}
+{"event":"start","id":"pc:60000","kind":"session","machine":"pc","plan_id":"20261211-000700","t":1796948438.638}
+{"char":"Send Funds-","copper":413701,"id":"pc:60001","kind":"gold","t":1796948452.033}
+{"event":"end","id":"pc:60002","kind":"session","machine":"pc","t":1796948452.033}
