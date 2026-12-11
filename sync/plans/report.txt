@@ -1,4 +1,4 @@
-Plan 20261211-002201  (391 items, TSM from 2026-12-10)
+Plan 20261211-002259  (391 items, TSM from 2026-12-10)
 
 Holding 2417 units that cost 739g 80s
 
@@ -43,7 +43,7 @@ Gromsblood                         38s 52c        -  49s 57c  38s 52c  62s 62c  
 Tin Bar                              1s 7c    1s 7c   1s 81c   1s 60c   2s 29c  50%    20      8s 21c  
 Soul Dust                           3s 34c   3s 34c   3s 76c   3s 82c   4s 75c  50%    20     24s 69c  
 Greater Mystic Essence             18s 55c        -  18s 55c  21s 33c  23s 43c  50%    20          0c  
-Blindweed                           23s 6c        -  28s 46c   23s 6c  35s 95c  50%    20    -24s 56c  losing
+Blindweed                           23s 6c        -  28s 45c   23s 6c  35s 95c  50%    20    -24s 56c  losing
 Sungrass                               13s      13s  22s 32c  16s 24c  28s 20c  50%    20     43s 71c  
 Heart of Fire                      56s 91c  72s 93c  56s 91c  65s 59c  71s 90c  50%    41          0c  
 Lesser Eternal Essence               1g 1s        -    1g 1s   1g 12s   1g 28s  50%    20          0c  
