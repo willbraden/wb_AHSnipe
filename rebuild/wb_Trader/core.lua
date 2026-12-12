@@ -19,6 +19,7 @@ local Core = {}
 local K = {
   WALL_UNITS = 20,         -- a tier this big is a real wall
   LIVE_CAP = 0.80,         -- never pay more than this share of the wall above the cheap units
+  GAP_FULL = 10,           -- this many tiers with no 20% gap anywhere: a crowded market, buy nothing
   LEAVE = 1,               -- cheap units always left behind (bait)
   EMPTY_BACK = 3,          -- refreshes with nothing under max before going back to favorites
   EMPTY_BACK_FAST = 2,     -- ... when nothing was under max since landing
@@ -157,7 +158,9 @@ end
 
 -- The most to pay per unit for this item, from this list:
 -- the plan's max (cut when the plan is old), never above LIVE_CAP of the
--- first real wall priced above the plan's max. Returns max, live cap.
+-- first real wall priced above the plan's max, and never above LIVE_CAP of the
+-- first tier that leaves a 20% gap above the ones before it (the 20% rule: what's
+-- bought can be relisted under what's left). Returns max, live cap.
 function Core.EffectiveMax(st, item, tiers)
   local pi = PlanItem(st, item)
   if not (pi and pi.enabled ~= false and pi.max) then return nil end
@@ -169,6 +172,19 @@ function Core.EffectiveMax(st, item, tiers)
       live = math.floor(tr.price * K.LIVE_CAP)
       break
     end
+  end
+  -- The 20% gap: the first tier at least 25% over the one below it. A crowded list with no
+  -- such gap anywhere leaves nothing to buy; a short one with none leaves the plan max.
+  if tiers and #tiers > 0 then
+    local gap
+    for k = 2, #tiers do
+      if tiers[k - 1].price <= tiers[k].price * K.LIVE_CAP then
+        gap = math.floor(tiers[k].price * K.LIVE_CAP)
+        break
+      end
+    end
+    if not gap and #tiers >= K.GAP_FULL then gap = tiers[1].price - 1 end
+    if gap and (not live or gap < live) then live = gap end
   end
   if live and live < m then m = live end
   return m, live

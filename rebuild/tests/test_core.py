@@ -924,6 +924,21 @@ Core.step(st, tbl({"kind": "favorites", "t": 70, "rows": [{"item": 101, "min_pri
 a, _, _ = press(st, 70.1)
 check(a["kind"] == "open_item", f"after a minute, look again: {dict(a) if a else a}")
 
+# The 20% rule: only buy what leaves a 20% gap to the listings left above it.
+st = fresh()
+st.plan["items"][101]["max"] = 1716
+TT = lambda pairs: tbl([{"price": p, "qty": q, "mine": 0} for p, q in pairs])
+dense = TT([(1499, 50), (1500, 109), (1515, 163), (1521, 243), (1522, 35), (1566, 36), (1567, 157),
+           (1579, 59), (1593, 24), (1594, 264), (1595, 450), (1597, 8)])
+m, live = Core.EffectiveMax(st, 101, dense)
+check(m < 1499, f"Dark Iron Ore 2026-12-10: a crowded list with no gap buys nothing: {m}")
+m, _ = Core.EffectiveMax(st, 101, TT([(1000, 30), (1050, 40), (1500, 200), (1510, 300)]))
+check(m == 1200, f"buys under 80% of the first tier past the gap: {m}")
+m, _ = Core.EffectiveMax(st, 101, TT([(1000, 30), (1100, 40)]))
+check(m == 1716, f"a short list with no gap: the plan max decides: {m}")
+m, _ = Core.EffectiveMax(st, 101, TT([(800, 100), (1600, 300)]))
+check(m == 1280, f"a cheap wall with a big gap above is still a deal: {m}")
+
 for msg in failures:
     print("FAIL", msg)
 print("all passed" if not failures else f"{len(failures)} failed")
