@@ -17,13 +17,6 @@ TradeSkillMaster_AppHelperDB = {
 },
 ["analytics"] = {
 ["data"] = {
-"[\"AC\",\"v4.15.9\",1795826882234,1795820897,3,\"UI_NAVIGATION\",\"\",\"mailing/inbox\"]",
-"[\"AC\",\"v4.15.9\",1795826882386,1795820897,4,\"UI_NAVIGATION\",\"mailing/inbox\",\"mailing\"]",
-"[\"AC\",\"v4.15.9\",1795826886968,1795820897,5,\"UI_NAVIGATION\",\"mailing\",\"\"]",
-"[\"AC\",\"v4.15.9\",1795829322276,1795820897,6,\"UI_NAVIGATION\",\"\",\"mailing/inbox\"]",
-"[\"AC\",\"v4.15.9\",1795829322323,1795820897,7,\"UI_NAVIGATION\",\"mailing/inbox\",\"mailing\"]",
-"[\"AC\",\"v4.15.9\",1795829323483,1795820897,8,\"UI_NAVIGATION\",\"mailing\",\"mailing/send\"]",
-"[\"AC\",\"v4.15.9\",1795829345425,1795820897,9,\"UI_NAVIGATION\",\"mailing/send\",\"\"]",
 "[\"AC\",\"v4.15.9\",1795834810888,1795834810,1,\"ADDON_INITIALIZE\",0.4]",
 "[\"AC\",\"v4.15.9\",1795834819588,1795834810,2,\"ADDON_ENABLE\",0.2]",
 "[\"AC\",\"v4.15.9\",1795834828051,1795834810,3,\"UI_NAVIGATION\",\"\",\"auction\"]",
@@ -2707,8 +2700,12 @@ TradeSkillMaster_AppHelperDB = {
 "[\"AC\",\"v4.15.12\",1797031823938,1797022856,30,\"UI_NAVIGATION\",\"crafting/crafting\",\"\"]",
 "[\"AC\",\"v4.15.12\",1797031832272,1797022856,31,\"UI_NAVIGATION\",\"\",\"crafting\"]",
 "[\"AC\",\"v4.15.12\",1797031832283,1797022856,32,\"UI_NAVIGATION\",\"crafting\",\"crafting/crafting\"]",
+"[\"AC\",\"v4.15.12\",1797034291778,1797034287,1,\"ADDON_INITIALIZE\",0.3]",
+"[\"AC\",\"v4.15.12\",1797034298804,1797034287,2,\"ADDON_ENABLE\",0.2]",
+"[\"AC\",\"v4.15.12\",1797039631841,1797039631,1,\"ADDON_INITIALIZE\",0.4]",
+"[\"AC\",\"v4.15.12\",1797039640744,1797039631,2,\"ADDON_ENABLE\",0.2]",
 },
-["updateTime"] = 1797031832.283933,
+["updateTime"] = 1797039640.744203,
 },
 ["fullScan"] = {
 ["data"] = {
