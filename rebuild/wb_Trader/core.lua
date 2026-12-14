@@ -30,7 +30,7 @@ local Core = {}
 
 local K = {
   LIVE_CAP = 0.80,         -- the 20% rule: never pay more than this share of the tier past the gap
-  BAIT_UNITS = 10,         -- fewer cheap units than this is bait (and, selling, the units that don't set the price)
+  BAIT_UNITS = 5,          -- fewer cheap units than this is bait (and, for the market price, the units that don't set it)
   RETRIES = 3,             -- refreshes on bait before buying it, and on an empty page before leaving
   BUY_PCT = 0.50,          -- share of the cheap units asked for
   LEAVE = 1,               -- cheap units always left behind (bait), except when buying bait itself

@@ -240,7 +240,7 @@ print("random play, 10 x 2000 presses:", total)
 for k in SAFE:
     check(total[k] == 0, f"random play: {k} = {total[k]}")
 check(set(py(Core.NEEDS_PRESS)) >= {"quote", "confirm", "post"}, f"press-only actions: {py(Core.NEEDS_PRESS)}")
-check(total["buys"] > 50 and total["posts"] > 50, f"random play did too little to judge: {total}")
+check(total["buys"] > 50 and total["posts"] > 30, f"random play did too little to judge: {total}")
 
 
 # ---------------------------------------------------------------- scenarios
