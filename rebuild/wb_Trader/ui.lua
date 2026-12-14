@@ -46,6 +46,9 @@ function wb_Trader_Chat(c)
       line = "|cffffd100Holding|r " .. n .. ": best price " .. Coins(c.price) .. " is under your floor "
         .. Coins(c.floor) .. (c.cost and (" (paid " .. Coins(math.floor(c.cost + 0.5)) .. " each)") or "")
         .. ". |cffaaaaaaSelling now loses money; it stays in your bags on purpose.|r"
+    elseif c.why == "toohigh" then
+      line = "|cffffd100Holding|r " .. n .. ": the only price to undercut is " .. Coins(c.price)
+        .. ", over 3x what you paid. |cffaaaaaaLooks like a joke listing; post it by hand if it's real.|r"
     elseif c.why == "noprice" then
       line = "|cffffd100Holding|r " .. n .. ": no price to go by yet. |cffaaaaaaIt stays in your bags on purpose.|r"
     else

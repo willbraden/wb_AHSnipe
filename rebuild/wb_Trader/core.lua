@@ -45,6 +45,7 @@ local K = {
   SELL_TTL = 10,           -- selling: seconds a searched list is trusted for the first post
   FOLLOW_TTL = 30,         -- selling: seconds later stacks of the same item reuse that price
   AUCTION_HOURS = 2,
+  SANE_OVER_COST = 3,      -- selling: a price over this many times what you paid looks wrong (a troll listing); hold
 }
 Core.K = K
 
@@ -242,14 +243,23 @@ function Core.Floor(st, item)
   return math.ceil((cost * (1 + K.FLOOR_MARGIN) + dep) / (1 - K.AH_CUT))
 end
 
--- The price to post at, from a fresh list of other sellers' tiers: skip the tiers under
--- the gap (snipers take those fast), then 1c under the tier where BAIT_UNITS of the
--- rest are reached.
+-- The price to post at, from a fresh list of other sellers' tiers: skip the cheap units
+-- under a gap (snipers take those fast), then 1c under the tier where BAIT_UNITS are reached.
+-- The cheap side is skipped only when it's the smaller side: a big cheap block with a few
+-- far listings past the gap (a troll at 100x) is the market itself.
 function Core.SellPrice(_, _, tiers)
   if #tiers == 0 then return nil, "no one else is selling" end
   local _, gapAt = Gap(tiers)
+  local start = 1
+  if gapAt then
+    local cheap, past = 0, 0
+    for k = 1, #tiers do
+      if k < gapAt then cheap = cheap + tiers[k].qty else past = past + tiers[k].qty end
+    end
+    if cheap < past then start = gapAt end
+  end
   local ahead = 0
-  for k = gapAt or 1, #tiers do
+  for k = start, #tiers do
     ahead = ahead + tiers[k].qty
     if ahead >= K.BAIT_UNITS or k == #tiers then return tiers[k].price - 1 end
   end
@@ -296,6 +306,12 @@ local function DecideSell(st)
   end
   local price = Core.SellPrice(st, item, L.tiers)
   local floor = Core.Floor(st, item)
+  local cost = CostEach(st, item)
+  if price and cost and price > cost * K.SANE_OVER_COST then
+    return { kind = "hold", item = item, price = price, floor = floor, cost = cost,
+        count = st.bags[item].count, why = "toohigh" },
+      D("Hold " .. Name(st, item), "stop", "Price looks wrong: " .. C(price) .. " is over " .. K.SANE_OVER_COST .. "x what you paid")
+  end
   if not price or (floor and price < floor) then
     return { kind = "hold", item = item, price = price, floor = floor, cost = CostEach(st, item),
         count = st.bags[item].count, why = price and "under" or "noprice" },

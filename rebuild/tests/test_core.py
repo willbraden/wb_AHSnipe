@@ -336,11 +336,23 @@ Core.step(st, tbl({"kind": "bags", "t": 1, "items": [{"item": 7, "count": 50, "d
 Core.AddCost(st, 7, 50, 50 * 100)
 check(Core.SellPrice(st, 7, TT([(100, 5), (200, 3), (210, 40)])) == 209, "sell: 1c under where 10 units past the gap are reached")
 check(Core.SellPrice(st, 7, TT([(150, 4), (155, 40)])) == 154, "sell: no gap, from the cheapest")
+check(Core.SellPrice(st, 7, TT([(450, 300), (476, 200), (47501, 1)])) == 449,
+      "sell: a far listing past a gap doesn't hide a big cheap block (4s75c, not 4g75s)")
+check(Core.SellPrice(st, 7, TT([(450, 300), (47501, 1)])) == 449, "sell: the cheap block is the market")
 check(Core.Floor(st, 7) == 111, f"floor: cost 100 + 5%, after the 5% cut: {Core.Floor(st, 7)}")
 Core.step(st, tbl({"kind": "screen", "view": "sell", "t": 2}))
 Core.step(st, tbl({"kind": "listings", "item": 7, "t": 2, "tiers": [{"price": 105, "qty": 400, "mine": 0}]}))
 a, d = press(st, 2.1, "sell")
 check(a.kind == "hold", f"under the floor: hold: {py(a)}")
+
+# A price far over cost (only a troll listing left to undercut) holds instead of posting.
+st = fresh()
+Core.step(st, tbl({"kind": "bags", "t": 1, "items": [{"item": 7, "count": 50, "stacks": [{"slot": 1, "count": 50}]}]}))
+Core.AddCost(st, 7, 50, 50 * 100)
+Core.step(st, tbl({"kind": "screen", "view": "sell", "t": 2}))
+Core.step(st, tbl({"kind": "listings", "item": 7, "t": 2, "tiers": [{"price": 47501, "qty": 20, "mine": 0}]}))
+a, d = press(st, 2.1, "sell")
+check(a.kind == "hold" and a.why == "toohigh", f"over 3x cost: hold, don't post: {py(a)}")
 
 # The cost follows what's held: units no longer held leave at the average first.
 st = fresh()
