@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Install or update wb_Trader in WoW Forever on a Steam Deck (or any Linux setup running
-# Battle.net under Proton/Wine), upload the Deck's data and run the 15-minute sync.
+# Battle.net under Proton/Wine).
 # (The file keeps its old name and place: the Deck's "Update AH Snipe" icon downloads it.)
 #
 # Run from Desktop Mode (Konsole):
@@ -116,54 +116,22 @@ STAMP="$(date '+%Y-%m-%d %H:%M')"
 # updated. A copy already in AddOns is left as it is; keep it turned off.
 
 # --- wb_Trader ----------------------------------------------------------------------
-# Its Plan.lua and Machine.lua come from the sync below, so existing ones are kept.
+# The live-only version (2026-12-13): no plan, no fact log, no uploads, no sync.
 if [[ -d "$src/rebuild/wb_Trader" ]]; then
   tdest="$ADDONS/wb_Trader"
   mkdir -p "$tdest"
-  for f in "$src"/rebuild/wb_Trader/*; do
-    base="$(basename "$f")"
-    if [[ ( "$base" == "Plan.lua" || "$base" == "Machine.lua" ) && -f "$tdest/$base" ]]; then continue; fi
-    cp "$f" "$tdest/"
-  done
-  printf -- '-- Which machine this is. Written by the installer.\nwb_Trader_Machine = "deck"\n' > "$tdest/Machine.lua"
+  cp "$src"/rebuild/wb_Trader/* "$tdest/"
+  rm -f "$tdest"/{Plan.lua,Machine.lua,facts.lua,scan.lua,Plan.lua.new}
   ok "Installed wb_Trader ($STAMP) to: $tdest"
   info "In game, type /reload (fully restart WoW if this is the first install)."
 fi
 
-# --- Upload the Deck's data to GitHub ----------------------------------------
-# tools/upload-data.py (shared with the PC) uploads this Deck's saved data to
-# data/deck/ in the repo. The first run asks for a GitHub token (fine-grained,
-# this repo only, Contents: Read and write) and saves it to
-# ~/.config/wb_AHSnipe/github-token.
-# It never stops the update.
-echo
-if ! command -v python3 >/dev/null; then
-  warn "Deck data not uploaded: python3 not found."
-elif [[ -f "$src/tools/upload-data.py" ]]; then
-  if python3 "$src/tools/upload-data.py" --machine deck --wow "$WOW" --ask; then
-    ok "Deck data is on GitHub ($REPO, data/deck/)."
-  else
-    info "(The addon update itself worked.)"
-  fi
-fi
-
-# --- wb_Trader (the rebuild) ----------------------------------------------
-# Copies the sync tools to ~/.config/wb_AHSnipe/trader/tools and runs one sync:
-# it imports this Deck's wb_AHSnipe data, uploads new facts, rebuilds the plan and,
-# if wb_Trader is installed, updates it. The first run also sets up a timer that
-# syncs every 15 minutes, uploading the saved data too. Never stops the update.
-if command -v python3 >/dev/null && [[ -f "$src/rebuild/tools/sync.py" ]]; then
-  echo
-  TT="$CONF_DIR/trader/tools"
-  mkdir -p "$TT"
-  cp "$src"/rebuild/tools/{sync,factlog,planner,import_v1,luadata,dashboard_data}.py "$src"/tools/upload-data.py "$TT"/
-  args=(--machine deck --wow "$WOW")
-  systemctl --user is-enabled wb-trader-sync.timer >/dev/null 2>&1 || args+=(--install-schedule)
-  if python3 "$TT/sync.py" "${args[@]}"; then
-    ok "Synced (log: $CONF_DIR/trader/sync.log). It now runs every 15 minutes on its own."
-  else
-    info "(wb_Trader sync didn't finish; the addon update itself worked.)"
-  fi
+# --- Retire the old 15-minute sync -------------------------------------------
+if systemctl --user is-enabled wb-trader-sync.timer >/dev/null 2>&1; then
+  systemctl --user disable --now wb-trader-sync.timer >/dev/null 2>&1 || true
+  rm -f "$HOME/.config/systemd/user/wb-trader-sync."{timer,service}
+  systemctl --user daemon-reload >/dev/null 2>&1 || true
+  ok "Turned off the old 15-minute sync (wb_Trader no longer needs it)."
 fi
 
 # --- One-click updater icon ------------------------------------------------

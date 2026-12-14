@@ -33,8 +33,8 @@ function wb_Trader_Chat(c)
   if not (f and c) then return end
   local line
   if c.kind == "bought" then
-    line = "|cffffd100Bought|r " .. c.qty .. " " .. Name(c.item) .. "  " .. SignedCoins(c.profit)
-      .. "  |cffaaaaaasession|r " .. SignedCoins(c.session_total)
+    line = "|cffffd100Bought|r " .. c.qty .. " " .. Name(c.item) .. " for " .. Coins(c.total)
+      .. "  |cffaaaaaaspent this visit|r " .. Coins(c.session_total)
   elseif c.kind == "posted" then
     line = "|cff66ccffPosted|r " .. c.qty .. " " .. Name(c.item) .. " at " .. Coins(c.price) .. "  " .. SignedCoins(c.profit)
   elseif c.kind == "failed" then
@@ -247,14 +247,6 @@ local function Build()
   return W
 end
 
-local function PlanAge(st)
-  local p = st.plan
-  if not p.built then return "|cffff5555no plan|r" end
-  local h = math.floor((time() - p.built) / 3600)
-  local text = h < 1 and "plan fresh" or ("plan " .. h .. "h old")
-  return Core.PlanStale(st) and ("|cffff5555" .. text .. "|r") or text
-end
-
 -- look: "off", "selected" (bait) or "done" (a real buy)
 local function Band(w, look, state, detail)
   w.state:SetText(state or "")
@@ -279,45 +271,13 @@ local STOCK_ROWS, STOCK_QTY_W, STOCK_AVG_W = 12, 50, 90 -- rows shown, column wi
 
 local lastSell -- the last selling line that wasn't just "waiting"
 
-local function Ago(t)
-  local m = math.max(0, math.floor((time() - t) / 60))
-  if m < 60 then return m .. "m ago" end
-  if m < 48 * 60 then return math.floor(m / 60) .. "h ago" end
-  return math.floor(m / 1440) .. "d ago"
-end
-
-local function Short(s, n)
-  s = tostring(s or "")
-  return #s > n and (s:sub(1, n - 2) .. "..") or s
-end
-
--- Three short lines: what the loop last said, the experiment and its leader, and the
--- arm the next buy on this page will use.
-local function DetailLines(st, deal)
-  local loop = st.plan.loop
-  local e = loop and loop.exp
-  local a = "|cffffd100Loop|r  " .. Short(loop and loop.status or "no status yet", 34)
-  if loop and loop.status and loop.status_at then a = a .. ", " .. Ago(loop.status_at) end
-  local b = "|cffffd100Test|r  none running"
-  if e then
-    local names = {}
-    for _, x in ipairs(e.arms or {}) do names[#names + 1] = x.name end
-    local state = e.leader and (e.leader .. (e.decided and " won" or " leads")) or table.concat(names, " / ")
-    b = "|cffffd100Test|r  " .. Short(e.name, 22) .. ": " .. state
-  end
-  local c
-  local arm = deal and deal.view == "commodity" and Core.Arm(st, deal.item, "buy")
-  if arm then c = "|cffffd100Now|r   " .. arm.name .. " on this item" end
-  return a, b, c
-end
-
 function wb_Trader_Render()
   local w = W
   local st = S.st
   if not (w and w:IsShown() and st) then return end
   local d = S.disp or {}
   w.title:SetText("wb_Trader")
-  w.plan:SetText(PlanAge(st))
+  w.plan:SetText("live")
 
   local deal = Core.Deal(st)
   if st.view == "sell" or not deal then
@@ -337,9 +297,7 @@ function wb_Trader_Render()
   elseif deal.state == "bait" then
     Band(w, "selected", "Bait", deal.units .. " under max, need " .. deal.min_qty)
   elseif deal.state == "none" then
-    Band(w, "off", "Nothing under max", "Watching for new listings")
-  elseif deal.state == "off" then
-    Band(w, "off", "Not in the plan", "Going back to favorites")
+    Band(w, "off", (deal.max or 0) > 0 and "Nothing under max" or "No 20% gap", "Watching for new listings")
   else
     Band(w, "off", "Loading", "")
   end
@@ -360,29 +318,27 @@ function wb_Trader_Render()
   if heldText then w.item:SetText(heldText); w.item:SetShown(true) end
   if showItem then
     w.item:SetText(Name(deal.item))
-    w.max:SetText(deal.max and Coins(deal.max) or "|cffff7777none|r")
+    w.max:SetText((deal.max or 0) > 0 and Coins(deal.max) or "|cffff7777no gap|r")
     w.cheap:SetText(deal.cheapest and Coins(deal.cheapest) or "-")
   end
 
 
-  -- The whole session, every item: profit first, then wins and units. Per-buy profit is in chat.
+  -- This visit, every item: gold spent, then wins and units.
   local wins, tries, units = 0, 0, 0
   for _, x in pairs(st.session) do wins, tries, units = wins + x.wins, tries + x.tries, units + x.units end
-  w.session:SetText("Session   " .. PlainCoins(st.session_profit))
+  w.session:SetText("Spent   " .. PlainCoins(st.session_spent))
   w.stats:SetText(tries > 0 and ("won |cffffd100%d|r of %d   %d units"):format(wins, tries, units) or "")
 
   -- Stock list: most gold tied up first. Red when the seller would hold it (selling now
   -- would be under your floor), so it isn't sold by hand at a loss.
   local stock = {}
   for item, c in pairs(st.costs or {}) do
-    -- Flips only: items you've sniped, not things bought by hand for playing.
-    if c.units and c.units > 0 and st.flips and st.flips[item] then
-      -- Once your auctions are known this visit: what's really there (bags + still
-      -- listed). Before that, the purchase records' count.
+    -- Items it bought (they have a cost). Once your auctions are known this visit: what's
+    -- really there (bags + still listed). Before that, the cost record's count.
+    if c.units and c.units > 0 then
       local qty = c.units
       if st.owned then qty = ((st.bags[item] and st.bags[item].count) or 0) + (st.owned[item] or 0) end
-      -- Average of your newest buys covering what you hold, not every buy ever.
-      local avg = Core.RecentAvg(st.lots, item, qty) or c.total / c.units
+      local avg = c.total / c.units
       if qty > 0 then stock[#stock + 1] = { item = item, units = qty, total = qty * avg, avg = avg } end
     end
   end
@@ -417,14 +373,9 @@ function wb_Trader_Render()
   w.stockQtyHead:SetShown(shown > 0)
   w.stockAvgHead:SetShown(shown > 0)
 
-  local open = wb_TraderSettings.details ~= false
-  w.detailsHead:SetText((open and "[-]" or "[+]") .. " Details")
-  local la, lb, lc = DetailLines(st, deal)
-  local lines = { { w.loopLine, la }, { w.testLine, lb }, { w.nowLine, lc } }
-  for _, l in ipairs(lines) do
-    l[1]:SetText(l[2] or "")
-    l[1]:SetShown(open and l[2] ~= nil)
-  end
+  -- No experiments any more: the Details section stays hidden.
+  w.detailsHead:SetText("")
+  for _, f in ipairs({ w.detailsBtn, w.detailsHead, w.loopLine, w.testLine, w.nowLine }) do if f then f:SetShown(false) end end
 
   -- Width: fit the longest line, so nothing pokes out as numbers grow.
   local widest = 0
@@ -500,16 +451,6 @@ function wb_Trader_Render()
       y = y + 3 + 12
     end
     y = y + 10
-  end
-  w.detailsBtn:ClearAllPoints()
-  w.detailsBtn:SetPoint("TOPLEFT", w, "TOPLEFT", w.padL + 4, -y)
-  y = y + 14
-  for _, l in ipairs(lines) do
-    if l[1]:IsShown() then
-      l[1]:ClearAllPoints()
-      l[1]:SetPoint("TOPLEFT", w, "TOPLEFT", w.padL + 4, -(y + 4))
-      y = y + 4 + 12
-    end
   end
   w:SetHeight(y + (w.framed and 18 or 12))
 end
@@ -598,8 +539,6 @@ SlashCmdList.WBTRADER = function(arg)
   local st = S.st
   if arg == "probe" then
     wb_Trader_Probe()
-  elseif arg == "scan" then
-    if wb_Trader_Scan then wb_Trader_Scan() end
   elseif arg == "cover" then
     if wb_Trader_Cover then wb_Trader_Cover() end
   elseif arg == "window" then
@@ -610,16 +549,10 @@ SlashCmdList.WBTRADER = function(arg)
     wb_TraderSettings.ping = wb_TraderSettings.ping == false
     print("Trader jump ping " .. (wb_TraderSettings.ping == false and "off" or "on"))
   elseif st then
-    local p = st.plan
-    local n, on = 0, 0
-    for _, it in pairs(p.items) do n = n + 1; if it.enabled ~= false then on = on + 1 end end
-    print(("Trader: machine %s, plan %s (%s), %d items, %d on. %d facts saved, %d new since the plan.")
-      :format(st.machine, tostring(p.plan_id or "none"), PlanAge(st), n, on, #S.log.rows,
-        st.counter - ((p.basis and p.basis.synced and p.basis.synced[st.machine]) or 0)))
+    print("Trader: live mode. Buys under 80% of the first tier past a 20% gap, on your AH favorites.")
     print("  /trader window   show or hide the window      /trader ping   jump sound on or off")
     print("  /trader probe    list the textures of the frame under the mouse")
     print("  /trader cover    spreadsheet over the game (the trade key still works)")
-    print("  /trader scan     read the whole AH once (every 15 min at most) for the planner's report")
   end
 end
 

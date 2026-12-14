@@ -1,9 +1,7 @@
 # wb_Trader
 
-One-button commodity trading for the World of Warcraft: Forever auction house, driven by a plan built outside the game and improved by scheduled agents.
+One-button commodity sniping for the World of Warcraft: Forever auction house. Finished on 2026-12-13: it works from live listings only, with no plan, history, syncing or agents.
 
-- The addon and its tools: [`rebuild/`](rebuild/README.md) (spec in [`rebuild/CONTRACTS.md`](rebuild/CONTRACTS.md), agent loop in [`rebuild/LOOP.md`](rebuild/LOOP.md))
-- Synced facts, plans and the agents' files: `sync/`
-- Raw saved data from each machine: `data/`
-- Steam Deck updater and the PC upload launcher: `tools/`
-- The old wb_AHSnipe addon, kept as history: `archive/wb_AHSnipe/`
+- The addon: [`rebuild/`](rebuild/README.md)
+- Steam Deck installer (the Deck's "Update AH Snipe" icon): `tools/install-steamdeck.sh`
+- History, kept as it was: `archive/wb_AHSnipe/` (the first addon), `archive/wb_Trader_planned/` (the plan, fact log, agent loop and dashboard tools), `sync/` and `data/` (their data)

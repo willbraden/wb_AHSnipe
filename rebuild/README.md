@@ -1,53 +1,38 @@
-# wb_Trader (rebuild)
+# wb_Trader
 
-A from-scratch rebuild of wb_AHSnipe around one idea: facts in, one pure function deciding, a plan made outside the game. `CONTRACTS.md` is the spec. Both machines trade with wb_Trader since 2026-11-29/30; wb_AHSnipe's saved data stopped changing then. Scheduled agents improve it through experiments and pushes (`LOOP.md`).
+One key snipes commodities on your AH favorites, from what's listed right now. No plan, no history, no syncing: version 1.0, finished 2026-12-13.
 
-## What's where
+## How it trades
 
-| Part | File | Runs |
-|---|---|---|
-| Decides every press (pure, no WoW API) | `wb_Trader/core.lua` | in game |
-| Fact log in the saved data, login state | `wb_Trader/facts.lua` | in game |
-| Talks to WoW: events in, one action out, edge checks | `wb_Trader/shell.lua` | in game |
-| Window, chat lines, `/trader` | `wb_Trader/ui.lua` | in game |
-| The spreadsheet cover (`/trader cover`) | `wb_Trader/cover.lua` | in game |
-| The plan and which machine this is (written by the sync) | `wb_Trader/Plan.lua`, `Machine.lua` | in game |
-| One sync: pull, facts out, import, plan, upload, install | `tools/sync.py` | both machines |
-| Plan from facts + TSM | `tools/planner.py` | inside the sync |
-| Fact files, the basis | `tools/factlog.py` | inside the sync |
-| wb_AHSnipe history to facts (one time) | `tools/import_v1.py` | inside the sync |
-| Dashboard data files from `sync/` | `tools/dashboard_data.py` | scheduled dashboard refresh |
-| The check agents pass before pushing | `tools/loop_guard.py` | the agent loop |
-| Reads the game's saved files | `tools/luadata.py` | inside the sync |
+- **Your favorites** are the items it works on. Star an item in the AH to add it.
+- **The 20% rule.** On an item's page it looks for a gap: the first listing at least 25% over the one below it. It pays at most 80% of that listing's price, so whatever it buys can be relisted under what's left. No gap, nothing to buy.
+- **How much.** Half of the units under the max, leaving one behind. Fewer than 10 is bait: it refreshes 3 times, then buys it.
+- **Staying.** A page with nothing to buy gets 3 refreshes, then it goes back to favorites. From favorites it jumps first to an item whose cheapest price dropped under the max its page last showed, otherwise to the item looked at longest ago (each at most every 30 seconds).
+- **Selling.** 1c under the first 10 units of other sellers past any cheap listings under the gap (snipers take those). Never under what you paid plus 5%, the deposit and the 5% AH cut. Below that it holds and says so in chat.
+- **Your own max** for an item (if you set one) can only lower the max.
 
-The tools use only Python's standard library, so nothing needs installing on the PC or the Deck.
+What each held item cost and your own maxes are saved in `wb_TraderSettings`. The first time, they start from `Seed.lua` (what the old fact log knew).
+
+## The rules it never breaks
+
+1. One AH request at a time: nothing goes out while a message is queued or a request is in flight.
+2. Gold only on a key press: quotes, confirms and posts never run from a timer or event.
+3. Never over the max: a confirm goes out only when the server's quote is at or under the units asked for times the max they were asked at.
+4. The window and the key agree: `Core.Decide` drives both.
+
+## Files
+
+| Part | File |
+|---|---|
+| Every decision a press makes (pure, no WoW API) | `wb_Trader/core.lua` |
+| Talks to WoW: events in, one action out, edge checks | `wb_Trader/shell.lua` |
+| Window, chat lines, `/trader` | `wb_Trader/ui.lua` |
+| The spreadsheet cover (`/trader cover`) | `wb_Trader/cover.lua` |
+| Costs and maxes from the old fact log, read once | `wb_Trader/Seed.lua` |
+| The last sync: installs this version, then removes its own schedule | `tools/sync.py` |
+| Tests (`pip install lupa`, then `python3 rebuild/tests/run_all.py`) | `tests/` |
 
 ## In game
 
-- **Keys** (Key Bindings > AddOns > wb_Trader): **Trade** (the one button: refresh favorites, jump to a deal, quote, buy; sells when the AH's Sell tab is open), **Sell next stack** (from any AH tab), **Stay on the open item**.
-- **Window** next to the AH: what the next press does (green buy or jump, yellow waiting, gray refresh, red blocked), the open item's max, this visit's wins, and **Details** (click to fold): the agent loop's last status, the running experiment and the variant this item uses. Maxes come from the plan only. The plan's star suggestions are in `sync/plans/report.txt`, not the window. With wb_AHSnipe also on, the window waits for your first wb_Trader key press so the two don't overlap.
-- **Your favorites** decide what gets checked; **the plan** decides what to pay. An item is bought only if it's starred and the plan has a max for it (or you typed one).
-- `/trader` shows the machine, the plan's age, items on and facts waiting to sync. `/trader window` and `/trader ping` turn the window and the jump sound on or off.
-- **Old plan:** after 48 hours without a sync, maxes are cut 10% and the window says so.
-
-## Setting up a machine
-
-1. **PC:** copy `rebuild/tools/*.py` to `%APPDATA%\wb_AHSnipe\trader\tools\` and run
-   `py "%APPDATA%\wb_AHSnipe\trader\tools\sync.py" --machine pc --wow "C:\Program Files (x86)\World of Warcraft\_forever_" --install-schedule`.
-   It installs the addon, imports your history, builds the first plan and sets up the 15-minute schedule. `tools/upload-ah-data.bat` runs an upload and a sync by hand.
-2. **Deck:** run the updater (the "Update AH Snipe" icon, `tools/install-steamdeck.sh`). It installs wb_Trader, uploads the Deck's data, runs a sync and sets up the 15-minute timer.
-3. In game: turn **wb_Trader on** in the AddOns menu (and the old wb_AHSnipe off, if it's still installed), fully restart, bind the Trade key.
-
-The old addon's code is in `archive/wb_AHSnipe/`.
-
-## Tests
-
-`python rebuild/tests/run_all.py` (the tests need `pip install lupa`; the tools don't).
-
-- `test_core.py`: the core against a simulated AH, 10 × 2,000 random presses checking every live rule, plus scenarios. Breaking any safety rule makes it fail (checked by deliberately breaking each one).
-- `test_facts.py`: counters, login on a plan basis, pruning, a round trip where the planner's basis must equal what the game rebuilds at login, and the import.
-- `test_planner.py`: fair price (steady, crash, spike, old data, bait), maxes and ceiling, Buy %, hold, losing and slow items, suggestions, and that the game loads the Plan.lua it writes.
-- `test_shell.py`: the real addon files against a stubbed WoW API with a simulated AH: a buy step by step, selling stack by stack, the floor, mail, a hand max surviving a reload, and 8 × 1,500 random presses checking no quote, confirm or post without a press, nothing sent while busy, no confirm over max, no Lua errors.
-- `test_sync.py`: a folder standing in for GitHub and two fake installs: first run, nothing uploaded twice, each machine uploads only its own files, the two settle, a stale plan is rebuilt.
-
-Lint: `luacheck wb_Trader` and `flake8 tools tests` (configs in this folder).
+- **Keys** (Key Bindings > AddOns > wb_Trader): **Trade** (refresh favorites, jump, quote, buy; sells on the AH's Sell tab), **Sell next stack**, **Stay on the open item**, **Cover**.
+- `/trader window`, `/trader ping` (jump sound), `/trader cover`.

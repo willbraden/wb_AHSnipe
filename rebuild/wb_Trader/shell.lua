@@ -1,8 +1,9 @@
 -- wb_Trader game shell: the only file that talks to WoW.
 --
 -- It turns game events into observations, hands them to the core (core.lua),
--- carries out the one action the core returns, draws the window and keeps the
--- fact log. It makes no trading decisions of its own. On top of the core's
+-- carries out the one action the core returns and draws the window. It keeps no
+-- history: only what each item you hold cost, and your own maxes, in
+-- wb_TraderSettings. It makes no trading decisions of its own. On top of the core's
 -- rules it checks again at the edge:
 --   * quote, confirm and post only run on a key press (Core.NEEDS_PRESS)
 --   * nothing that talks to the AH goes out while a message is queued, a buy or
@@ -11,7 +12,7 @@
 --     while the server still holds that price (when it says how long)
 
 local ADDON, ns = ...
-local Core, Facts = ns.Core, ns.Facts
+local Core = ns.Core
 
 local DURATION = 1          -- the shortest auction: 2 hours in this client, and the cheapest deposit
 local TICK = 0.25           -- seconds between ticks while the AH is open
@@ -21,7 +22,7 @@ local SORT = { { sortOrder = (Enum and Enum.AuctionHouseSortOrder and Enum.Aucti
 local SENDS = { refresh_favorites = true, search = true, open_item = true, quote = true, confirm = true, post = true }
 
 local S = {
-  st = nil, log = nil, plan = nil,
+  st = nil,
   clock0 = 0, wall0 = 0,
   lastBrowse = nil,       -- "fav" when the browse list is the favorites list
   queued = false,         -- an AH message is waiting its turn
@@ -52,20 +53,13 @@ local function get(t, ...)
   return t
 end
 
--- Item names, kept for the window and the planner's report.
+-- Item names, kept for the window.
 local function NameOf(item)
   if not item then return nil end
   local names = wb_TraderNames
   if names[item] then return names[item] end
   local ok, n = pcall(C_Item.GetItemNameByID, item)
   if ok and n then names[item] = n return n end
-end
-
-local function IdFromName(name)
-  if not name then return nil end
-  local ok, id = pcall(C_Item.GetItemInfoInstant, name)
-  if ok and type(id) == "number" then return id end
-  for id2, n in pairs(wb_TraderNames) do if n == name then return id2 end end
 end
 
 -- The item on the open commodity page.
@@ -93,13 +87,12 @@ local Do -- forward
 local function Step(obs)
   if not S.st then return end
   obs.t = Now()
-  local ok, action, disp, facts = pcall(Core.step, S.st, obs)
+  local ok, action, disp = pcall(Core.step, S.st, obs)
   if not ok then
     S.errors = S.errors + 1
     if S.errors <= 3 then msg("|cffff5555Error:|r " .. tostring(action)) end
     return
   end
-  Facts.Append(S.log, facts, S.st.counter)
   S.disp = disp
   -- The window and chat can never stop an action: their errors are caught.
   if disp and disp.chat and wb_Trader_Chat then pcall(wb_Trader_Chat, disp.chat) end
@@ -143,7 +136,7 @@ end
 -- mail is unread. Sent only when the AH is idle; a press that comes meanwhile is held
 -- back by the usual check, like any other request in flight.
 local function SendOwned()
-  if not S.ownedWanted or S.queued or S.scanning or not Ready() then return end
+  if not S.ownedWanted or S.queued or not Ready() then return end
   if S.pendingQuote or S.pendingConfirm or S.pendingPost or (S.st and S.st.inflight) then return end
   if not (C_AuctionHouse and C_AuctionHouse.QueryOwnedAuctions) then S.ownedWanted = false return end
   if pcall(C_AuctionHouse.QueryOwnedAuctions, {}) then
@@ -166,7 +159,7 @@ local function ReadOwned()
   Step({ kind = "owned", items = items })
 end
 
--- Bags: plan items and anything with a cost, with each stack's slot.
+-- Bags: favorites and anything with a cost, with each stack's slot.
 local function ScanBags()
   local items, byItem = {}, {}
   S.slots = {}
@@ -177,7 +170,7 @@ local function ScanBags()
     for slot = 1, (okn and n or 0) do
       local ok, info = pcall(C_Container.GetContainerItemInfo, bag, slot)
       local id = ok and info and info.itemID
-      if id and (st.plan.items[id] or st.costs[id]) then
+      if id and (S.favIds[id] or st.costs[id]) then
         local key = bag * 1000 + slot
         S.slots[key] = { bag, slot }
         local b = byItem[id]
@@ -201,55 +194,6 @@ local function ScanBags()
   Step({ kind = "bags", items = items })
 end
 wb_Trader_ScanBags = ScanBags
-
--- "Auction expired: %s" in this client's language.
-local function ExpiredName(subject)
-  local fmt = AUCTION_EXPIRED_MAIL_SUBJECT
-  if type(fmt) ~= "string" or not subject then return nil end
-  local at = fmt:find("%s", 1, true)
-  if not at then return nil end
-  local pre, post = fmt:sub(1, at - 1), fmt:sub(at + 2)
-  if #subject > #pre + #post and subject:sub(1, #pre) == pre and (post == "" or subject:sub(-#post) == post) then
-    return subject:sub(#pre + 1, #subject - #post)
-  end
-end
-
--- Mail: sales and expired auctions. mail_id uses the same key as wb_AHSnipe's
--- ledger (and the v1 import), so a mail both addons saw is counted once.
-local function ScanMail()
-  if not (GetInboxNumItems and GetInboxInvoiceInfo) then return end
-  local rows = {}
-  local okn, n = pcall(GetInboxNumItems)
-  for i = 1, (okn and n or 0) do
-    local info = { pcall(GetInboxInvoiceInfo, i) }
-    local daysLeft = select(7, GetInboxHeaderInfo(i))
-    local sent = daysLeft and math.floor(time() - (30 - daysLeft) * 86400)
-    if info[1] and info[2] == "seller" and sent then
-      local name, bid, deposit, consignment = info[3], info[5] or 0, info[7] or 0, info[8] or 0
-      local qty = tonumber(info[12]) or 1
-      local base = name and name:gsub(" %(%d+%)$", "")
-      local id = IdFromName(base)
-      if name and bid > 0 then
-        rows[#rows + 1] = { mail_id = "mail:" .. name .. "|" .. qty .. "|" .. bid .. "|" .. math.floor(sent / 600),
-          type = "sold", item = id, name = base, qty = qty, gross = bid, cut = consignment, deposit = deposit, sent = sent }
-      end
-    elseif info[1] and not info[2] and sent then
-      local subject = select(4, GetInboxHeaderInfo(i))
-      local name = ExpiredName(subject)
-      if name then
-        local _, itemID, _, count = GetInboxItem(i, 1)
-        -- Expired subjects can carry a stack count ("Runecloth (44)"); look up the name without it.
-        local base = name:gsub(" %(%d+%)$", "")
-        -- No count from the item: use the subject's "(44)", else 1. The mail_id keeps
-        -- count or 0 so mails already logged are not counted twice.
-        local qty = count or tonumber(name:match(" %((%d+)%)$")) or 1
-        rows[#rows + 1] = { mail_id = "mailx:" .. name .. "|" .. (count or 0) .. "|" .. math.floor(sent / 600),
-          type = "expired", item = itemID or IdFromName(base), name = base, qty = qty, sent = sent }
-      end
-    end
-  end
-  if #rows > 0 then Step({ kind = "mail", rows = rows }) end
-end
 
 local function Listings(item)
   local okn, n = pcall(C_AuctionHouse.GetNumCommoditySearchResults, item)
@@ -275,6 +219,7 @@ local function Favorites()
     local fav = key and select(2, pcall(C_AuctionHouse.IsFavoriteItem, key))
     if key and key.itemID and fav ~= false then
       rows[#rows + 1] = { item = key.itemID, min_price = r.minPrice, qty = r.totalQuantity }
+      S.favIds[key.itemID] = true
       NameOf(key.itemID)
     end
   end
@@ -324,7 +269,7 @@ Do = function(a, fromPress)
   local ah = AH()
   if not ah then return end
   if (Core.NEEDS_PRESS[a.kind] and not fromPress)
-      or (SENDS[a.kind] and (S.queued or not Ready() or S.pendingConfirm or S.pendingPost or S.scanning
+      or (SENDS[a.kind] and (S.queued or not Ready() or S.pendingConfirm or S.pendingPost
         or (S.ownedAt and Now() - S.ownedAt < 2))) then
     -- Held back here: tell the core nothing went out, so it doesn't wait for an answer.
     S.ready = Ready()
@@ -443,26 +388,6 @@ end
 
 -- Events ----------------------------------------------------------------------------
 
--- "Name-Realm", so each character's gold is kept apart. This client's names can have
--- two words ("Send Funds") and UnitName gave only "Send", so take the longest name any
--- of the name calls give. The dashboard also matches "Send" to "Send Funds" itself.
-local function CharKey()
-  local best
-  local function try(f, ...)
-    if type(f) ~= "function" then return end
-    local ok, a = pcall(f, ...)
-    if not ok or type(a) ~= "string" or a == "" then return end
-    local name = a:gsub("%-.*$", "")
-    if not best or #name > #best then best = name end
-  end
-  try(UnitName, "player")
-  try(GetUnitName, "player", false)
-  try(UnitFullName, "player")
-  if not best then return nil end
-  local ok, realm = pcall(GetRealmName)
-  return best .. "-" .. ((ok and realm) or "")
-end
-
 local ev = CreateFrame("Frame")
 local EVENTS = {
   "ADDON_LOADED", "AUCTION_HOUSE_SHOW", "AUCTION_HOUSE_CLOSED",
@@ -473,7 +398,7 @@ local EVENTS = {
   "COMMODITY_SEARCH_RESULTS_UPDATED", "COMMODITY_PRICE_UPDATED", "COMMODITY_PRICE_UNAVAILABLE",
   "COMMODITY_PURCHASE_SUCCEEDED", "COMMODITY_PURCHASE_FAILED", "COMMODITY_PURCHASED",
   "AUCTION_HOUSE_AUCTION_CREATED", "AUCTION_HOUSE_POST_ERROR", "UI_ERROR_MESSAGE",
-  "BAG_UPDATE_DELAYED", "PLAYER_MONEY", "MAIL_SHOW", "MAIL_INBOX_UPDATE", "PLAYER_ENTERING_WORLD",
+  "BAG_UPDATE_DELAYED", "PLAYER_MONEY", "PLAYER_ENTERING_WORLD",
   "OWNED_AUCTIONS_UPDATED",
 }
 for _, e in ipairs(EVENTS) do pcall(ev.RegisterEvent, ev, e) end
@@ -496,26 +421,18 @@ local function Hook()
 end
 
 local function Login()
-  wb_TraderFacts = wb_TraderFacts or {}
   wb_TraderNames = wb_TraderNames or {}
   wb_TraderSettings = wb_TraderSettings or {}
-  local machine = (type(wb_Trader_Machine) == "string" and wb_Trader_Machine ~= "") and wb_Trader_Machine or "pc"
-  local plan = type(wb_TraderPlan) == "table" and wb_TraderPlan or { items = {} }
-  plan.items = plan.items or {}
-  S.plan = plan
+  local set = wb_TraderSettings
+  -- What each held item cost, and your own maxes. The first time, start from what the
+  -- old fact log knew (baked into Seed.lua when the addon was simplified).
+  local seed = type(wb_Trader_Seed) == "table" and wb_Trader_Seed or {}
+  if type(set.costs) ~= "table" then set.costs = seed.costs or {} end
+  if type(set.overrides) ~= "table" then set.overrides = seed.overrides or {} end
   S.clock0, S.wall0 = GetTime(), time()
-  S.log = Facts.Open(wb_TraderFacts, machine)
-  wb_TraderFacts = S.log
-  local dropped = Facts.Prune(S.log, plan, time())
-  local opts = Facts.Login(S.log, plan)
-  opts.names, opts.t = wb_TraderNames, Now()
-  S.st = Core.new(plan, opts)
-  if not plan.plan_id then
-    msg("No plan yet. Run the sync (or the planner) once, then /reload.")
-  elseif Core.PlanStale(S.st) then
-    msg("|cffffaa00The plan is " .. math.floor((time() - plan.built) / 3600) .. " hours old.|r Maxes are cut 10% until the next sync.")
-  end
-  if dropped > 0 then S.pruned = dropped end
+  S.favIds = {}
+  -- The core changes these tables in place, so they're saved as they change.
+  S.st = Core.new({ costs = set.costs, overrides = set.overrides, names = wb_TraderNames, t = Now() })
 end
 
 local tickAcc = 0
@@ -544,7 +461,7 @@ ev:SetScript("OnEvent", function(_, e, a1, a2)
     S.ownedWanted = true
     Step({ kind = "ah_open", tab = "buy" })
     SendQueue()
-    Step({ kind = "gold", copper = GetMoney(), char = CharKey() })
+    Step({ kind = "gold", copper = GetMoney() })
     ScanBags()
     SendScreen()
     if wb_Trader_ShowWindow then wb_Trader_ShowWindow(true) end
@@ -617,9 +534,7 @@ ev:SetScript("OnEvent", function(_, e, a1, a2)
   elseif e == "BAG_UPDATE_DELAYED" then
     ScanBags()
   elseif e == "PLAYER_MONEY" or e == "PLAYER_ENTERING_WORLD" then
-    Step({ kind = "gold", copper = GetMoney(), char = CharKey() })
-  elseif e == "MAIL_SHOW" or e == "MAIL_INBOX_UPDATE" then
-    ScanMail()
+    Step({ kind = "gold", copper = GetMoney() })
   end
 end)
 
