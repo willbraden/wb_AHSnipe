@@ -269,6 +269,13 @@ dense = TT([(1499, 50), (1500, 109), (1515, 163), (1521, 243), (1522, 35), (1566
 check(Core.EffectiveMax(st, 1, dense) == 0, "Dark Iron Ore 2026-12-10: no gap, nothing to buy")
 check(Core.EffectiveMax(st, 1, TT([(1000, 30), (1050, 40), (1500, 200), (1510, 300)])) == 1200, "max is 80% of the tier past the gap")
 check(Core.EffectiveMax(st, 1, TT([(1000, 30), (1100, 40)])) == 0, "a short list with no gap: nothing either")
+sage = TT([(1967, 21), (1968, 1), (1973, 27), (1974, 7), (1975, 33), (1977, 20), (1978, 41), (1979, 123),
+           (1980, 31), (1986, 30), (1987, 71), (2000, 5), (2122, 2), (2123, 1), (2192, 145), (2222, 20),
+           (2323, 19), (2324, 5), (2399, 676), (2724, 4), (3636, 2), (4545, 3)])
+check(Core.EffectiveMax(st, 1, sage) == 0,
+      f"Mountain Silversage 2026-12-13: a jump far down a tight list isn't a gap: {Core.EffectiveMax(st, 1, sage)}")
+check(Core.EffectiveMax(st, 1, TT([(1000, 30), (1500, 20)]), 4600) == 1200, "the units past the gap count every unit listed")
+check(Core.EffectiveMax(st, 1, TT([(1000, 300), (1500, 20)]), 400) == 0, "more cheap units than past the gap: the market")
 check(Core.EffectiveMax(st, 1, TT([(800, 100), (1600, 300)])) == 1280, "a cheap stack with a big gap above is a deal")
 check(Core.EffectiveMax(st, 1, TT([(800, 100)])) == 0, "one tier only: no gap")
 Core.step(st, tbl({"kind": "setting", "name": "max", "item": 1, "value": 900, "t": 1}))

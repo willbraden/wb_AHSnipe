@@ -63,10 +63,19 @@ end
 
 -- The 20% rule from a list: 80% of the first tier at least 25% over the one below it,
 -- and the index of that tier. nil when there's no such gap.
-local function Gap(tiers)
+-- The gap has to sit right above a small cheap block: the units under it must be fewer
+-- than the units past it (total: every unit listed, when known). A jump far down a long,
+-- tight list (Mountain Silversage 2026-12-13: thousands at 19s to 36s, then 45s) isn't a
+-- deal: everything under it is the market itself.
+local function Gap(tiers, total)
+  local below = 0
   for k = 2, #(tiers or {}) do
+    below = below + tiers[k - 1].qty
     if tiers[k - 1].price <= tiers[k].price * K.LIVE_CAP then
-      return math.floor(tiers[k].price * K.LIVE_CAP), k
+      local past = 0
+      if total then past = total - below else for j = k, #tiers do past = past + tiers[j].qty end end
+      if below < past then return math.floor(tiers[k].price * K.LIVE_CAP), k end
+      return nil
     end
   end
 end
@@ -74,9 +83,13 @@ Core.Gap = Gap
 
 -- The most to pay per unit for this item from this list. With the player's own max set
 -- for the item, never above that either. 0 when there's nothing to buy (no gap).
-function Core.EffectiveMax(st, item, tiers)
+function Core.EffectiveMax(st, item, tiers, total)
   if not tiers then return nil end
-  local m = Gap(tiers) or 0
+  if total == nil then
+    local L = st.listings[item]
+    total = L and L.tiers == tiers and L.total or nil
+  end
+  local m = Gap(tiers, total) or 0
   local o = st.overrides[item]
   if o and o < m then m = o end
   return m
@@ -441,7 +454,10 @@ end
 
 function Apply.listings(st, obs)
   local tiers = Others(obs.tiers)
-  st.listings[obs.item] = { tiers = tiers, t = st.t }
+  local mine = 0
+  for _, tr in ipairs(obs.tiers or {}) do mine = mine + (tr.mine or 0) end
+  local total = type(obs.total) == "number" and obs.total - mine or nil
+  st.listings[obs.item] = { tiers = tiers, t = st.t, total = total }
   st.seen[obs.item] = { m = Core.EffectiveMax(st, obs.item, tiers), t = st.t }
   ClearInflight(st, "search", obs.item)
   ClearInflight(st, "open_item", obs.item)
