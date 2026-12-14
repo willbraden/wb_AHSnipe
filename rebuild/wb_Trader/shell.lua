@@ -429,10 +429,13 @@ local function Login()
   local seed = type(wb_Trader_Seed) == "table" and wb_Trader_Seed or {}
   if type(set.costs) ~= "table" then set.costs = seed.costs or {} end
   if type(set.overrides) ~= "table" then set.overrides = seed.overrides or {} end
+  if type(set.seen) ~= "table" then set.seen = {} end
+  -- Looks are timed in real time (Now), so they carry over a reload; drop anything malformed.
+  for item, v in pairs(set.seen) do if type(v) ~= "table" or type(v.t) ~= "number" then set.seen[item] = nil end end
   S.clock0, S.wall0 = GetTime(), time()
   S.favIds = {}
   -- The core changes these tables in place, so they're saved as they change.
-  S.st = Core.new({ costs = set.costs, overrides = set.overrides, names = wb_TraderNames, t = Now() })
+  S.st = Core.new({ costs = set.costs, overrides = set.overrides, seen = set.seen, names = wb_TraderNames, t = Now() })
 end
 
 local tickAcc = 0

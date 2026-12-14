@@ -7,7 +7,7 @@ One key snipes commodities on your AH favorites, from what's listed right now. N
 - **Your favorites** are the items it works on. Star an item in the AH to add it.
 - **The 20% rule.** On an item's page it looks for a gap: the first listing at least 25% over the one below it. It pays at most 80% of that listing's price, so whatever it buys can be relisted under what's left. No gap, nothing to buy.
 - **How much.** Half of the units under the max, leaving one behind. Fewer than 10 is bait: it refreshes 3 times, then buys it.
-- **Staying.** A page with nothing to buy gets 3 refreshes, then it goes back to favorites. From favorites it jumps first to an item whose cheapest price dropped under the max its page last showed, otherwise to the item looked at longest ago (each at most every 30 seconds).
+- **Watching.** Once an hour it takes a quick look at each favorite and saves 80% of its market price (what you'd have to undercut, past a few bait units). In between it only refreshes favorites, and jumps in when an item's cheapest price drops under that, biggest discount first. A jump for bait gets 3 refreshes; a quick look with nothing to buy leaves at once.
 - **Selling.** 1c under the first 10 units of other sellers past any cheap listings under the gap (snipers take those). Never under what you paid plus 5%, the deposit and the 5% AH cut. Below that it holds and says so in chat.
 - **Your own max** for an item (if you set one) can only lower the max.
 

@@ -316,26 +316,37 @@ for k in range(3):
     seen.append(a.kind)
 check(seen == ["search", "search", "back_to_favorites"], f"no gap: refresh, refresh, back: {seen}")
 
-# Favorites: a likely deal first (its cheapest is under the max its page showed), else the
-# favorite looked at longest ago, and nothing again inside REVISIT.
+# Favorites: likely bait first (its cheapest is under 80% of the market noted on its last
+# look), else a quick look at a favorite not looked at for an hour, else refresh favorites.
 st = fresh()
-page(st, 7, [(100, 30), (200, 500)], 10)     # max 160 seen
-page(st, 8, [(100, 30), (105, 500)], 11)     # no gap: max 0
+page(st, 7, [(100, 30), (105, 500)], 10)     # market 100 (10 units reached at once): max 80
+page(st, 8, [(200, 300)], 11)                # market 200: max 160
+check(st.seen[7].m == 80 and st.seen[8].m == 160, f"market noted: {st.seen[7].m} {st.seen[8].m}")
 Core.step(st, tbl({"kind": "screen", "view": "favorites", "t": 12}))
-Core.step(st, tbl({"kind": "favorites", "t": 13, "rows": [{"item": 8, "min_price": 50}, {"item": 7, "min_price": 150}, {"item": 9, "min_price": 5}]}))
+Core.step(st, tbl({"kind": "favorites", "t": 13, "rows": [{"item": 8, "min_price": 150}, {"item": 7, "min_price": 95}, {"item": 9, "min_price": 5}]}))
 a, d = press(st, 13.1)
-check(a.kind == "open_item" and a.item == 7, f"likely deal first: {py(a)}")
-st.seen[7].m = 100
+check(a.kind == "open_item" and a.item == 8 and a.why == "deal", f"bait under the noted max first: {py(a)}")
 st.inflight = None
+st.seen[8].m = 100
 a, d = press(st, 13.2)
-check(a.kind == "open_item" and a.item == 9, f"else the one never looked at: {py(a)}")
+check(a.kind == "open_item" and a.item == 9 and a.why == "check", f"else a quick look at the one never seen: {py(a)}")
+st.inflight = None
 st.seen[9] = tbl({"m": 0, "t": 13.2})
+a, d = press(st, 600)
+check(a.kind == "refresh_favorites", f"all looked at within the hour: refresh favorites: {py(a)}")
 st.inflight = None
-a, d = press(st, 20)
-check(a.kind == "refresh_favorites", f"everything seen within 30 s: refresh favorites: {py(a)}")
-st.inflight = None
-a, d = press(st, 45)
-check(a.kind == "open_item" and a.item == 7, f"after 30 s, the oldest look again: {py(a)}")
+a, d = press(st, 3700)
+check(a.kind == "open_item" and a.item == 7 and a.why == "check", f"after an hour, the oldest gets a look: {py(a)}")
+
+# A quick look with nothing to buy leaves at once; a jump for bait gets its 3 refreshes.
+st = fresh()
+Core.step(st, tbl({"kind": "favorites", "t": 2, "rows": [{"item": 7, "min_price": 100}]}))
+Core.step(st, tbl({"kind": "screen", "view": "favorites", "t": 2}))
+a, _ = press(st, 2.1)
+check(a.why == "check", f"first look: {py(a)}")
+page(st, 7, [(100, 300), (105, 500)], 3)
+a, _ = press(st, 3.1)
+check(a.kind == "back_to_favorites", f"a quick look leaves after one look: {py(a)}")
 
 # Selling: past the cheap tiers under the gap, 1c under where 10 units are reached; never under the floor.
 st = fresh()

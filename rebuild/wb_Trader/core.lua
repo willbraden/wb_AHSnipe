@@ -7,7 +7,10 @@
 -- the action, and draws the display. Tests call step() directly.
 --
 -- How it trades, from what's on the AH right now (no plan, no history):
---   * It works on your AH favorites.
+--   * It works on your AH favorites. Once an hour it takes a quick look at each one and
+--     notes 80% of its market price (what you'd have to undercut, past a few bait units).
+--     In between it only refreshes favorites, and jumps in when an item's cheapest price
+--     drops under that: likely bait.
 --   * The 20% rule: on an item's page it finds the first tier at least 25% over
 --     the one below it (a gap), and pays at most 80% of that tier's price. No gap,
 --     nothing to buy. So whatever it buys can be relisted under what's left.
@@ -31,7 +34,7 @@ local K = {
   RETRIES = 3,             -- refreshes on bait before buying it, and on an empty page before leaving
   BUY_PCT = 0.50,          -- share of the cheap units asked for
   LEAVE = 1,               -- cheap units always left behind (bait), except when buying bait itself
-  REVISIT = 30,            -- seconds before a favorite with nothing new is looked at again
+  SWEEP = 3600,            -- seconds between quick looks at each favorite to note its market price
   STALE_LIST = 10,         -- seconds a list may be acted on
   QUOTE_FRESH = 2,         -- ...but a quote needs a list this fresh: older ones mostly lost to "price moved"
   QUOTE_TTL = 10,          -- seconds a quote may be confirmed (shorter if the server says so)
@@ -145,21 +148,21 @@ end
 
 local function D(next, tone, why) return { next = next, tone = tone, why = why } end
 
--- Which favorite to open. The favorites list shows only each item's cheapest price, not
--- its gaps, so it goes by what the item's page showed last time: an item whose cheapest
--- price is now under the max seen there is a likely deal (best first); otherwise the
--- favorite looked at longest ago, once REVISIT has passed since.
+-- Which favorite to open. The favorites list shows only each item's cheapest price, so it
+-- goes by the market noted on the item's last look: an item whose cheapest price is now
+-- under 80% of it is likely bait (best first). Otherwise the favorite whose last look is
+-- over an hour old (never looked at first), for a quick look.
 local function BestFavorite(st)
   local best, bestUnder, oldest, oldestT
   for _, r in ipairs(st.favorites or {}) do
     local seen = st.seen[r.item]
     if r.min_price then
-      if seen and seen.m > 0 and r.min_price <= seen.m and (st.favorites_t or 0) > seen.t then
+      if seen and seen.m and seen.m > 0 and r.min_price <= seen.m and (st.favorites_t or 0) > seen.t then
         local under = (seen.m - r.min_price) / seen.m
         if not best or under > bestUnder then best, bestUnder = r, under end
       end
       local t = seen and seen.t or -math.huge
-      if st.t - t >= K.REVISIT and (not oldest or t < oldestT) then oldest, oldestT = r, t end
+      if st.t - t >= K.SWEEP and (not oldest or t < oldestT) then oldest, oldestT = r, t end
     end
   end
   if best then return best, "deal", bestUnder end
@@ -169,11 +172,11 @@ end
 local function DecideFavorites(st)
   local r, why = BestFavorite(st)
   if r and why == "deal" then
-    return { kind = "open_item", item = r.item }, D("Jump to " .. Name(st, r.item) .. " at " .. C(r.min_price), "go")
+    return { kind = "open_item", item = r.item, why = "deal" }, D("Jump to " .. Name(st, r.item) .. " at " .. C(r.min_price), "go")
   elseif r then
-    return { kind = "open_item", item = r.item }, D("Check " .. Name(st, r.item), "idle", "Looking for a 20% gap")
+    return { kind = "open_item", item = r.item, why = "check" }, D("Check " .. Name(st, r.item), "idle", "Hourly look at its market price")
   end
-  return { kind = "refresh_favorites" }, D("Refresh favorites", "idle", "Nothing new")
+  return { kind = "refresh_favorites" }, D("Refresh favorites", "idle", "Watching for bait")
 end
 
 local function DecideCommodity(st)
@@ -206,7 +209,7 @@ local function DecideCommodity(st)
   -- you're watching), then back to favorites, unless Stay.
   if units == 0 then
     local why = m > 0 and ("Nothing under " .. C(m)) or "No 20% gap"
-    if st.stay ~= item and st.empty_presses + 1 >= K.RETRIES then
+    if st.stay ~= item and (st.visit == "check" or st.empty_presses + 1 >= K.RETRIES) then
       return { kind = "back_to_favorites" }, D("Back to favorites", "idle", why)
     end
     return { kind = "search", item = item }, D("Refresh " .. Name(st, item), "idle", why)
@@ -256,12 +259,10 @@ function Core.Floor(st, item)
   return math.ceil((cost * (1 + K.FLOOR_MARGIN) + dep) / (1 - K.AH_CUT))
 end
 
--- The price to post at, from a fresh list of other sellers' tiers: skip the cheap units
--- under a gap (snipers take those fast), then 1c under the tier where BAIT_UNITS are reached.
--- The cheap side is skipped only when it's the smaller side: a big cheap block with a few
--- far listings past the gap (a troll at 100x) is the market itself.
-function Core.SellPrice(_, _, tiers)
-  if #tiers == 0 then return nil, "no one else is selling" end
+-- The market price: what you'd have to undercut, past a few cheap units under a gap.
+-- (The cheap side is skipped only when it's the smaller side, see SellPrice.)
+local function Market(tiers)
+  if #(tiers or {}) == 0 then return nil end
   local _, gapAt = Gap(tiers)
   local start = 1
   if gapAt then
@@ -274,8 +275,19 @@ function Core.SellPrice(_, _, tiers)
   local ahead = 0
   for k = start, #tiers do
     ahead = ahead + tiers[k].qty
-    if ahead >= K.BAIT_UNITS or k == #tiers then return tiers[k].price - 1 end
+    if ahead >= K.BAIT_UNITS or k == #tiers then return tiers[k].price end
   end
+end
+Core.Market = Market
+
+-- The price to post at, from a fresh list of other sellers' tiers: skip the cheap units
+-- under a gap (snipers take those fast), then 1c under the tier where BAIT_UNITS are reached.
+-- The cheap side is skipped only when it's the smaller side: a big cheap block with a few
+-- far listings past the gap (a troll at 100x) is the market itself.
+function Core.SellPrice(_, _, tiers)
+  local m = Market(tiers)
+  if not m then return nil, "no one else is selling" end
+  return m - 1
 end
 
 -- Items you paid for in the bags, most valuable stack first.
@@ -458,7 +470,8 @@ function Apply.listings(st, obs)
   for _, tr in ipairs(obs.tiers or {}) do mine = mine + (tr.mine or 0) end
   local total = type(obs.total) == "number" and obs.total - mine or nil
   st.listings[obs.item] = { tiers = tiers, t = st.t, total = total }
-  st.seen[obs.item] = { m = Core.EffectiveMax(st, obs.item, tiers), t = st.t }
+  local market = Market(tiers)
+  st.seen[obs.item] = { m = market and math.floor(market * K.LIVE_CAP) or 0, market = market, t = st.t }
   ClearInflight(st, "search", obs.item)
   ClearInflight(st, "open_item", obs.item)
 end
@@ -572,7 +585,9 @@ local function Press(st, obs)
     st.empty_presses, st.bait_presses = 0, 0
     st.asked = { item = action.item, qty = action.qty, max = action.max }
   elseif action.kind == "back_to_favorites" then
-    st.empty_presses, st.bait_presses = 0, 0
+    st.empty_presses, st.bait_presses, st.visit = 0, 0, nil
+  elseif action.kind == "open_item" then
+    st.visit = action.why
   elseif action.kind == "cancel_quote" then
     -- The quote came back over max (someone took the cheap units first), or ran out before
     -- a confirm. It counts as a lost try, and the list it was built from is out of date.
@@ -608,7 +623,8 @@ function Core.new(opts)
     names = opts.names, t = opts.t or 0,
     ah_open = false, view = "none", item = nil, tab = "buy",
     queue_busy = false, inflight = nil, quote = nil, asked = nil,
-    favorites = {}, listings = {}, seen = {}, bags = {}, gold = nil,
+    favorites = {}, listings = {}, bags = {}, gold = nil,
+    seen = opts.seen or {},             -- [item] = { m, market, t }: the last look (saved, so a reload doesn't redo the sweep)
     session = {}, session_spent = 0,
     costs = opts.costs or {},           -- [item] = { units, total }: what's held cost (saved between sessions)
     overrides = opts.overrides or {},   -- [item] = the player's own max (saved between sessions)
